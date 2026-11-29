@@ -19818,7 +19818,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 7e2b4ccd07a4c2c4395a2c1bcea4e9c0, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 14.91696
+      value: 22.56
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 7e2b4ccd07a4c2c4395a2c1bcea4e9c0, type: 3}
       propertyPath: m_LocalRotation.w
@@ -46853,6 +46853,63 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6094494727967893184, guid: 90e4aa4563209ca4aae4f3b9d14de203, type: 3}
   m_PrefabInstance: {fileID: 1833131322}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1834711014
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 8128668236925612103, guid: 42b66ef03bf21a948aa8f3ad8694d002, type: 3}
+      propertyPath: m_Name
+      value: steve_from_a_minecraft_movie
+      objectReference: {fileID: 0}
+    - target: {fileID: 8897093224900880590, guid: 42b66ef03bf21a948aa8f3ad8694d002, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -29.56
+      objectReference: {fileID: 0}
+    - target: {fileID: 8897093224900880590, guid: 42b66ef03bf21a948aa8f3ad8694d002, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8897093224900880590, guid: 42b66ef03bf21a948aa8f3ad8694d002, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 17.68884
+      objectReference: {fileID: 0}
+    - target: {fileID: 8897093224900880590, guid: 42b66ef03bf21a948aa8f3ad8694d002, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8897093224900880590, guid: 42b66ef03bf21a948aa8f3ad8694d002, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8897093224900880590, guid: 42b66ef03bf21a948aa8f3ad8694d002, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8897093224900880590, guid: 42b66ef03bf21a948aa8f3ad8694d002, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8897093224900880590, guid: 42b66ef03bf21a948aa8f3ad8694d002, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8897093224900880590, guid: 42b66ef03bf21a948aa8f3ad8694d002, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8897093224900880590, guid: 42b66ef03bf21a948aa8f3ad8694d002, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: -5645937942226959685, guid: 42b66ef03bf21a948aa8f3ad8694d002, type: 3}
 --- !u!1001 &1841234423
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -54614,3 +54671,4 @@ SceneRoots:
   - {fileID: 367089399}
   - {fileID: 1060000763}
   - {fileID: 794916177}
+  - {fileID: 1834711014}
