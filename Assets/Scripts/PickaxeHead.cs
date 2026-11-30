@@ -21,13 +21,24 @@ public class PickaxeHead : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
+        TryHit(other.GetComponentInParent<Minable>(), other.ClosestPoint(transform.position));
+    }
+
+    void OnTriggerStay(Collider other)
+    {
+        Minable minable = other.GetComponentInParent<Minable>();
+        if (minable != null && minable.IsVoxelChunk)
+            TryHit(minable, other.ClosestPoint(transform.position));
+    }
+
+    void TryHit(Minable minable, Vector3 hitPoint)
+    {
         if (speed < minSwingSpeed) return;                  // 只有快速揮動才算挖
         if (Time.time - lastHitTime < hitCooldown) return;  // 避免一下重複計算
 
-        Minable m = other.GetComponentInParent<Minable>();
-        if (m == null) return;
+        if (minable == null) return;
 
         lastHitTime = Time.time;
-        m.Hit(damage, transform.position);
+        minable.Hit(damage, hitPoint);
     }
 }

@@ -120,6 +120,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 900000000000000001, guid: 750867f087e38d14299b591e6731c617, type: 3}
+      propertyPath: maxHealth
+      value: 12
+      objectReference: {fileID: 0}
     - target: {fileID: 3756052710087307830, guid: 750867f087e38d14299b591e6731c617, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
