@@ -120,6 +120,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 900000000000000001, guid: e08f69e2b19fad84cb1ddcccdbbbf78b, type: 3}
+      propertyPath: maxHealth
+      value: 25
+      objectReference: {fileID: 0}
     - target: {fileID: 2167362828809888823, guid: e08f69e2b19fad84cb1ddcccdbbbf78b, type: 3}
       propertyPath: m_Name
       value: Emerald Ore Cube Variant

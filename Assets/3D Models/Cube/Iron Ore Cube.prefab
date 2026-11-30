@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 1543803258711854929}
   - component: {fileID: 6014959684563665325}
   - component: {fileID: 1742286095784076650}
+  - component: {fileID: 900000000000000001}
   m_Layer: 0
   m_Name: Iron Ore Cube
   m_TagString: Untagged
@@ -19,6 +20,31 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &900000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6330541632356646496}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dcca2ac01dd348f7ae9d1950084d75e8, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Minable
+  maxHealth: 5
+  mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
+  dropPrefab: {fileID: 0}
+  crackRenderer: {fileID: 0}
+  voxelChunkMode: 0
+  voxelPositions: []
+  voxelSize: 1
+  voxelScale: {x: 1, y: 1, z: 1}
+  voxelSourceMesh: {fileID: 0}
+  voxelMaterials: []
+  voxelCrackMesh: {fileID: 0}
+  voxelCrackMaterial: {fileID: 0}
+  mineParticleRotation: {x: -0.7071068, y: 0, z: 0, w: 0.7071068}
 --- !u!4 &3756052710087307830
 Transform:
   m_ObjectHideFlags: 0

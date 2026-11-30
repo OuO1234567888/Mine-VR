@@ -120,6 +120,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 900000000000000001, guid: 894d63ef0c434224883eedfc0da889bb, type: 3}
+      propertyPath: maxHealth
+      value: 20
+      objectReference: {fileID: 0}
     - target: {fileID: 8038913738988751075, guid: 894d63ef0c434224883eedfc0da889bb, type: 3}
       propertyPath: m_Name
       value: Diamond Ore Cube Variant

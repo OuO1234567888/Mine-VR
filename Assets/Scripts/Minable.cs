@@ -1,51 +1,428 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 [RequireComponent(typeof(Collider))]
 public class Minable : MonoBehaviour
 {
+    private const float MiningIdleTimeout = 0.5f;
+
     [SerializeField] private int maxHealth = 5;
-    [SerializeField] private GameObject mineParticlePrefab; // Mining Particle System
-    [SerializeField] private GameObject dropPrefab;          // 掉落物，可不填
-    [SerializeField] private Renderer crackRenderer;         // 不填會自動找名為 Crack 的子物件
+    [SerializeField] private GameObject mineParticlePrefab;
+    [SerializeField] private GameObject dropPrefab;
+    [SerializeField] private Renderer crackRenderer;
+    [SerializeField] private bool voxelChunkMode;
+    [SerializeField] private List<Vector3Int> voxelPositions =
+        new List<Vector3Int>();
+    [SerializeField] private float voxelSize = 1f;
+    [SerializeField] private Vector3 voxelScale = Vector3.one;
+    [SerializeField] private Mesh voxelSourceMesh;
+    [SerializeField] private Material[] voxelMaterials;
+    [SerializeField] private Mesh voxelCrackMesh;
+    [SerializeField] private Material voxelCrackMaterial;
+    [SerializeField] private Quaternion mineParticleRotation =
+        Quaternion.identity;
 
     private int health;
     private MaterialPropertyBlock block;
-    private static readonly int ProgressId = Shader.PropertyToID("_Progress");
+    private HashSet<Vector3Int> remainingVoxels;
+    private Dictionary<Vector3Int, int> voxelHealth;
+    private Dictionary<Vector3Int, GameObject> voxelCracks;
+    private Mesh runtimeGeneratedMesh;
+    private MeshFilter voxelMeshFilter;
+    private MeshRenderer voxelMeshRenderer;
+    private MeshCollider voxelMeshCollider;
+    private GameObject activeMiningEffect;
+    private ParticleSystem[] activeMiningSystems;
+    private Vector3Int activeCrackVoxel;
+    private bool hasActiveCrackVoxel;
+
+    private static readonly int ProgressId =
+        Shader.PropertyToID("_Progress");
+
+    public bool IsVoxelChunk
+    {
+        get { return voxelChunkMode; }
+    }
 
     void Awake()
     {
-        health = maxHealth;
+        maxHealth = Mathf.Max(1, maxHealth);
         block = new MaterialPropertyBlock();
 
-        if (crackRenderer == null)
+        if (voxelChunkMode)
         {
-            Transform crack = transform.Find("Crack");
-            if (crack != null) crackRenderer = crack.GetComponent<Renderer>();
+            InitializeVoxelState();
+            return;
         }
+
+        health = maxHealth;
+        ResolveCrackRenderer();
         SetCrack(0f);
+    }
+
+    void OnDestroy()
+    {
+        CancelInvoke(nameof(StopMining));
+        StopMiningEffect();
+        if (Application.isPlaying && runtimeGeneratedMesh != null)
+            Destroy(runtimeGeneratedMesh);
+    }
+
+    public void ConfigureMiningEffects(
+        GameObject particlePrefab,
+        Quaternion particleRotation)
+    {
+        if (particlePrefab != null)
+            mineParticlePrefab = particlePrefab;
+
+        mineParticleRotation = particleRotation;
+        ResolveCrackRenderer();
+        if (!voxelChunkMode)
+            SetCrack(0f);
+    }
+
+    public Mesh ConfigureVoxelChunk(
+        Vector3Int[] positions,
+        float blockSize,
+        Vector3 blockScale,
+        Mesh sourceMesh,
+        Material[] materials,
+        Mesh crackMesh,
+        Material crackMaterial,
+        GameObject particlePrefab,
+        Quaternion particleRotation)
+    {
+        if (positions == null || sourceMesh == null ||
+            materials == null || materials.Length != 1 ||
+            sourceMesh.subMeshCount != 1)
+        {
+            throw new ArgumentException(
+                "Voxel chunks require positions and a single-submesh stone mesh.");
+        }
+
+        voxelChunkMode = true;
+        voxelPositions = new List<Vector3Int>(positions);
+        voxelSize = Mathf.Max(0.01f, blockSize);
+        voxelScale = blockScale;
+        voxelSourceMesh = sourceMesh;
+        voxelMaterials = materials;
+        voxelCrackMesh = crackMesh;
+        voxelCrackMaterial = crackMaterial;
+        mineParticlePrefab = particlePrefab;
+        mineParticleRotation = particleRotation;
+
+        voxelMeshFilter = GetComponent<MeshFilter>();
+        voxelMeshRenderer = GetComponent<MeshRenderer>();
+        voxelMeshCollider = GetComponent<MeshCollider>();
+        if (voxelMeshFilter == null || voxelMeshRenderer == null ||
+            voxelMeshCollider == null)
+        {
+            throw new InvalidOperationException(
+                "Voxel chunk requires MeshFilter, MeshRenderer, and MeshCollider components.");
+        }
+
+        voxelMeshRenderer.sharedMaterials = voxelMaterials;
+        InitializeVoxelState();
+        RebuildVoxelMesh();
+        return voxelMeshFilter.sharedMesh;
     }
 
     public void Hit(int damage, Vector3 hitPoint)
     {
-        if (health <= 0) return;
+        Hit(damage, hitPoint, Vector3.zero);
+    }
 
-        health -= damage;
-
-        if (mineParticlePrefab != null)
+    public void Hit(int damage, Vector3 hitPoint, Vector3 hitNormal)
+    {
+        if (voxelChunkMode)
         {
-            GameObject fx = Instantiate(mineParticlePrefab, hitPoint, Quaternion.identity);
-            Destroy(fx, 2f);
+            HitVoxel(damage, hitPoint, hitNormal);
+            return;
         }
 
-        // 血量越少，裂紋擴散越大
+        if (health <= 0)
+            return;
+
+        ScheduleMiningStop();
+        health -= damage;
+        PlayMiningEffect(hitPoint);
         SetCrack(1f - (float)health / maxHealth);
 
-        if (health <= 0) Break();
+        if (health <= 0)
+            Break();
+    }
+
+    public void StopMining()
+    {
+        CancelInvoke(nameof(StopMining));
+        if (voxelChunkMode)
+        {
+            if (hasActiveCrackVoxel)
+                SetVoxelCrack(activeCrackVoxel, 0f);
+
+            hasActiveCrackVoxel = false;
+        }
+        else
+        {
+            SetCrack(0f);
+        }
+
+        StopMiningEffect();
+    }
+
+    private void HitVoxel(int damage, Vector3 hitPoint, Vector3 hitNormal)
+    {
+        if (remainingVoxels == null || remainingVoxels.Count == 0)
+            return;
+
+        Vector3 pointInsideVoxel = hitNormal.sqrMagnitude > 0f
+            ? hitPoint - hitNormal * (voxelSize * 0.02f)
+            : hitPoint;
+        Vector3 localGridPosition =
+            transform.InverseTransformPoint(pointInsideVoxel) / voxelSize;
+        if (!TryFindNearestVoxel(localGridPosition, out Vector3Int voxel))
+            return;
+
+        ScheduleMiningStop();
+        if (hasActiveCrackVoxel && activeCrackVoxel != voxel)
+            SetVoxelCrack(activeCrackVoxel, 0f);
+
+        activeCrackVoxel = voxel;
+        hasActiveCrackVoxel = true;
+        int currentHealth = voxelHealth[voxel] - damage;
+        voxelHealth[voxel] = currentHealth;
+
+        PlayMiningEffect(hitPoint);
+        SetVoxelCrack(
+            voxel, Mathf.Clamp01(1f - (float)currentHealth / maxHealth));
+
+        if (currentHealth <= 0)
+            BreakVoxel(voxel);
+    }
+
+    private bool TryFindNearestVoxel(
+        Vector3 localGridPosition,
+        out Vector3Int nearest)
+    {
+        Vector3Int direct = new Vector3Int(
+            Mathf.FloorToInt(localGridPosition.x),
+            Mathf.FloorToInt(localGridPosition.y),
+            Mathf.FloorToInt(localGridPosition.z));
+        if (remainingVoxels.Contains(direct))
+        {
+            nearest = direct;
+            return true;
+        }
+
+        nearest = default(Vector3Int);
+        float nearestDistance = float.MaxValue;
+        foreach (Vector3Int voxel in remainingVoxels)
+        {
+            Vector3 center = (Vector3)voxel + Vector3.one * 0.5f;
+            float distance = (center - localGridPosition).sqrMagnitude;
+            if (distance < nearestDistance)
+            {
+                nearest = voxel;
+                nearestDistance = distance;
+            }
+        }
+
+        return nearestDistance <= 1f;
+    }
+
+    private void BreakVoxel(Vector3Int voxel)
+    {
+        CancelInvoke(nameof(StopMining));
+        remainingVoxels.Remove(voxel);
+        voxelHealth.Remove(voxel);
+        if (hasActiveCrackVoxel && activeCrackVoxel == voxel)
+            hasActiveCrackVoxel = false;
+        StopMiningEffect();
+
+        GameObject crack;
+        if (voxelCracks.TryGetValue(voxel, out crack))
+        {
+            voxelCracks.Remove(voxel);
+            Destroy(crack);
+        }
+
+        if (dropPrefab != null)
+        {
+            Vector3 localDropPosition =
+                ((Vector3)voxel + new Vector3(0.5f, 1.1f, 0.5f)) *
+                voxelSize;
+            Instantiate(
+                dropPrefab,
+                transform.TransformPoint(localDropPosition),
+                Quaternion.identity);
+        }
+
+        RebuildVoxelMesh();
+    }
+
+    private void ScheduleMiningStop()
+    {
+        CancelInvoke(nameof(StopMining));
+        Invoke(nameof(StopMining), MiningIdleTimeout);
+    }
+
+    private void InitializeVoxelState()
+    {
+        remainingVoxels = new HashSet<Vector3Int>(voxelPositions);
+        voxelHealth = new Dictionary<Vector3Int, int>();
+        voxelCracks = new Dictionary<Vector3Int, GameObject>();
+
+        foreach (Vector3Int voxel in remainingVoxels)
+            voxelHealth.Add(voxel, maxHealth);
+
+        if (voxelMeshFilter == null)
+            voxelMeshFilter = GetComponent<MeshFilter>();
+        if (voxelMeshRenderer == null)
+            voxelMeshRenderer = GetComponent<MeshRenderer>();
+        if (voxelMeshCollider == null)
+            voxelMeshCollider = GetComponent<MeshCollider>();
+    }
+
+    private void RebuildVoxelMesh()
+    {
+        if (voxelMeshFilter == null || voxelMeshCollider == null ||
+            voxelSourceMesh == null)
+            return;
+
+        if (remainingVoxels.Count == 0)
+        {
+            voxelMeshCollider.sharedMesh = null;
+            voxelMeshFilter.sharedMesh = null;
+            voxelMeshCollider.enabled = false;
+            voxelMeshRenderer.enabled = false;
+            return;
+        }
+
+        CombineInstance[] combines =
+            new CombineInstance[remainingVoxels.Count];
+        int index = 0;
+        foreach (Vector3Int voxel in remainingVoxels)
+        {
+            combines[index].mesh = voxelSourceMesh;
+            combines[index].subMeshIndex = 0;
+            combines[index].transform = Matrix4x4.TRS(
+                ((Vector3)voxel + Vector3.one * 0.5f) * voxelSize,
+                Quaternion.identity,
+                voxelScale);
+            index++;
+        }
+
+        Mesh mesh = new Mesh();
+        mesh.name = "MineableStoneChunk";
+        mesh.indexFormat = IndexFormat.UInt32;
+        mesh.CombineMeshes(combines, true, true);
+
+        Mesh previousRuntimeMesh = runtimeGeneratedMesh;
+        voxelMeshCollider.sharedMesh = null;
+        voxelMeshFilter.sharedMesh = mesh;
+        voxelMeshCollider.sharedMesh = mesh;
+        voxelMeshRenderer.enabled = true;
+        voxelMeshCollider.enabled = true;
+        runtimeGeneratedMesh = mesh;
+
+        if (Application.isPlaying && previousRuntimeMesh != null)
+            Destroy(previousRuntimeMesh);
+    }
+
+    private void SetVoxelCrack(Vector3Int voxel, float progress)
+    {
+        if (voxelCrackMesh == null || voxelCrackMaterial == null)
+            return;
+
+        GameObject crack;
+        if (!voxelCracks.TryGetValue(voxel, out crack))
+        {
+            if (progress <= 0f)
+                return;
+
+            crack = new GameObject("Crack");
+            crack.transform.SetParent(transform, false);
+            crack.transform.localPosition =
+                ((Vector3)voxel + Vector3.one * 0.5f) * voxelSize;
+            crack.transform.localRotation = Quaternion.identity;
+            crack.transform.localScale = voxelScale * 1.001f;
+
+            MeshFilter filter = crack.AddComponent<MeshFilter>();
+            filter.sharedMesh = voxelCrackMesh;
+            MeshRenderer renderer = crack.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = voxelCrackMaterial;
+            voxelCracks.Add(voxel, crack);
+        }
+
+        Renderer crackRenderer = crack.GetComponent<Renderer>();
+        crackRenderer.enabled = progress > 0f;
+        crackRenderer.GetPropertyBlock(block);
+        block.SetFloat(ProgressId, progress);
+        crackRenderer.SetPropertyBlock(block);
+    }
+
+    private void PlayMiningEffect(Vector3 hitPoint)
+    {
+        if (mineParticlePrefab == null)
+            return;
+
+        if (activeMiningEffect == null)
+        {
+            activeMiningEffect = Instantiate(
+                mineParticlePrefab, hitPoint, mineParticleRotation);
+            activeMiningSystems =
+                activeMiningEffect.GetComponentsInChildren<ParticleSystem>(true);
+        }
+        else
+        {
+            activeMiningEffect.transform.SetPositionAndRotation(
+                hitPoint, mineParticleRotation);
+        }
+
+        foreach (ParticleSystem system in activeMiningSystems)
+        {
+            if (!system.isPlaying)
+                system.Play(true);
+        }
+    }
+
+    private void StopMiningEffect()
+    {
+        if (activeMiningEffect == null)
+            return;
+
+        foreach (ParticleSystem system in activeMiningSystems)
+        {
+            if (system != null)
+                system.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        }
+
+        Destroy(activeMiningEffect);
+        activeMiningEffect = null;
+        activeMiningSystems = null;
+    }
+
+    private void ResolveCrackRenderer()
+    {
+        if (crackRenderer != null)
+            return;
+
+        Transform crack = transform.Find("Crack");
+        if (crack != null)
+            crackRenderer = crack.GetComponent<Renderer>();
     }
 
     private void SetCrack(float progress)
     {
-        if (crackRenderer == null) return;
+        if (crackRenderer == null)
+            return;
+
+        if (block == null)
+            block = new MaterialPropertyBlock();
+
+        crackRenderer.enabled = progress > 0f;
         crackRenderer.GetPropertyBlock(block);
         block.SetFloat(ProgressId, progress);
         crackRenderer.SetPropertyBlock(block);
@@ -53,6 +430,7 @@ public class Minable : MonoBehaviour
 
     private void Break()
     {
+        StopMining();
         if (dropPrefab != null)
             Instantiate(dropPrefab, transform.position + Vector3.up * 0.6f, Quaternion.identity);
 

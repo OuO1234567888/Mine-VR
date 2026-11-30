@@ -120,6 +120,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 900000000000000001, guid: 98c58b85b0fb87a49aba52ae450d4fce, type: 3}
+      propertyPath: maxHealth
+      value: 10
+      objectReference: {fileID: 0}
     - target: {fileID: 2216254954587637894, guid: 98c58b85b0fb87a49aba52ae450d4fce, type: 3}
       propertyPath: m_Name
       value: Redstone Ore Cube Variant
