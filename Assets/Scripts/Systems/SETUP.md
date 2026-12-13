@@ -32,6 +32,14 @@
 
 舊的「單一場景四個區域」做法仍可用：把 `Transition` 改成 `TeleportToNext` 並指定 `Next Level`。`LevelController` 的 `Objects To Open` 可以放「擋路的牆」，過關瞬間會被關掉。
 
+## 傳送點與交易大廳（先做好指向）
+
+- `Machine` 多了 `Teleport` 類型：設定 `Target Scene`（場景名稱）、`Target Label`（提示用名稱）、`Required Level`（要先玩到第幾關才解鎖，1 = 不限制）。按 E／手把 Y 傳送，場景要先加進 Build Settings。
+- 每個礦洞場景（Tutorial、Level1～3）一鍵設定後會有一個「傳送點（回交易大廳）」，隨時可以傳回名為 `Lobby` 的場景。
+- 大廳要去三個礦坑（不含教學）：Level1 需要玩到第 2 關、Level2 第 3 關、Level3 第 4 關。
+- 大廳版面還沒決定時，可以先用選單 **MineVR → 建立暫用交易大廳場景（Lobby）**：它會建立 `Lobby.unity`，裡面有 4 台機台和 3 個礦坑傳送點，只是佔位用。已經有 Lobby 場景就不會覆蓋。
+- 遊戲一開始（主選單按開始）進的是 Tutorial，也就是礦洞。
+
 ## 腳本一覽
 
 | 腳本 | 作用 |
