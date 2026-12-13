@@ -112,3 +112,7 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Unity 自動儲存的復原場景，不要提交
+/[Aa]ssets/_Recovery/
+/[Aa]ssets/_Recovery.meta

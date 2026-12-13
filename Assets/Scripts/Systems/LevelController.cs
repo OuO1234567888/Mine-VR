@@ -23,9 +23,10 @@ public enum LevelTransition
 /// <summary>
 /// 每個關卡放一個。負責判斷過關、切換到下一關、死亡後的重生。
 ///
-/// 目前專案是「單一場景、四個區域」：四個 LevelController 都放在 MainScene，
-/// 只有勾選 Is Start Level 的那一關一開始會啟動；過關後會把玩家傳送到下一關的 Entry Point，
-/// 並啟動下一關的 LevelController。
+/// 目前專案是「一個關卡一個場景」（Tutorial、Level1、Level2、Level3）：
+/// 每個場景放一個 LevelController，過關後載入 Next Scene Name 指定的下一個場景。
+/// 也支援「單一場景、多個區域」：把多個 LevelController 放在同一場景，Transition 選 TeleportToNext，
+/// 只有勾選 Is Start Level 的那一關一開始會啟動，過關後傳送到下一關的 Entry Point 並啟動它。
 /// </summary>
 public class LevelController : MonoBehaviour
 {
@@ -46,7 +47,8 @@ public class LevelController : MonoBehaviour
     [SerializeField] private GasSystem gas;
 
     [Header("過關後")]
-    [SerializeField] private LevelTransition transition = LevelTransition.TeleportToNext;
+    [Tooltip("目前專案是一個關卡一個場景，所以預設是 LoadScene；單一場景多區域才用 TeleportToNext")]
+    [SerializeField] private LevelTransition transition = LevelTransition.LoadScene;
     [Tooltip("TeleportToNext 用：下一關的 LevelController")]
     [SerializeField] private LevelController nextLevel;
     [Tooltip("過關時要關掉（隱藏）的物件，例如擋住路的牆或柵欄")]
