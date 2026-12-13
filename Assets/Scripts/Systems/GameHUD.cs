@@ -48,6 +48,7 @@ public class GameHUD : MonoBehaviour
 
     private void Update()
     {
+        if (TutorialCompleteUI.ConsumesInput) return;
         GameManager manager = GameManager.Instance;
 
         GameplayHUD hud = FindTeamHud();
@@ -206,6 +207,7 @@ public class GameHUD : MonoBehaviour
 
     private void OnGUI()
     {
+        if (TutorialCompleteUI.ConsumesInput) return;
         if (!Application.isPlaying)
             return;
 
