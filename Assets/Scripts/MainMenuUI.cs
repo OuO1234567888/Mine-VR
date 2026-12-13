@@ -47,9 +47,9 @@ public class MainMenuUI : MonoBehaviour
     public void StartGame()
     {
         if (isLoading) return;
-        if (!Application.CanStreamedLevelBeLoaded("MainScene"))
+        if (!Application.CanStreamedLevelBeLoaded("Tutorial"))
         {
-            Debug.LogError("MainScene is missing from the active build scene list.", this);
+            Debug.LogError("Tutorial is missing from the active build scene list.", this);
             return;
         }
         StartCoroutine(ConfirmChoice(true));
@@ -71,7 +71,7 @@ public class MainMenuUI : MonoBehaviour
         if (start)
         {
             Time.timeScale = 1f;
-            yield return SceneManager.LoadSceneAsync("MainScene");
+            yield return SceneManager.LoadSceneAsync("Tutorial");
         }
         else
         {
