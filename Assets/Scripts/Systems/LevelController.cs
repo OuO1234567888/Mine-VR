@@ -189,8 +189,9 @@ public class LevelController : MonoBehaviour
         switch (objective)
         {
             case LevelObjectiveType.Tutorial:
-                return manager.TotalOreCollected - collectedAtStart >= tutorialOreRequired &&
-                       manager.SellCount - soldAtStart >= 1;
+                // 賣礦要回交易大廳，會離開教學場景再回來，所以用整場遊戲的累計數字，不從場景載入時重算
+                return manager.TotalOreCollected >= tutorialOreRequired &&
+                       manager.SellCount >= 1;
 
             case LevelObjectiveType.UpgradeEquipment:
                 return manager.EquipmentLevel >= targetEquipmentLevel;
@@ -313,8 +314,8 @@ public class LevelController : MonoBehaviour
         switch (objective)
         {
             case LevelObjectiveType.Tutorial:
-                int collected = Mathf.Min(tutorialOreRequired, manager.TotalOreCollected - collectedAtStart);
-                int sold = Mathf.Min(1, manager.SellCount - soldAtStart);
+                int collected = Mathf.Min(tutorialOreRequired, manager.TotalOreCollected);
+                int sold = Mathf.Min(1, manager.SellCount);
                 builder.Append("收集礦物 ").Append(collected).Append("/").Append(tutorialOreRequired);
                 builder.Append("　賣出礦物 ").Append(sold).Append("/1");
                 break;
