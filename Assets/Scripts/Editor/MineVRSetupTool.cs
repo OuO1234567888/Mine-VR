@@ -537,15 +537,8 @@ public static class MineVRSetupTool
         GameObject root = new GameObject(RootName);
         Undo.RegisterCreatedObjectUndo(root, "MineVR 設定");
 
-        PlayerController playerController = Object.FindFirstObjectByType<PlayerController>();
-        Vector3 start = playerController != null ? playerController.transform.position : Vector3.zero;
-        Vector3 forward = Vector3.forward;
-        if (playerController != null)
-        {
-            Vector3 flat = Vector3.ProjectOnPlane(playerController.transform.forward, Vector3.up);
-            if (flat.sqrMagnitude > 0.01f)
-                forward = flat.normalized;
-        }
+        Vector3 start, forward;
+        GetRuntimeSpawn(out start, out forward);
         Vector3 right = Vector3.Cross(Vector3.up, forward);
 
         GameObject machines = NewChild(root.transform, "機台", Vector3.zero);
@@ -567,6 +560,10 @@ public static class MineVRSetupTool
             CreateTeleport(portals.transform, "傳送點（" + LevelTitles[i] + "）", portalBase + right * ((i - 2) * 6f),
                 SceneNames[i], LevelTitles[i], i + 1, new Color(0.6f, 0.3f, 0.9f));
 
+        // 回到剛才待的礦坑（賣完礦、升級完要能回去；教學關也是靠它回去完成）
+        CreateTeleport(portals.transform, "傳送點（回到礦坑）", portalBase + right * -12f,
+            Machine.LastMineMarker, "上次的礦坑", 1, new Color(0.3f, 0.8f, 0.9f));
+
         CreateSafeZone(NewChild(root.transform, "安全區", Vector3.zero).transform, "安全區（大廳）",
             start + forward * 8f, new Vector3(60f, 10f, 60f));
 
@@ -580,35 +577,17 @@ public static class MineVRSetupTool
         Undo.RegisterCreatedObjectUndo(root, "MineVR 設定");
 
         // 以玩家出生點為基準：機台排在玩家面前，位置只是預設值，之後可以直接拖曳
-        PlayerController playerController = Object.FindFirstObjectByType<PlayerController>();
-        Vector3 start = playerController != null ? playerController.transform.position : Vector3.zero;
-        Vector3 forward = Vector3.forward;
-        if (playerController != null)
-        {
-            Vector3 flat = Vector3.ProjectOnPlane(playerController.transform.forward, Vector3.up);
-            if (flat.sqrMagnitude > 0.01f)
-                forward = flat.normalized;
-        }
+        Vector3 start, forward;
+        GetRuntimeSpawn(out start, out forward);
         Vector3 right = Vector3.Cross(Vector3.up, forward);
 
-        // ---- 機台 ----
-        GameObject machines = NewChild(root.transform, "機台", Vector3.zero);
-        Vector3 machineBase = start + forward * 7f;
-        CreateMachine(machines.transform, "販賣機（賣礦）", machineBase - right * 6f,
-            Machine.MachineType.SellOre, new Color(0.2f, 0.75f, 0.35f));
-        CreateMachine(machines.transform, "升級機（花錢升級）", machineBase - right * 2f,
-            Machine.MachineType.UpgradeEquipment, new Color(0.25f, 0.5f, 0.9f));
-        GameObject craft = CreateMachine(machines.transform, "裝備製造機（礦物合成）", machineBase + right * 2f,
-            Machine.MachineType.CraftEquipment, new Color(0.95f, 0.55f, 0.15f));
-        CreateMachine(machines.transform, "還款機", machineBase + right * 6f,
-            Machine.MachineType.RepayDebt, new Color(0.85f, 0.2f, 0.2f));
-        SetupCraftRecipes(craft.GetComponent<Machine>(), ores);
-
-        // 隨時可以傳送回交易大廳（大廳場景還沒做好時，這個點會提示找不到場景）
-        CreateTeleport(machines.transform, "傳送點（回交易大廳）", machineBase + right * 10f,
+        // ---- 傳送點：礦坑裡不放機台，賣礦、升級、合成、還債都在交易大廳 ----
+        GameObject portals = NewChild(root.transform, "傳送點", Vector3.zero);
+        Vector3 portalPos = start + forward * 7f;
+        CreateTeleport(portals.transform, "傳送點（回交易大廳）", portalPos,
             HallSceneName, "交易大廳", 1, new Color(0.6f, 0.3f, 0.9f));
 
-        // ---- 安全區（涵蓋出生點與機台）----
+        // ---- 安全區（涵蓋出生點與傳送點）----
         GameObject safeZones = NewChild(root.transform, "安全區", Vector3.zero);
         CreateSafeZone(safeZones.transform, "安全區（入口）", start + forward * 4f, new Vector3(30f, 8f, 30f));
 
@@ -826,6 +805,68 @@ public static class MineVRSetupTool
     }
 
     // ------------------------------------------------------------------ 掉落物指定
+
+    /// <summary>
+    /// 算出玩家「實際開始遊戲時」會站的位置與面向。
+    /// PlayerController 開始時若 spawnNearGeneratedMine 開著，會把玩家搬到礦洞外殼中心、面向 +X，
+    /// 所以不能直接用場景裡存的玩家位置。這裡照 PlayerController.SpawnNearGeneratedMine 的邏輯重算一次。
+    /// </summary>
+    private static void GetRuntimeSpawn(out Vector3 position, out Vector3 forward)
+    {
+        PlayerController player = Object.FindFirstObjectByType<PlayerController>();
+        position = player != null ? player.transform.position : Vector3.zero;
+        forward = Vector3.forward;
+        if (player != null)
+        {
+            Vector3 flat = Vector3.ProjectOnPlane(player.transform.forward, Vector3.up);
+            if (flat.sqrMagnitude > 0.01f)
+                forward = flat.normalized;
+        }
+
+        if (player == null)
+            return;
+        SerializedObject so = new SerializedObject(player);
+        SerializedProperty spawnFlag = so.FindProperty("spawnNearGeneratedMine");
+        if (spawnFlag == null || !spawnFlag.boolValue)
+            return;
+
+        Minable[] minables = Object.FindObjectsByType<Minable>(FindObjectsSortMode.None);
+        Minable anchor = null;
+        for (int i = 0; i < minables.Length; i++)
+        {
+            if (minables[i].IsVoxelChunk) { anchor = minables[i]; break; }
+        }
+        if (anchor == null || anchor.transform.parent == null)
+            return;
+
+        Transform mineRoot = anchor.transform.parent;
+        MeshCollider shell = mineRoot.GetComponent<MeshCollider>();
+        if (shell == null)
+            return;
+
+        Bounds shellBounds = shell.bounds;
+        Minable center = anchor;
+        float best = float.MaxValue;
+        for (int i = 0; i < minables.Length; i++)
+        {
+            Minable c = minables[i];
+            if (!c.IsVoxelChunk || c.transform.parent != mineRoot)
+                continue;
+            MeshCollider mc = c.GetComponent<MeshCollider>();
+            if (mc == null)
+                continue;
+            Vector3 offset = mc.bounds.center - shellBounds.center;
+            float d = offset.x * offset.x + offset.z * offset.z;
+            if (d < best) { best = d; center = c; }
+        }
+
+        MeshCollider floor = center.GetComponent<MeshCollider>();
+        if (floor == null)
+            return;
+
+        position = new Vector3(shellBounds.center.x, floor.bounds.max.y + 0.05f, shellBounds.center.z);
+        forward = Vector3.right; // yaw = 90
+    }
 
     /// <summary>
     /// 把掉落物指定給還沒設定的 Minable。forcedZone >= 0：整個場景都用該關的礦石表（一個關卡一個場景）；

@@ -41,6 +41,8 @@ public class Machine : MonoBehaviour
         public int money = 0;
     }
 
+    public const string LastMineMarker = "@last";
+
     [SerializeField] private MachineType type = MachineType.SellOre;
     [Tooltip("還款機專用：每次還多少，0 代表把身上的錢盡量全還")]
     [SerializeField] private int repayAmount = 0;
@@ -191,8 +193,12 @@ public class Machine : MonoBehaviour
 
     private void Teleport(GameManager manager)
     {
-        string label = string.IsNullOrEmpty(targetLabel) ? targetScene : targetLabel;
-        if (string.IsNullOrEmpty(targetScene))
+        // "@last" = 回到最後待過的礦坑
+        string scene = targetScene == LastMineMarker && manager.LastMineScene != null
+            ? manager.LastMineScene
+            : targetScene;
+        string label = string.IsNullOrEmpty(targetLabel) ? scene : targetLabel;
+        if (string.IsNullOrEmpty(scene))
         {
             Debug.LogWarning("Machine（Teleport）還沒指定 Target Scene。", this);
             return;
@@ -204,14 +210,14 @@ public class Machine : MonoBehaviour
             return;
         }
 
-        if (!Application.CanStreamedLevelBeLoaded(targetScene))
+        if (!Application.CanStreamedLevelBeLoaded(scene))
         {
-            manager.ShowMessage("找不到場景 " + targetScene + "（要先加進 Build Settings）");
+            manager.ShowMessage("找不到場景 " + scene + "（要先加進 Build Settings）");
             return;
         }
 
         manager.ShowMessage("傳送到" + label);
-        SceneManager.LoadScene(targetScene);
+        SceneManager.LoadScene(scene);
     }
 
     private CraftRecipe FindRecipe(int targetLevel)

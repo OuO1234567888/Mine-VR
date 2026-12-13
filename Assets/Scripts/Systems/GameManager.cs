@@ -59,6 +59,9 @@ public class GameManager : MonoBehaviour
     public int TotalOreCollected { get; private set; }
     /// <summary>目前玩到的最高關卡編號（教學 1、Level1 2、Level2 3、Level3 4），傳送點用它判斷有沒有解鎖。</summary>
     public int HighestLevelReached { get; private set; }
+
+    /// <summary>最後待過的礦坑場景名稱，大廳的「回到礦坑」傳送點用它決定要回哪裡。</summary>
+    public string LastMineScene { get; private set; }
     public int SellCount { get; private set; }
 
     public int MaxEquipmentLevel
@@ -122,6 +125,7 @@ public class GameManager : MonoBehaviour
         EquipmentLevel = 1;
         TotalOreCollected = 0;
         HighestLevelReached = 1;
+        LastMineScene = "Tutorial";
         SellCount = 0;
         if (Inventory != null)
             Inventory.Clear();
@@ -137,6 +141,8 @@ public class GameManager : MonoBehaviour
         CurrentLevel = level;
         if (level != null && level.LevelIndex > HighestLevelReached)
             HighestLevelReached = level.LevelIndex;
+        if (level != null && !string.IsNullOrEmpty(level.gameObject.scene.name))
+            LastMineScene = level.gameObject.scene.name;
         SetState(GameState.Playing);
     }
 
