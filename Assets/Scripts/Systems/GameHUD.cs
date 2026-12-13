@@ -183,7 +183,7 @@ public class GameHUD : MonoBehaviour
         centerStyle = new GUIStyle(labelStyle) { alignment = TextAnchor.UpperCenter };
         bigStyle = new GUIStyle(GUI.skin.label)
         {
-            fontSize = 28,
+            fontSize = 22,
             alignment = TextAnchor.MiddleCenter,
             fontStyle = FontStyle.Bold
         };
