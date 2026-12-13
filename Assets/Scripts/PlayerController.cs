@@ -32,7 +32,8 @@ public class PlayerController : MonoBehaviour
     private float nextMiningTime;
     private Minable currentMiningTarget;
     private Minable aimedTarget;
-    private bool aimBlockedByNonMineable;
+    public bool IsAimingAtOre => aimedTarget != null;
+    public bool IsMining => currentMiningTarget != null;
     private readonly RaycastHit[] miningHits = new RaycastHit[32];
 
     private void Awake()
@@ -124,7 +125,6 @@ public class PlayerController : MonoBehaviour
         {
             StopCurrentMining();
             aimedTarget = null;
-            aimBlockedByNonMineable = false;
             UnlockCursor();
             return;
         }
@@ -133,7 +133,6 @@ public class PlayerController : MonoBehaviour
         {
             StopCurrentMining();
             aimedTarget = null;
-            aimBlockedByNonMineable = false;
             if (attackAction.WasPressedThisFrame())
                 LockCursor();
             return;
@@ -224,7 +223,6 @@ public class PlayerController : MonoBehaviour
             ? hit.collider.GetComponentInParent<Minable>()
             : null;
         aimedTarget = target;
-        aimBlockedByNonMineable = hitSomething && target == null;
 
         if (!attackAction.IsPressed() || target == null)
         {
@@ -339,26 +337,5 @@ public class PlayerController : MonoBehaviour
             Destroy(runtimeInputActions);
         if (cursorAction != null)
             cursorAction.Dispose();
-    }
-
-    private void OnGUI()
-    {
-        if (!Application.isPlaying)
-            return;
-
-        GUI.Label(new Rect(12f, 12f, 620f, 24f),
-            "WASD 移動 | 滑鼠視角 | 左鍵挖掘 | Space 跳躍 | Shift 跑步 | Esc 解鎖滑鼠");
-        GUI.Label(new Rect(12f, 36f, 620f, 24f),
-            "手把：左搖桿移動 | 右搖桿視角 | 西側按鈕挖掘 | 南側按鈕跳躍 | 按下左搖桿跑步 | Start 解鎖滑鼠");
-        string aimStatus = aimedTarget != null
-            ? "準星目標可挖：" + aimedTarget.name
-            : aimBlockedByNonMineable
-                ? "挖掘無效：準星被不可挖物阻擋"
-                : "挖掘無效：準星未對準可挖物";
-        GUI.Label(new Rect(12f, 60f, 620f, 24f), aimStatus);
-        if (Cursor.lockState == CursorLockMode.Locked)
-            GUI.Label(new Rect(Screen.width * 0.5f - 10f, Screen.height * 0.5f - 14f, 20f, 28f), "+");
-        else
-            GUI.Label(new Rect(12f, 84f, 360f, 24f), "點擊視窗或按挖掘鍵重新鎖定");
     }
 }
