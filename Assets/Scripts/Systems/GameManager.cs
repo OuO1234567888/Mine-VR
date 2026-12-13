@@ -1,0 +1,302 @@
+using System;
+using UnityEngine;
+
+public enum GameState
+{
+    Playing,
+    Paused,
+    LevelComplete,
+    Victory
+}
+
+/// <summary>
+/// 全遊戲的狀態：金錢、債務、裝備等級、遊戲狀態。切換場景時不會消失。
+/// 不需要手動放進場景：第一次有人用到 GameManager.Instance 時會自動建立。
+/// 想調整數值（債務、升級價格）的話，可在場景放一個空物件並掛上此腳本。
+/// </summary>
+public class GameManager : MonoBehaviour
+{
+    private static GameManager instance;
+    private static bool quitting;
+
+    [Header("初始數值")]
+    [SerializeField] private int startingDebt = 10000;
+    [SerializeField] private int startingMoney = 0;
+
+    [Header("裝備升級")]
+    [Tooltip("第 N 個數字 = 從等級 N 升到等級 N+1 的價格。最高等級 = 陣列長度 + 1")]
+    [SerializeField] private int[] upgradeCosts = { 300, 800, 1800, 3500 };
+
+    [Header("死亡")]
+    [Tooltip("被毒氣毒暈時，是否遺失身上的礦物")]
+    [SerializeField] private bool loseOreOnDeath = true;
+
+    public static GameManager Instance
+    {
+        get
+        {
+            if (instance == null && !quitting)
+            {
+                instance = FindFirstObjectByType<GameManager>();
+                if (instance == null)
+                {
+                    GameObject created = new GameObject("GameManager");
+                    instance = created.AddComponent<GameManager>();
+                }
+            }
+
+            return instance;
+        }
+    }
+
+    public PlayerInventory Inventory { get; private set; }
+    public LevelController CurrentLevel { get; private set; }
+    public GameState State { get; private set; }
+
+    public int Money { get; private set; }
+    public int Debt { get; private set; }
+    public int EquipmentLevel { get; private set; }
+    public int TotalOreCollected { get; private set; }
+    public int SellCount { get; private set; }
+
+    public int MaxEquipmentLevel
+    {
+        get { return upgradeCosts.Length + 1; }
+    }
+
+    /// <summary>下一次升級的價格；已達最高等級時回傳 -1。</summary>
+    public int NextUpgradeCost
+    {
+        get
+        {
+            int index = EquipmentLevel - 1;
+            return index >= 0 && index < upgradeCosts.Length ? upgradeCosts[index] : -1;
+        }
+    }
+
+    public event Action StatsChanged;                 // 金錢、債務、裝備等級改變
+    public event Action<GameState> StateChanged;
+    public event Action<string> MessageRaised;        // 給 UI 顯示的提示文字
+    public event Action PlayerDied;
+    public event Action<int> LevelCompleted;          // 參數：關卡編號
+
+    private void Awake()
+    {
+        if (instance != null && instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        instance = this;
+        DontDestroyOnLoad(gameObject);
+
+        Inventory = GetComponent<PlayerInventory>();
+        if (Inventory == null)
+            Inventory = gameObject.AddComponent<PlayerInventory>();
+
+        if (GetComponent<GameHUD>() == null)
+            gameObject.AddComponent<GameHUD>();
+
+        ResetRun();
+    }
+
+    private void OnApplicationQuit()
+    {
+        quitting = true;
+    }
+
+    private void OnDestroy()
+    {
+        if (instance == this)
+            instance = null;
+    }
+
+    /// <summary>重新開始整場遊戲（回到主選單重玩時呼叫）。</summary>
+    public void ResetRun()
+    {
+        Money = startingMoney;
+        Debt = startingDebt;
+        EquipmentLevel = 1;
+        TotalOreCollected = 0;
+        SellCount = 0;
+        if (Inventory != null)
+            Inventory.Clear();
+
+        SetState(GameState.Playing);
+        RaiseStatsChanged();
+    }
+
+    // ---------- 關卡 ----------
+
+    public void BeginLevel(LevelController level)
+    {
+        CurrentLevel = level;
+        SetState(GameState.Playing);
+    }
+
+    public void CompleteLevel(int levelIndex)
+    {
+        SetState(GameState.LevelComplete);
+        if (LevelCompleted != null)
+            LevelCompleted(levelIndex);
+    }
+
+    public void Win()
+    {
+        SetState(GameState.Victory);
+    }
+
+    public void Pause()
+    {
+        if (State != GameState.Playing)
+            return;
+
+        Time.timeScale = 0f;
+        SetState(GameState.Paused);
+    }
+
+    public void Resume()
+    {
+        if (State != GameState.Paused)
+            return;
+
+        Time.timeScale = 1f;
+        SetState(GameState.Playing);
+    }
+
+    private void SetState(GameState newState)
+    {
+        if (newState != GameState.Paused)
+            Time.timeScale = 1f;
+
+        if (State == newState)
+            return;
+
+        State = newState;
+        if (StateChanged != null)
+            StateChanged(newState);
+    }
+
+    // ---------- 礦物與金錢 ----------
+
+    public void CollectOre(OreData ore, int amount)
+    {
+        if (ore == null || amount <= 0)
+            return;
+
+        Inventory.Add(ore, amount);
+        TotalOreCollected += amount;
+        ShowMessage("+" + amount + " " + ore.DisplayName);
+    }
+
+    /// <summary>賣出身上所有礦物，回傳賺到的金額。</summary>
+    public int SellAllOre()
+    {
+        if (Inventory.TotalCount == 0)
+        {
+            ShowMessage("身上沒有礦物可以賣");
+            return 0;
+        }
+
+        int earned = Inventory.TakeAll();
+        Money += earned;
+        SellCount++;
+        ShowMessage("賣出礦物，獲得 $" + earned);
+        RaiseStatsChanged();
+        return earned;
+    }
+
+    public void AddMoney(int amount)
+    {
+        if (amount <= 0)
+            return;
+
+        Money += amount;
+        RaiseStatsChanged();
+    }
+
+    public bool TrySpend(int amount)
+    {
+        if (amount < 0 || Money < amount)
+            return false;
+
+        Money -= amount;
+        RaiseStatsChanged();
+        return true;
+    }
+
+    /// <summary>還債。amount 小於等於 0 代表「盡量全還」。</summary>
+    public int RepayDebt(int amount)
+    {
+        if (Debt <= 0)
+        {
+            ShowMessage("債務已經還清了！");
+            return 0;
+        }
+
+        int pay = amount > 0 ? amount : Money;
+        pay = Mathf.Min(pay, Money, Debt);
+        if (pay <= 0)
+        {
+            ShowMessage("錢不夠，無法還債");
+            return 0;
+        }
+
+        Money -= pay;
+        Debt -= pay;
+        ShowMessage("還款 $" + pay + "，剩餘債務 $" + Debt);
+        RaiseStatsChanged();
+        return pay;
+    }
+
+    // ---------- 裝備 ----------
+
+    public bool TryUpgradeEquipment()
+    {
+        int cost = NextUpgradeCost;
+        if (cost < 0)
+        {
+            ShowMessage("裝備已經是最高等級");
+            return false;
+        }
+
+        if (!TrySpend(cost))
+        {
+            ShowMessage("錢不夠，升級需要 $" + cost);
+            return false;
+        }
+
+        EquipmentLevel++;
+        ShowMessage("裝備升級到 Lv." + EquipmentLevel);
+        RaiseStatsChanged();
+        return true;
+    }
+
+    // ---------- 死亡與訊息 ----------
+
+    public void ReportPlayerDeath()
+    {
+        if (loseOreOnDeath)
+            Inventory.Clear();
+
+        ShowMessage(loseOreOnDeath
+            ? "你被毒氣毒暈了！身上的礦物全部遺失"
+            : "你被毒氣毒暈了！");
+
+        if (PlayerDied != null)
+            PlayerDied();
+    }
+
+    public void ShowMessage(string text)
+    {
+        if (MessageRaised != null)
+            MessageRaised(text);
+    }
+
+    private void RaiseStatsChanged()
+    {
+        if (StatsChanged != null)
+            StatsChanged();
+    }
+}

@@ -1,0 +1,57 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>
+/// 毒氣擴散源頭（第 4 關）。存在時毒氣累積更快，呼叫 Seal() 封住後恢復正常。
+/// 可以用 UnityEvent 把 Seal() 接到按鈕、閥門或某個可挖的方塊被破壞時。
+/// </summary>
+public class GasSource : MonoBehaviour
+{
+    private static readonly List<GasSource> active = new List<GasSource>();
+
+    [SerializeField] private float extraRate = 0.5f;
+    [SerializeField] private GameObject sealedEffect;
+
+    /// <summary>所有仍在擴散的源頭，加總後的額外倍率。</summary>
+    public static float TotalExtraRate
+    {
+        get
+        {
+            float total = 0f;
+            for (int i = 0; i < active.Count; i++)
+                total += active[i].extraRate;
+
+            return total;
+        }
+    }
+
+    public static int ActiveCount
+    {
+        get { return active.Count; }
+    }
+
+    private void OnEnable()
+    {
+        active.Add(this);
+    }
+
+    private void OnDisable()
+    {
+        active.Remove(this);
+    }
+
+    public void Seal()
+    {
+        if (!active.Contains(this))
+            return;
+
+        active.Remove(this);
+        if (sealedEffect != null)
+            Instantiate(sealedEffect, transform.position, Quaternion.identity);
+
+        if (GameManager.Instance != null)
+            GameManager.Instance.ShowMessage("毒氣源頭已封住！");
+
+        gameObject.SetActive(false);
+    }
+}
