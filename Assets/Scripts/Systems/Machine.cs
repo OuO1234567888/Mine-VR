@@ -73,7 +73,7 @@ public class Machine : MonoBehaviour
             switch (type)
             {
                 case MachineType.SellOre:
-                    return "按 E（手把 Y）賣出礦物（約 $" + manager.Inventory.GetTotalValue() + "）";
+                    return "按 E（手把 Y）開啟礦物交易（約 $" + manager.Inventory.GetTotalValue() + "）";
 
                 case MachineType.UpgradeEquipment:
                     int cost = manager.NextUpgradeCost;
@@ -146,7 +146,7 @@ public class Machine : MonoBehaviour
         switch (type)
         {
             case MachineType.SellOre:
-                manager.SellAllOre();
+                if (ExpeditionPanel.Current != null) ExpeditionPanel.Current.Trade(this);
                 break;
 
             case MachineType.UpgradeEquipment:

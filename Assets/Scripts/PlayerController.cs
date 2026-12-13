@@ -121,6 +121,7 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
+        if (ExpeditionPanel.Blocking) { StopCurrentMining(); return; }
         if (cursorAction.WasPressedThisFrame())
         {
             StopCurrentMining();

@@ -57,8 +57,6 @@ public class LevelController : MonoBehaviour
     [SerializeField] private string nextSceneName = "";
     [Tooltip("最後一關請勾選，過關後會進入通關畫面")]
     [SerializeField] private bool isFinalLevel;
-    [Tooltip("過關後等幾秒再傳送／換場景")]
-    [SerializeField] private float advanceDelay = 3f;
 
     [Header("目標：教學（Tutorial）")]
     [SerializeField] private int tutorialOreRequired = 3;
@@ -72,10 +70,13 @@ public class LevelController : MonoBehaviour
 
     private bool active;
     private bool completed;
-    private bool subscribed;
+
     private int collectedAtStart;
     private int soldAtStart;
     private Vector3 startPosition;
+
+    public bool IsTutorial => objective == LevelObjectiveType.Tutorial;
+    public bool IsFinal => isFinalLevel;
 
     public int LevelIndex
     {
@@ -116,11 +117,6 @@ public class LevelController : MonoBehaviour
             gas.enabled = false;
     }
 
-    private void OnDestroy()
-    {
-        Unsubscribe();
-    }
-
     /// <summary>啟動這一關（上一關過關後由上一關呼叫）。</summary>
     public void Activate()
     {
@@ -133,11 +129,6 @@ public class LevelController : MonoBehaviour
         GameManager manager = GameManager.Instance;
         manager.BeginLevel(this);
 
-        if (!subscribed)
-        {
-            manager.PlayerDied += OnPlayerDied;
-            subscribed = true;
-        }
 
         collectedAtStart = manager.TotalOreCollected;
         soldAtStart = manager.SellCount;
@@ -161,15 +152,7 @@ public class LevelController : MonoBehaviour
             manager.ShowMessage(openingMessage);
     }
 
-    private void Unsubscribe()
-    {
-        if (!subscribed)
-            return;
 
-        subscribed = false;
-        if (GameManager.Instance != null)
-            GameManager.Instance.PlayerDied -= OnPlayerDied;
-    }
 
     private void Update()
     {
@@ -218,7 +201,7 @@ public class LevelController : MonoBehaviour
     private void Complete(GameManager manager)
     {
         completed = true;
-        Unsubscribe();
+
 
         if (gas != null)
             gas.enabled = false;
@@ -245,6 +228,13 @@ public class LevelController : MonoBehaviour
             }
         }
 
+    }
+
+    private bool advanced;
+    public void ContinueAfterComplete()
+    {
+        if (!completed || advanced || GameManager.Instance.State != GameState.LevelComplete) return;
+        advanced = true;
         switch (transition)
         {
             case LevelTransition.TeleportToNext:
@@ -253,8 +243,8 @@ public class LevelController : MonoBehaviour
                     Debug.LogWarning("LevelController：Transition 是 TeleportToNext，但還沒指定 Next Level。", this);
                     return;
                 }
-                manager.ShowMessage("第 " + levelIndex + " 關完成！即將前往下一關");
-                Invoke(nameof(GoToNextLevel), advanceDelay);
+
+                GoToNextLevel();
                 break;
 
             case LevelTransition.LoadScene:
@@ -263,12 +253,12 @@ public class LevelController : MonoBehaviour
                     Debug.LogWarning("LevelController：Transition 是 LoadScene，但還沒設定 Next Scene Name。", this);
                     return;
                 }
-                manager.ShowMessage("第 " + levelIndex + " 關完成！");
-                Invoke(nameof(LoadNextScene), advanceDelay);
+
+                LoadNextScene();
                 break;
 
             default:
-                manager.ShowMessage("第 " + levelIndex + " 關完成！");
+                GameManager.Instance.BeginLevel(this);
                 break;
         }
     }
@@ -291,7 +281,7 @@ public class LevelController : MonoBehaviour
         SceneManager.LoadScene(nextSceneName);
     }
 
-    private void OnPlayerDied()
+    public void Respawn()
     {
         if (!active || completed)
             return;

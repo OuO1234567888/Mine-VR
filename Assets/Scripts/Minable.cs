@@ -145,6 +145,8 @@ public class Minable : MonoBehaviour
         if (health <= 0)
             return;
 
+        if (ExpeditionPanel.Blocking) return;
+        ExpeditionPanel.Play(MineCue.Strike);
         ScheduleMiningStop();
         health -= damage;
         PlayMiningEffect(hitPoint);
@@ -185,6 +187,8 @@ public class Minable : MonoBehaviour
         if (!TryFindNearestVoxel(localGridPosition, out Vector3Int voxel))
             return;
 
+        if (ExpeditionPanel.Blocking) return;
+        ExpeditionPanel.Play(MineCue.Strike);
         ScheduleMiningStop();
         if (hasActiveCrackVoxel && activeCrackVoxel != voxel)
             SetVoxelCrack(activeCrackVoxel, 0f);
@@ -234,6 +238,7 @@ public class Minable : MonoBehaviour
 
     private void BreakVoxel(Vector3Int voxel)
     {
+        ExpeditionPanel.Play(MineCue.Break);
         CancelInvoke(nameof(StopMining));
         remainingVoxels.Remove(voxel);
         voxelHealth.Remove(voxel);
@@ -430,6 +435,7 @@ public class Minable : MonoBehaviour
 
     private void Break()
     {
+        ExpeditionPanel.Play(MineCue.Break);
         StopMining();
         if (dropPrefab != null)
             Instantiate(dropPrefab, transform.position + Vector3.up * 0.6f, Quaternion.identity);

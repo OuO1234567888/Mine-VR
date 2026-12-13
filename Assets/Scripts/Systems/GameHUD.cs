@@ -48,6 +48,7 @@ public class GameHUD : MonoBehaviour
 
     private void Update()
     {
+        if (ExpeditionPanel.Blocking || SceneManager.GetActiveScene().name == MainMenuSceneName) return;
         GameManager manager = GameManager.Instance;
 
         GameplayHUD hud = FindTeamHud();
@@ -185,7 +186,7 @@ public class GameHUD : MonoBehaviour
 
     private void OnGUI()
     {
-        if (!Application.isPlaying)
+        if (!Application.isPlaying || ExpeditionPanel.Blocking || SceneManager.GetActiveScene().name == MainMenuSceneName)
             return;
 
         EnsureStyles();

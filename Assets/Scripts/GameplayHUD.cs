@@ -61,6 +61,12 @@ public sealed class GameplayHUD : MonoBehaviour
         bool hasPlayer = player != null && player.isActiveAndEnabled;
         bool canAim = !hasPlayer || stereo || Cursor.lockState == CursorLockMode.Locked;
         bool onOre = hasPlayer && player.IsAimingAtOre;
+        if (ExpeditionPanel.Blocking)
+        {
+            crosshair.enabled = false;
+            hintPanel.SetActive(false);
+            return;
+        }
         crosshair.enabled = canAim;
         crosshair.color = onOre ? TargetColor : (Color32)Color.white;
 

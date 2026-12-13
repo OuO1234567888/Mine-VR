@@ -6,7 +6,9 @@ public enum GameState
     Playing,
     Paused,
     LevelComplete,
-    Victory
+    Victory,
+    Trading,
+    Dead
 }
 
 /// <summary>
@@ -147,6 +149,23 @@ public class GameManager : MonoBehaviour
         SetState(GameState.Victory);
     }
 
+    public void OpenTrade()
+    {
+        if (State == GameState.Playing) SetState(GameState.Trading);
+    }
+
+    public void CloseTrade()
+    {
+        if (State == GameState.Trading) SetState(GameState.Playing);
+    }
+
+    public void RetryAfterDeath()
+    {
+        if (State != GameState.Dead) return;
+        CurrentLevel?.Respawn();
+        SetState(GameState.Playing);
+    }
+
     public void Pause()
     {
         if (State != GameState.Playing)
@@ -167,8 +186,7 @@ public class GameManager : MonoBehaviour
 
     private void SetState(GameState newState)
     {
-        if (newState != GameState.Paused)
-            Time.timeScale = 1f;
+        Time.timeScale = newState == GameState.Playing ? 1f : 0f;
 
         if (State == newState)
             return;
@@ -187,6 +205,7 @@ public class GameManager : MonoBehaviour
 
         Inventory.Add(ore, amount);
         TotalOreCollected += amount;
+        ExpeditionPanel.Play(MineCue.Pickup);
         ShowMessage("+" + amount + " " + ore.DisplayName);
     }
 
@@ -202,6 +221,7 @@ public class GameManager : MonoBehaviour
         int earned = Inventory.TakeAll();
         Money += earned;
         SellCount++;
+        ExpeditionPanel.Play(MineCue.Sale);
         ShowMessage("賣出礦物，獲得 $" + earned);
         RaiseStatsChanged();
         return earned;
@@ -292,6 +312,8 @@ public class GameManager : MonoBehaviour
 
     public void ReportPlayerDeath()
     {
+        if (State != GameState.Playing) return;
+        SetState(GameState.Dead);
         if (loseOreOnDeath)
             Inventory.Clear();
 
