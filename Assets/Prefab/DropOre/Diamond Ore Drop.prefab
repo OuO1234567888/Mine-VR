@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 2039705566156571388}
   - component: {fileID: 7258932118167733624}
   - component: {fileID: 4559102267157097453}
+  - component: {fileID: -8187404206914682243}
   m_Layer: 0
   m_Name: Diamond Ore Drop
   m_TagString: Untagged
@@ -112,3 +113,23 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &-8187404206914682243
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2330216373202580767}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b3f6791ebb8415e918c9d02c778aeb5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OrePickup
+  ore: {fileID: 11400000, guid: b17c8cc31a440424f817eeadfc8403ec, type: 2}
+  amount: 1
+  magnetRadius: 2.5
+  collectRadius: 0.8
+  magnetSpeed: 6
+  pickupDelay: 0.4
+  lifetime: 0
+  targetHeight: 1

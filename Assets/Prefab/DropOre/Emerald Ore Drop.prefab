@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 7824805810101689498}
   - component: {fileID: 5896808089485518294}
   - component: {fileID: 3239730620579737117}
+  - component: {fileID: -7384860139130040705}
   m_Layer: 0
   m_Name: Emerald Ore Drop
   m_TagString: Untagged
@@ -112,3 +113,23 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &-7384860139130040705
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 862004823340467433}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b3f6791ebb8415e918c9d02c778aeb5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OrePickup
+  ore: {fileID: 11400000, guid: 52eccb9326c03ef419d5cd45e57464ba, type: 2}
+  amount: 1
+  magnetRadius: 2.5
+  collectRadius: 0.8
+  magnetSpeed: 6
+  pickupDelay: 0.4
+  lifetime: 0
+  targetHeight: 1
