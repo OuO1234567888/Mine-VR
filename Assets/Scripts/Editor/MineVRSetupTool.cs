@@ -111,6 +111,23 @@ public static class MineVRSetupTool
             done += SceneNames[i] + " ";
         }
 
+        // 交易大廳（隊友做的 Lobby 場景）：放機台與三個礦坑傳送點
+        string lobbyPath = ScenePath(HallSceneName);
+        if (AssetDatabase.LoadAssetAtPath<SceneAsset>(lobbyPath) != null)
+        {
+            EditorSceneManager.OpenScene(lobbyPath, OpenSceneMode.Single);
+            if (GameObject.Find(RootName) != null)
+            {
+                skipped += HallSceneName + " ";
+            }
+            else
+            {
+                BuildLobbyScene(ores);
+                EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene());
+                done += HallSceneName + " ";
+            }
+        }
+
         AddScenesToBuildSettings();
 
         EditorUtility.DisplayDialog("MineVR",
@@ -128,12 +145,13 @@ public static class MineVRSetupTool
     {
         UnityEngine.SceneManagement.Scene scene = EditorSceneManager.GetActiveScene();
         int levelIndex = System.Array.IndexOf(SceneNames, scene.name);
-        bool multiArea = levelIndex < 0 && GameObject.Find(AreaObjectNames[1]) != null && GameObject.Find(AreaObjectNames[2]) != null;
+        bool isLobby = scene.name == HallSceneName;
+        bool multiArea = levelIndex < 0 && !isLobby && GameObject.Find(AreaObjectNames[1]) != null && GameObject.Find(AreaObjectNames[2]) != null;
 
-        if (levelIndex < 0 && !multiArea)
+        if (levelIndex < 0 && !multiArea && !isLobby)
         {
             EditorUtility.DisplayDialog("MineVR",
-                "不認得場景「" + scene.name + "」。\n請打開 Tutorial、Level1、Level2 或 Level3 其中一個再執行。", "好");
+                "不認得場景「" + scene.name + "」。\n請打開 Tutorial、Level1、Level2、Level3 或 Lobby 其中一個再執行。", "好");
             return;
         }
 
@@ -141,6 +159,14 @@ public static class MineVRSetupTool
             return;
 
         Dictionary<string, OreData> ores = CreateOreAssets();
+
+        if (isLobby)
+        {
+            BuildLobbyScene(ores);
+            EditorUtility.DisplayDialog("MineVR", "大廳設定完成：4 台機台和 3 個礦坑傳送點。請按 Ctrl+S 存檔。", "好");
+            return;
+        }
+
         Dictionary<string, GameObject> drops = CreateDropPrefabs(ores);
 
         int assigned;
@@ -172,7 +198,7 @@ public static class MineVRSetupTool
         if (AssetDatabase.LoadAssetAtPath<SceneAsset>(hallPath) != null)
         {
             EditorUtility.DisplayDialog("MineVR",
-                "已經有 " + hallPath + "，不會覆蓋。\n大廳的正式版面決定後，直接在那個場景裡改就好。", "好");
+                "已經有 " + hallPath + "，不會覆蓋。\n要在大廳放機台和傳送點，請打開 Lobby 場景，選 MineVR → 設定目前開啟的場景。", "好");
             return;
         }
 
@@ -328,6 +354,15 @@ public static class MineVRSetupTool
 
     // ------------------------------------------------------------------ 礦石資料與掉落物
 
+    private static OreData FindTeamOre(string key)
+    {
+        string fileName = key == "Lapis" ? "lapis lazuli" : key == "Diamond" ? "daimond" : key.ToLowerInvariant();
+        OreData found = AssetDatabase.LoadAssetAtPath<OreData>("Assets/DataAsset/" + fileName + ".asset");
+        if (found == null && key == "Diamond")
+            found = AssetDatabase.LoadAssetAtPath<OreData>("Assets/DataAsset/diamond.asset");
+        return found;
+    }
+
     private static Dictionary<string, OreData> CreateOreAssets()
     {
         EnsureFolder(OreFolder);
@@ -335,6 +370,15 @@ public static class MineVRSetupTool
 
         foreach (OreInfo info in Ores)
         {
+            // 隊友的掉落物 Prefab 已經指向 Assets/DataAsset 裡的礦石資料，優先用那一份，避免同一種礦出現兩個資料
+            // （背包是以資料檔為單位計算，兩份不同的檔案會被當成兩種礦）。價格是隊友設定的，這裡不去改。
+            OreData teamOre = FindTeamOre(info.key);
+            if (teamOre != null)
+            {
+                result[info.key] = teamOre;
+                continue;
+            }
+
             string path = OreFolder + "/" + info.key + ".asset";
             OreData ore = AssetDatabase.LoadAssetAtPath<OreData>(path);
             if (ore == null)
@@ -371,11 +415,21 @@ public static class MineVRSetupTool
                 continue;
             }
 
+            // 隊友做的掉落物（Assets/Prefab/DropOre）：已經有 OrePickup 就直接用，不再另外做一份
+            string teamDropPath = "Assets/Prefab/DropOre/" + info.key.Replace("Lapis", "Lapis Lazuli") + " Ore Drop.prefab";
+            GameObject teamDrop = AssetDatabase.LoadAssetAtPath<GameObject>(teamDropPath);
+            if (teamDrop != null && teamDrop.GetComponentInChildren<OrePickup>(true) != null)
+            {
+                result[info.key] = teamDrop;
+                continue;
+            }
+
             GameObject root = new GameObject(info.key + " Drop");
 
             // 外觀：優先用隊友做好的礦石方塊，找不到就用有顏色的小方塊
             GameObject visual = null;
-            GameObject source = AssetDatabase.LoadAssetAtPath<GameObject>(info.cubePath);
+            // 隊友的掉落物沒有撿取功能時，只借它的外觀，再加上碰撞、物理和 OrePickup
+            GameObject source = teamDrop != null ? teamDrop : AssetDatabase.LoadAssetAtPath<GameObject>(info.cubePath);
             if (source != null)
             {
                 visual = (GameObject)PrefabUtility.InstantiatePrefab(source);
@@ -391,7 +445,9 @@ public static class MineVRSetupTool
             }
 
             visual.name = "Visual";
-            visual.transform.localScale = Vector3.one * 0.3f;
+            visual.transform.localPosition = Vector3.zero;
+            if (teamDrop == null)
+                visual.transform.localScale = Vector3.one * 0.3f;
 
             // 外觀上的 Collider 停用（隊友的 Prefab 不能直接刪元件），改用根物件上一個小球形碰撞體，避免卡住玩家
             Collider[] visualColliders = visual.GetComponentsInChildren<Collider>();
@@ -475,6 +531,49 @@ public static class MineVRSetupTool
     }
 
     /// <summary>一個關卡一個場景：在目前開啟的場景建立這一關需要的所有東西。</summary>
+    /// <summary>在現成的大廳場景放機台與三個礦坑傳送點（排在玩家出生點前方，位置之後可以拖曳調整）。</summary>
+    private static void BuildLobbyScene(Dictionary<string, OreData> ores)
+    {
+        GameObject root = new GameObject(RootName);
+        Undo.RegisterCreatedObjectUndo(root, "MineVR 設定");
+
+        PlayerController playerController = Object.FindFirstObjectByType<PlayerController>();
+        Vector3 start = playerController != null ? playerController.transform.position : Vector3.zero;
+        Vector3 forward = Vector3.forward;
+        if (playerController != null)
+        {
+            Vector3 flat = Vector3.ProjectOnPlane(playerController.transform.forward, Vector3.up);
+            if (flat.sqrMagnitude > 0.01f)
+                forward = flat.normalized;
+        }
+        Vector3 right = Vector3.Cross(Vector3.up, forward);
+
+        GameObject machines = NewChild(root.transform, "機台", Vector3.zero);
+        Vector3 machineBase = start + forward * 6f;
+        CreateMachine(machines.transform, "販賣機（賣礦）", machineBase - right * 6f,
+            Machine.MachineType.SellOre, new Color(0.2f, 0.75f, 0.35f));
+        CreateMachine(machines.transform, "升級機（花錢升級）", machineBase - right * 2f,
+            Machine.MachineType.UpgradeEquipment, new Color(0.25f, 0.5f, 0.9f));
+        GameObject craft = CreateMachine(machines.transform, "裝備製造機（礦物合成）", machineBase + right * 2f,
+            Machine.MachineType.CraftEquipment, new Color(0.95f, 0.55f, 0.15f));
+        CreateMachine(machines.transform, "還款機", machineBase + right * 6f,
+            Machine.MachineType.RepayDebt, new Color(0.85f, 0.2f, 0.2f));
+        SetupCraftRecipes(craft.GetComponent<Machine>(), ores);
+
+        // 三個礦坑傳送點（教學關不放）。Level1 = 第 2 關，所以要先玩到第 2 關才解鎖
+        GameObject portals = NewChild(root.transform, "傳送點", Vector3.zero);
+        Vector3 portalBase = start + forward * 14f;
+        for (int i = 1; i < SceneNames.Length; i++)
+            CreateTeleport(portals.transform, "傳送點（" + LevelTitles[i] + "）", portalBase + right * ((i - 2) * 6f),
+                SceneNames[i], LevelTitles[i], i + 1, new Color(0.6f, 0.3f, 0.9f));
+
+        CreateSafeZone(NewChild(root.transform, "安全區", Vector3.zero).transform, "安全區（大廳）",
+            start + forward * 8f, new Vector3(60f, 10f, 60f));
+
+        Selection.activeGameObject = root;
+        EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+    }
+
     private static void BuildLevelScene(int index, Dictionary<string, OreData> ores)
     {
         GameObject root = new GameObject(RootName);
@@ -752,7 +851,12 @@ public static class MineVRSetupTool
         {
             SerializedObject so = new SerializedObject(minable);
             SerializedProperty drop = so.FindProperty("dropPrefab");
-            if (drop == null || drop.objectReferenceValue != null)
+            if (drop == null)
+                continue;
+
+            // 已經指定了「可以撿的掉落物」就不動；指定的是沒有 OrePickup 的（例如只有外觀的）就換掉
+            GameObject currentDrop = drop.objectReferenceValue as GameObject;
+            if (currentDrop != null && currentDrop.GetComponentInChildren<OrePickup>(true) != null)
                 continue;
 
             int zone = 0;
