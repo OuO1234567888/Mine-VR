@@ -2,6 +2,7 @@ using System;
 using System.Text;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// 機台：販賣機（賣礦物）、升級機（花錢升級裝備）、裝備製造機（用礦物合成升級）、還款機（還債）。
@@ -19,7 +20,8 @@ public class Machine : MonoBehaviour
         UpgradeEquipment,
         RepayDebt,
         CraftEquipment,
-        SealGasSource
+        SealGasSource,
+        Teleport
     }
 
     [Serializable]
@@ -46,6 +48,12 @@ public class Machine : MonoBehaviour
     [SerializeField] private CraftRecipe[] recipes;
     [Tooltip("毒氣閥門專用：要封住的毒氣源頭，留空時使用同一個物件上的 GasSource")]
     [SerializeField] private GasSource gasSource;
+    [Tooltip("傳送點專用：要載入的場景名稱（要先加進 Build Settings），例如 Lobby、Level1")]
+    [SerializeField] private string targetScene = "";
+    [Tooltip("傳送點專用：顯示在提示上的名稱")]
+    [SerializeField] private string targetLabel = "";
+    [Tooltip("傳送點專用：要先走到第幾關才能使用，1 代表不限制（關卡編號：教學 1、Level1 2、Level2 3、Level3 4）")]
+    [SerializeField] private int requiredLevel = 1;
     [SerializeField] private float cooldown = 0.4f;
 
     private bool playerInside;
@@ -89,6 +97,12 @@ public class Machine : MonoBehaviour
 
                 case MachineType.SealGasSource:
                     return "按 E（手把 Y）關閉毒氣閥門";
+
+                case MachineType.Teleport:
+                    string label = string.IsNullOrEmpty(targetLabel) ? targetScene : targetLabel;
+                    return manager.HighestLevelReached < requiredLevel
+                        ? label + "（尚未解鎖：要先通過第 " + (requiredLevel - 1) + " 關）"
+                        : "按 E（手把 Y）傳送到" + label;
             }
 
             return "";
@@ -161,6 +175,10 @@ public class Machine : MonoBehaviour
                 Craft(manager);
                 break;
 
+            case MachineType.Teleport:
+                Teleport(manager);
+                break;
+
             case MachineType.SealGasSource:
                 GasSource target = gasSource != null ? gasSource : GetComponent<GasSource>();
                 if (target == null)
@@ -169,6 +187,31 @@ public class Machine : MonoBehaviour
                     target.Seal();
                 break;
         }
+    }
+
+    private void Teleport(GameManager manager)
+    {
+        string label = string.IsNullOrEmpty(targetLabel) ? targetScene : targetLabel;
+        if (string.IsNullOrEmpty(targetScene))
+        {
+            Debug.LogWarning("Machine（Teleport）還沒指定 Target Scene。", this);
+            return;
+        }
+
+        if (manager.HighestLevelReached < requiredLevel)
+        {
+            manager.ShowMessage(label + " 還沒解鎖，要先通過第 " + (requiredLevel - 1) + " 關");
+            return;
+        }
+
+        if (!Application.CanStreamedLevelBeLoaded(targetScene))
+        {
+            manager.ShowMessage("找不到場景 " + targetScene + "（要先加進 Build Settings）");
+            return;
+        }
+
+        manager.ShowMessage("傳送到" + label);
+        SceneManager.LoadScene(targetScene);
     }
 
     private CraftRecipe FindRecipe(int targetLevel)

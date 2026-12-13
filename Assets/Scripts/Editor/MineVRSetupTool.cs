@@ -17,6 +17,7 @@ public static class MineVRSetupTool
     private const string DropFolder = "Assets/Prefabs/Drops";
     private const string MaterialFolder = "Assets/Materials/MineVR";
     private const string RootName = "MineVR 系統";
+    private const string HallSceneName = "Lobby";
 
     private class OreInfo
     {
@@ -158,6 +159,89 @@ public static class MineVRSetupTool
             "場景設定完成（指定了 " + assigned + " 個石塊的掉落物）。請按 Ctrl+S 存檔。", "好");
     }
 
+    [MenuItem("MineVR/建立暫用交易大廳場景（Lobby）")]
+    public static void CreatePlaceholderHall()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+        {
+            EditorUtility.DisplayDialog("MineVR", "請先停止 Play 模式再執行。", "好");
+            return;
+        }
+
+        string hallPath = ScenePath(HallSceneName);
+        if (AssetDatabase.LoadAssetAtPath<SceneAsset>(hallPath) != null)
+        {
+            EditorUtility.DisplayDialog("MineVR",
+                "已經有 " + hallPath + "，不會覆蓋。\n大廳的正式版面決定後，直接在那個場景裡改就好。", "好");
+            return;
+        }
+
+        string tutorialPath = ScenePath(SceneNames[0]);
+        if (AssetDatabase.LoadAssetAtPath<SceneAsset>(tutorialPath) == null ||
+            !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            return;
+
+        Dictionary<string, OreData> ores = CreateOreAssets();
+
+        // 玩家直接複製教學關那一個（含攝影機與控制器）
+        UnityEngine.SceneManagement.Scene tutorial = EditorSceneManager.OpenScene(tutorialPath, OpenSceneMode.Single);
+        PlayerController source = Object.FindFirstObjectByType<PlayerController>();
+        if (source == null)
+        {
+            EditorUtility.DisplayDialog("MineVR", "教學關場景裡找不到玩家（PlayerController），無法建立大廳。", "好");
+            return;
+        }
+
+        GameObject playerCopy = Object.Instantiate(source.gameObject);
+        playerCopy.name = source.gameObject.name;
+
+        UnityEngine.SceneManagement.Scene hall = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
+        foreach (GameObject root in hall.GetRootGameObjects())
+        {
+            if (root.GetComponent<Camera>() != null)
+                Object.DestroyImmediate(root);
+        }
+
+        UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(playerCopy, hall);
+        playerCopy.transform.position = new Vector3(0f, 0.1f, -8f);
+        playerCopy.transform.rotation = Quaternion.identity;
+
+        // 暫時用一個平面當地板（Plane 預設 10x10，放大成 60x40）
+        GameObject floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
+        floor.name = "地板（暫用平面）";
+        floor.transform.position = Vector3.zero;
+        floor.transform.localScale = new Vector3(6f, 1f, 4f);
+
+        GameObject root2 = new GameObject(RootName);
+        GameObject machines = NewChild(root2.transform, "機台", Vector3.zero);
+        CreateMachine(machines.transform, "販賣機（賣礦）", new Vector3(-12f, 0f, 4f),
+            Machine.MachineType.SellOre, new Color(0.2f, 0.75f, 0.35f));
+        CreateMachine(machines.transform, "升級機（花錢升級）", new Vector3(-6f, 0f, 4f),
+            Machine.MachineType.UpgradeEquipment, new Color(0.25f, 0.5f, 0.9f));
+        GameObject craft = CreateMachine(machines.transform, "裝備製造機（礦物合成）", new Vector3(0f, 0f, 4f),
+            Machine.MachineType.CraftEquipment, new Color(0.95f, 0.55f, 0.15f));
+        SetupCraftRecipes(craft.GetComponent<Machine>(), ores);
+        CreateMachine(machines.transform, "還款機", new Vector3(6f, 0f, 4f),
+            Machine.MachineType.RepayDebt, new Color(0.85f, 0.2f, 0.2f));
+
+        // 三個礦坑傳送點（教學關不放）。關卡編號：Level1 = 第 2 關，所以要先玩到第 2 關才解鎖
+        GameObject portals = NewChild(root2.transform, "傳送點", Vector3.zero);
+        for (int i = 1; i < SceneNames.Length; i++)
+            CreateTeleport(portals.transform, "傳送點（" + LevelTitles[i] + "）", new Vector3(-8f + (i - 1) * 8f, 0f, 14f),
+                SceneNames[i], LevelTitles[i], i + 1, new Color(0.6f, 0.3f, 0.9f));
+
+        CreateSafeZone(NewChild(root2.transform, "安全區", Vector3.zero).transform, "安全區（大廳）",
+            new Vector3(0f, 0f, 6f), new Vector3(60f, 8f, 40f));
+
+        EditorSceneManager.SaveScene(hall, hallPath);
+        AddScenesToBuildSettings();
+
+        EditorUtility.DisplayDialog("MineVR",
+            "已建立暫用大廳 " + hallPath + "，裡面有 4 台機台和 3 個礦坑傳送點，並加進 Build Settings。\n" +
+            "版面只是佔位用，之後決定好大廳要怎麼做再改。",
+            "好");
+    }
+
     [MenuItem("MineVR/把關卡場景加入 Build Settings")]
     public static void AddScenesMenu()
     {
@@ -206,9 +290,11 @@ public static class MineVRSetupTool
         List<EditorBuildSettingsScene> list = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
         int added = 0;
 
-        for (int i = 0; i < SceneNames.Length; i++)
+        List<string> buildNames = new List<string>(SceneNames);
+        buildNames.Add(HallSceneName);
+        for (int i = 0; i < buildNames.Count; i++)
         {
-            string path = ScenePath(SceneNames[i]);
+            string path = ScenePath(buildNames[i]);
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(path) == null)
                 continue;
 
@@ -419,6 +505,10 @@ public static class MineVRSetupTool
             Machine.MachineType.RepayDebt, new Color(0.85f, 0.2f, 0.2f));
         SetupCraftRecipes(craft.GetComponent<Machine>(), ores);
 
+        // 隨時可以傳送回交易大廳（大廳場景還沒做好時，這個點會提示找不到場景）
+        CreateTeleport(machines.transform, "傳送點（回交易大廳）", machineBase + right * 10f,
+            HallSceneName, "交易大廳", 1, new Color(0.6f, 0.3f, 0.9f));
+
         // ---- 安全區（涵蓋出生點與機台）----
         GameObject safeZones = NewChild(root.transform, "安全區", Vector3.zero);
         CreateSafeZone(safeZones.transform, "安全區（入口）", start + forward * 4f, new Vector3(30f, 8f, 30f));
@@ -553,6 +643,18 @@ public static class MineVRSetupTool
         }
 
         so.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    private static GameObject CreateTeleport(Transform parent, string objectName, Vector3 position,
+        string targetScene, string label, int requiredLevel, Color color)
+    {
+        GameObject portal = CreateMachine(parent, objectName, position, Machine.MachineType.Teleport, color);
+        SerializedObject so = new SerializedObject(portal.GetComponent<Machine>());
+        so.FindProperty("targetScene").stringValue = targetScene;
+        so.FindProperty("targetLabel").stringValue = label;
+        so.FindProperty("requiredLevel").intValue = requiredLevel;
+        so.ApplyModifiedPropertiesWithoutUndo();
+        return portal;
     }
 
     private static GameObject CreateMachine(Transform parent, string objectName, Vector3 position,

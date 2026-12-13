@@ -57,6 +57,8 @@ public class GameManager : MonoBehaviour
     public int Debt { get; private set; }
     public int EquipmentLevel { get; private set; }
     public int TotalOreCollected { get; private set; }
+    /// <summary>目前玩到的最高關卡編號（教學 1、Level1 2、Level2 3、Level3 4），傳送點用它判斷有沒有解鎖。</summary>
+    public int HighestLevelReached { get; private set; }
     public int SellCount { get; private set; }
 
     public int MaxEquipmentLevel
@@ -119,6 +121,7 @@ public class GameManager : MonoBehaviour
         Debt = startingDebt;
         EquipmentLevel = 1;
         TotalOreCollected = 0;
+        HighestLevelReached = 1;
         SellCount = 0;
         if (Inventory != null)
             Inventory.Clear();
@@ -132,6 +135,8 @@ public class GameManager : MonoBehaviour
     public void BeginLevel(LevelController level)
     {
         CurrentLevel = level;
+        if (level != null && level.LevelIndex > HighestLevelReached)
+            HighestLevelReached = level.LevelIndex;
         SetState(GameState.Playing);
     }
 

@@ -135,6 +135,12 @@ public class GameHUD : MonoBehaviour
             hud.SetObjective(level.GetObjectiveText());
             hud.SetPoisonNormalized(level.Gas != null ? level.Gas.Normalized : 0f);
         }
+        else
+        {
+            // 不在關卡裡（例如交易大廳）
+            hud.SetObjective("交易大廳：賣礦、升級裝備，再選一個礦坑出發");
+            hud.SetPoisonNormalized(0f);
+        }
 
         string hint = Machine.Nearby != null ? Machine.Nearby.Prompt : TutorialGuide.CurrentHint;
         hud.SetInteractionHint(hint ?? "");
