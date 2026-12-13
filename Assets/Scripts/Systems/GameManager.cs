@@ -273,6 +273,21 @@ public class GameManager : MonoBehaviour
         return true;
     }
 
+    /// <summary>不扣錢直接升一級（合成機用，材料由呼叫端先扣好）。</summary>
+    public bool GrantEquipmentUpgrade()
+    {
+        if (NextUpgradeCost < 0)
+        {
+            ShowMessage("裝備已經是最高等級");
+            return false;
+        }
+
+        EquipmentLevel++;
+        ShowMessage("裝備升級到 Lv." + EquipmentLevel);
+        RaiseStatsChanged();
+        return true;
+    }
+
     // ---------- 死亡與訊息 ----------
 
     public void ReportPlayerDeath()

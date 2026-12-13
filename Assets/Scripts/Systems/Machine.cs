@@ -1,8 +1,10 @@
+using System;
+using System.Text;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// 機台：販賣機（賣礦物）、裝備製造機（升級裝備）、還款機（還債）。
+/// 機台：販賣機（賣礦物）、升級機（花錢升級裝備）、裝備製造機（用礦物合成升級）、還款機（還債）。
 /// 在機台物件上加 Collider（勾選 Is Trigger，範圍包住機台前方）再掛上此腳本。
 ///
 /// 測試（鍵盤 / 手把）：走進範圍後按 E 或手把北側按鈕。
@@ -15,12 +17,35 @@ public class Machine : MonoBehaviour
     {
         SellOre,
         UpgradeEquipment,
-        RepayDebt
+        RepayDebt,
+        CraftEquipment,
+        SealGasSource
+    }
+
+    [Serializable]
+    public class OreCost
+    {
+        public OreData ore;
+        public int amount = 1;
+    }
+
+    /// <summary>合成配方：從「目標等級 - 1」升到「目標等級」需要的材料。</summary>
+    [Serializable]
+    public class CraftRecipe
+    {
+        public int targetLevel = 2;
+        public OreCost[] ores;
+        [Tooltip("除了礦物之外還要付的錢，0 代表不用")]
+        public int money = 0;
     }
 
     [SerializeField] private MachineType type = MachineType.SellOre;
     [Tooltip("還款機專用：每次還多少，0 代表把身上的錢盡量全還")]
     [SerializeField] private int repayAmount = 0;
+    [Tooltip("裝備製造機專用：每個等級的合成配方")]
+    [SerializeField] private CraftRecipe[] recipes;
+    [Tooltip("毒氣閥門專用：要封住的毒氣源頭，留空時使用同一個物件上的 GasSource")]
+    [SerializeField] private GasSource gasSource;
     [SerializeField] private float cooldown = 0.4f;
 
     private bool playerInside;
@@ -48,16 +73,22 @@ public class Machine : MonoBehaviour
             switch (type)
             {
                 case MachineType.SellOre:
-                    return "按 E 賣出礦物（約 $" + manager.Inventory.GetTotalValue() + "）";
+                    return "按 E（手把 Y）賣出礦物（約 $" + manager.Inventory.GetTotalValue() + "）";
 
                 case MachineType.UpgradeEquipment:
                     int cost = manager.NextUpgradeCost;
                     return cost < 0
                         ? "裝備已是最高等級"
-                        : "按 E 升級裝備 Lv." + (manager.EquipmentLevel + 1) + "（$" + cost + "）";
+                        : "按 E（手把 Y）升級裝備 Lv." + (manager.EquipmentLevel + 1) + "（$" + cost + "）";
 
                 case MachineType.RepayDebt:
-                    return manager.Debt <= 0 ? "債務已還清" : "按 E 還債（剩餘 $" + manager.Debt + "）";
+                    return manager.Debt <= 0 ? "債務已還清" : "按 E（手把 Y）還債（剩餘 $" + manager.Debt + "）";
+
+                case MachineType.CraftEquipment:
+                    return GetCraftPrompt(manager);
+
+                case MachineType.SealGasSource:
+                    return "按 E（手把 Y）關閉毒氣閥門";
             }
 
             return "";
@@ -125,6 +156,122 @@ public class Machine : MonoBehaviour
             case MachineType.RepayDebt:
                 manager.RepayDebt(repayAmount);
                 break;
+
+            case MachineType.CraftEquipment:
+                Craft(manager);
+                break;
+
+            case MachineType.SealGasSource:
+                GasSource target = gasSource != null ? gasSource : GetComponent<GasSource>();
+                if (target == null)
+                    Debug.LogWarning("Machine（SealGasSource）找不到 GasSource。", this);
+                else
+                    target.Seal();
+                break;
         }
+    }
+
+    private CraftRecipe FindRecipe(int targetLevel)
+    {
+        if (recipes == null)
+            return null;
+
+        for (int i = 0; i < recipes.Length; i++)
+        {
+            if (recipes[i] != null && recipes[i].targetLevel == targetLevel)
+                return recipes[i];
+        }
+
+        return null;
+    }
+
+    /// <summary>列出還缺什麼材料，什麼都不缺就回傳空字串。</summary>
+    private static string DescribeMissing(GameManager manager, CraftRecipe recipe)
+    {
+        StringBuilder builder = new StringBuilder();
+        if (recipe.ores != null)
+        {
+            for (int i = 0; i < recipe.ores.Length; i++)
+            {
+                OreCost cost = recipe.ores[i];
+                if (cost == null || cost.ore == null || cost.amount <= 0)
+                    continue;
+
+                int have = manager.Inventory.Count(cost.ore);
+                if (have >= cost.amount)
+                    continue;
+
+                if (builder.Length > 0)
+                    builder.Append("、");
+                builder.Append(cost.ore.DisplayName).Append(" ").Append(have).Append("/").Append(cost.amount);
+            }
+        }
+
+        if (recipe.money > manager.Money)
+        {
+            if (builder.Length > 0)
+                builder.Append("、");
+            builder.Append("金錢 $").Append(manager.Money).Append("/").Append(recipe.money);
+        }
+
+        return builder.ToString();
+    }
+
+    private string GetCraftPrompt(GameManager manager)
+    {
+        if (manager.NextUpgradeCost < 0)
+            return "裝備已是最高等級";
+
+        int target = manager.EquipmentLevel + 1;
+        CraftRecipe recipe = FindRecipe(target);
+        if (recipe == null)
+            return "這個等級沒有合成配方";
+
+        string missing = DescribeMissing(manager, recipe);
+        return missing.Length == 0
+            ? "按 E（手把 Y）合成裝備 Lv." + target
+            : "合成裝備 Lv." + target + " 還缺：" + missing;
+    }
+
+    private void Craft(GameManager manager)
+    {
+        if (manager.NextUpgradeCost < 0)
+        {
+            manager.ShowMessage("裝備已經是最高等級");
+            return;
+        }
+
+        int target = manager.EquipmentLevel + 1;
+        CraftRecipe recipe = FindRecipe(target);
+        if (recipe == null)
+        {
+            manager.ShowMessage("這個等級沒有合成配方");
+            return;
+        }
+
+        // 先確認材料都夠，再一次扣掉，避免扣到一半才發現不夠
+        string missing = DescribeMissing(manager, recipe);
+        if (missing.Length > 0)
+        {
+            manager.ShowMessage("材料不足：" + missing);
+            return;
+        }
+
+        if (recipe.ores != null)
+        {
+            for (int i = 0; i < recipe.ores.Length; i++)
+            {
+                OreCost cost = recipe.ores[i];
+                if (cost == null || cost.ore == null || cost.amount <= 0)
+                    continue;
+
+                manager.Inventory.TryRemove(cost.ore, cost.amount);
+            }
+        }
+
+        if (recipe.money > 0)
+            manager.TrySpend(recipe.money);
+
+        manager.GrantEquipmentUpgrade();
     }
 }

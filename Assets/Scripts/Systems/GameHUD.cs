@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// 測試用的簡易 HUD（用 OnGUI 畫，會自動由 GameManager 加上）。
@@ -9,10 +11,13 @@ using UnityEngine;
 /// </summary>
 public class GameHUD : MonoBehaviour
 {
-    private const float MessageDuration = 3f;
+    private const float MinMessageDuration = 3f;
+    private const string MainMenuSceneName = "MainMenu";
 
     private string message = "";
     private float messageTime = -999f;
+    private float messageDuration = MinMessageDuration;
+    private GameState lastState = GameState.Playing;
     private GUIStyle labelStyle;
     private GUIStyle bigStyle;
     private GUIStyle rightStyle;
@@ -33,6 +38,78 @@ public class GameHUD : MonoBehaviour
     {
         message = text;
         messageTime = Time.unscaledTime;
+        // 長一點的廣播／劇情文字多停留一下，每個字約 0.12 秒
+        messageDuration = Mathf.Max(MinMessageDuration, text.Length * 0.12f);
+    }
+
+    private void Update()
+    {
+        GameManager manager = GameManager.Instance;
+
+        // 暫停：Esc 或手把 Start（PlayerController 也用這兩個鍵解鎖滑鼠，剛好一起生效）
+        bool pausePressed =
+            (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) ||
+            (Gamepad.current != null && Gamepad.current.startButton.wasPressedThisFrame);
+
+        if (pausePressed)
+        {
+            if (manager.State == GameState.Playing)
+                manager.Pause();
+            else if (manager.State == GameState.Paused)
+                manager.Resume();
+        }
+
+        // 進入暫停／通關畫面時，把滑鼠放出來才按得到按鈕
+        GameState state = manager.State;
+        if (state != lastState)
+        {
+            if (state == GameState.Paused || state == GameState.Victory)
+            {
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+            }
+
+            // 通關後把時間停住，避免玩家還在背景亂跑；離開通關畫面時 GameManager 會把時間恢復
+            if (state == GameState.Victory)
+                Time.timeScale = 0f;
+
+            lastState = state;
+        }
+
+        // 手把操作：A 繼續／重新開始，B 回主選單
+        if (state == GameState.Paused || state == GameState.Victory)
+        {
+            Gamepad pad = Gamepad.current;
+            if (pad != null)
+            {
+                if (pad.buttonSouth.wasPressedThisFrame)
+                    PrimaryAction(manager);
+                else if (pad.buttonEast.wasPressedThisFrame)
+                    BackToMenu(manager);
+            }
+        }
+    }
+
+    private void PrimaryAction(GameManager manager)
+    {
+        if (manager.State == GameState.Paused)
+            manager.Resume();
+        else if (manager.State == GameState.Victory)
+            RestartRun(manager);
+    }
+
+    private void RestartRun(GameManager manager)
+    {
+        Time.timeScale = 1f;
+        manager.ResetRun();
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+    }
+
+    private void BackToMenu(GameManager manager)
+    {
+        Time.timeScale = 1f;
+        manager.ResetRun();
+        SceneManager.LoadScene(MainMenuSceneName);
     }
 
     private void EnsureStyles()
@@ -69,7 +146,13 @@ public class GameHUD : MonoBehaviour
                 Machine.Nearby.Prompt, bigStyle);
         }
 
-        if (Time.unscaledTime - messageTime < MessageDuration)
+        if (!string.IsNullOrEmpty(TutorialGuide.CurrentHint) && manager.State == GameState.Playing)
+        {
+            GUI.Label(new Rect(Screen.width * 0.5f - 450f, Screen.height - 150f, 900f, 30f),
+                TutorialGuide.CurrentHint, centerStyle);
+        }
+
+        if (Time.unscaledTime - messageTime < messageDuration)
         {
             GUI.Label(new Rect(Screen.width * 0.5f - 300f, Screen.height * 0.62f, 600f, 40f),
                 message, bigStyle);
@@ -78,9 +161,43 @@ public class GameHUD : MonoBehaviour
         if (manager.State == GameState.LevelComplete)
             GUI.Label(new Rect(0f, Screen.height * 0.3f, Screen.width, 60f), "關卡完成！", bigStyle);
         else if (manager.State == GameState.Victory)
-            GUI.Label(new Rect(0f, Screen.height * 0.3f, Screen.width, 60f), "恭喜通關！", bigStyle);
+            DrawEndScreen(manager, "恭喜通關！", "你還清了金脈集團的債務，終於可以離開礦坑了", "重新開始");
         else if (manager.State == GameState.Paused)
-            GUI.Label(new Rect(0f, Screen.height * 0.3f, Screen.width, 60f), "暫停", bigStyle);
+            DrawEndScreen(manager, "暫停", null, "繼續遊戲");
+    }
+
+    /// <summary>暫停與通關共用的全螢幕畫面：標題、統計，以及兩個按鈕。</summary>
+    private void DrawEndScreen(GameManager manager, string title, string subtitle, string primaryText)
+    {
+        Color previous = GUI.color;
+        GUI.color = new Color(0f, 0f, 0f, 0.75f);
+        GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
+        GUI.color = previous;
+
+        float centerX = Screen.width * 0.5f;
+        float y = Screen.height * 0.2f;
+        GUI.Label(new Rect(centerX - 300f, y, 600f, 50f), title, bigStyle);
+        y += 50f;
+
+        if (!string.IsNullOrEmpty(subtitle))
+        {
+            GUI.Label(new Rect(centerX - 350f, y, 700f, 30f), subtitle, centerStyle);
+            y += 40f;
+        }
+
+        GUI.Label(new Rect(centerX - 300f, y, 600f, 24f),
+            "金錢 $" + manager.Money + "　債務 $" + manager.Debt + "　裝備 Lv." + manager.EquipmentLevel,
+            centerStyle);
+        GUI.Label(new Rect(centerX - 300f, y + 26f, 600f, 24f),
+            "挖到礦物 " + manager.TotalOreCollected + " 個　賣出 " + manager.SellCount + " 次",
+            centerStyle);
+        y += 80f;
+
+        if (GUI.Button(new Rect(centerX - 120f, y, 240f, 44f), primaryText + "（手把 A）"))
+            PrimaryAction(manager);
+
+        if (GUI.Button(new Rect(centerX - 120f, y + 56f, 240f, 44f), "回主選單（手把 B）"))
+            BackToMenu(manager);
     }
 
     private void DrawStats(GameManager manager)
