@@ -81,13 +81,13 @@ public class Machine : MonoBehaviour
             switch (type)
             {
                 case MachineType.SellOre:
-                    return "按 E（手把 Y）賣出礦物（約 $" + manager.Inventory.GetTotalValue() + "）";
+                    return "按 E（手把 Y）開啟商店（礦材約 $" + manager.Inventory.GetTotalValue() + "）";
 
                 case MachineType.UpgradeEquipment:
                     int cost = manager.NextUpgradeCost;
                     return cost < 0
                         ? "裝備已是最高等級"
-                        : "按 E（手把 Y）升級裝備 Lv." + (manager.EquipmentLevel + 1) + "（$" + cost + "）";
+                        : "按 E（手把 Y）開啟商店，升級至 Lv." + (manager.EquipmentLevel + 1) + "（$" + cost + "）";
 
                 case MachineType.RepayDebt:
                     return manager.Debt <= 0 ? "債務已還清" : "按 E（手把 Y）還債（剩餘 $" + manager.Debt + "）";
@@ -160,11 +160,11 @@ public class Machine : MonoBehaviour
         switch (type)
         {
             case MachineType.SellOre:
-                manager.SellAllOre();
+                ShopUI.Instance?.Open(false);
                 break;
 
             case MachineType.UpgradeEquipment:
-                manager.TryUpgradeEquipment();
+                ShopUI.Instance?.Open(true);
                 break;
 
             case MachineType.RepayDebt:
