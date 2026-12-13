@@ -66,7 +66,8 @@ public class GameHUD : MonoBehaviour
             (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) ||
             (Gamepad.current != null && Gamepad.current.startButton.wasPressedThisFrame);
 
-        if (pausePressed)
+        // 商店面板開著時，Esc 是用來關商店的（商店是靠暫停實作的，但不該跳出暫停選單）
+        if (pausePressed && !ShopUI.ConsumesInput)
         {
             if (manager.State == GameState.Playing)
                 manager.Pause();
@@ -91,8 +92,8 @@ public class GameHUD : MonoBehaviour
             lastState = state;
         }
 
-        // 手把操作：A 繼續／重新開始，B 回主選單
-        if (state == GameState.Paused || state == GameState.Victory)
+        // 手把操作：A 繼續／重新開始，B 回主選單（商店開著時 A 是商店的按鈕，不處理）
+        if ((state == GameState.Paused && !ShopUI.IsOpen) || state == GameState.Victory)
         {
             Gamepad pad = Gamepad.current;
             if (pad != null)
@@ -250,7 +251,7 @@ public class GameHUD : MonoBehaviour
             GUI.Label(new Rect(0f, VH * 0.3f, VW, 60f), "關卡完成！", bigStyle);
         else if (manager.State == GameState.Victory)
             DrawEndScreen(manager, "恭喜通關！", "你還清了金脈集團的債務，終於可以離開礦坑了", "重新開始");
-        else if (manager.State == GameState.Paused)
+        else if (manager.State == GameState.Paused && !ShopUI.IsOpen)
             DrawEndScreen(manager, "暫停", null, "繼續遊戲");
     }
 

@@ -64,6 +64,12 @@ public class GameManager : MonoBehaviour
     public string LastMineScene { get; private set; }
     public int SellCount { get; private set; }
 
+    /// <summary>賣出幾顆礦才算教學的「收集」部分完成。</summary>
+    public const int TutorialOreRequired = 3;
+
+    /// <summary>教學關是否已完成。完成後通往教學關的傳送會被封起來，三個正式礦坑解鎖。</summary>
+    public bool TutorialCompleted { get; private set; }
+
     public int MaxEquipmentLevel
     {
         get { return upgradeCosts.Length + 1; }
@@ -126,12 +132,29 @@ public class GameManager : MonoBehaviour
         TotalOreCollected = 0;
         HighestLevelReached = 1;
         LastMineScene = "Tutorial";
+        TutorialCompleted = false;
         SellCount = 0;
         if (Inventory != null)
             Inventory.Clear();
 
         SetState(GameState.Playing);
         RaiseStatsChanged();
+    }
+
+    /// <summary>
+    /// 教學關的完成判定放在這裡，不放在教學場景裡：玩家要回大廳賣礦才算完成，
+    /// 那時教學場景已經卸載了。完成後解鎖第 1 關，並封閉通往教學關的傳送。
+    /// </summary>
+    private void Update()
+    {
+        if (!TutorialCompleted && State == GameState.Playing &&
+            TotalOreCollected >= TutorialOreRequired && SellCount >= 1)
+        {
+            TutorialCompleted = true;
+            if (HighestLevelReached < 2)
+                HighestLevelReached = 2;
+            ShowMessage("教學完成！三個礦坑都解鎖了，教學礦坑的傳送已封閉");
+        }
     }
 
     // ---------- 關卡 ----------

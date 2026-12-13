@@ -102,6 +102,8 @@ public class Machine : MonoBehaviour
 
                 case MachineType.Teleport:
                     string label = string.IsNullOrEmpty(targetLabel) ? targetScene : targetLabel;
+                    if (IsSealedTutorial(manager, ResolveScene(manager)))
+                        return label + "（教學礦坑已封閉）";
                     return manager.HighestLevelReached < requiredLevel
                         ? label + "（尚未解鎖：要先通過第 " + (requiredLevel - 1) + " 關）"
                         : "按 E（手把 Y）傳送到" + label;
@@ -191,6 +193,19 @@ public class Machine : MonoBehaviour
         }
     }
 
+    /// <summary>教學完成後，通往教學場景的傳送會封起來。</summary>
+    private static bool IsSealedTutorial(GameManager manager, string scene)
+    {
+        return manager.TutorialCompleted && scene == "Tutorial";
+    }
+
+    private string ResolveScene(GameManager manager)
+    {
+        return targetScene == LastMineMarker && manager.LastMineScene != null
+            ? manager.LastMineScene
+            : targetScene;
+    }
+
     private void Teleport(GameManager manager)
     {
         // "@last" = 回到最後待過的礦坑
@@ -201,6 +216,12 @@ public class Machine : MonoBehaviour
         if (string.IsNullOrEmpty(scene))
         {
             Debug.LogWarning("Machine（Teleport）還沒指定 Target Scene。", this);
+            return;
+        }
+
+        if (IsSealedTutorial(manager, scene))
+        {
+            manager.ShowMessage("教學礦坑已經封閉了，請從上面三個傳送點進入礦坑");
             return;
         }
 
