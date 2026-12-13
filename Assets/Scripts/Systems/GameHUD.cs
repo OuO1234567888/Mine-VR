@@ -48,6 +48,7 @@ public class GameHUD : MonoBehaviour
 
     private void Update()
     {
+        if (ShopUI.ConsumesInput) return;
         GameManager manager = GameManager.Instance;
 
         GameplayHUD hud = FindTeamHud();
@@ -191,7 +192,7 @@ public class GameHUD : MonoBehaviour
 
     private void OnGUI()
     {
-        if (!Application.isPlaying)
+        if (!Application.isPlaying || ShopUI.IsOpen)
             return;
 
         EnsureStyles();
