@@ -68,6 +68,8 @@ public class GameManager : MonoBehaviour
     public const int TutorialOreRequired = 3;
 
     /// <summary>教學關是否已完成。完成後通往教學關的傳送會被封起來，三個正式礦坑解鎖。</summary>
+    public bool TutorialNoticePending { get; private set; }
+    public void AcknowledgeTutorialNotice() => TutorialNoticePending = false;
     public bool TutorialCompleted { get; private set; }
 
     public int MaxEquipmentLevel
@@ -133,6 +135,7 @@ public class GameManager : MonoBehaviour
         HighestLevelReached = 1;
         LastMineScene = "Tutorial";
         TutorialCompleted = false;
+        TutorialNoticePending = false;
         SellCount = 0;
         if (Inventory != null)
             Inventory.Clear();
@@ -153,7 +156,7 @@ public class GameManager : MonoBehaviour
             TutorialCompleted = true;
             if (HighestLevelReached < 2)
                 HighestLevelReached = 2;
-            ShowMessage("教學完成！三個礦坑都解鎖了，教學礦坑的傳送已封閉");
+            TutorialNoticePending = true;
         }
     }
 
