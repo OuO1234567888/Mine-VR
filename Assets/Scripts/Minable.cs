@@ -6,6 +6,7 @@ using UnityEngine.Rendering;
 [RequireComponent(typeof(Collider))]
 public class Minable : MonoBehaviour
 {
+    private static AudioClip strikeSound;
     private const float MiningIdleTimeout = 0.5f;
 
     [SerializeField] private int maxHealth = 5;
@@ -365,6 +366,11 @@ public class Minable : MonoBehaviour
 
     private void PlayMiningEffect(Vector3 hitPoint)
     {
+        if (strikeSound == null)
+            strikeSound = Resources.Load<AudioClip>("MineVRPickStrike");
+        if (strikeSound != null)
+            AudioSource.PlayClipAtPoint(strikeSound, hitPoint);
+
         if (mineParticlePrefab == null)
             return;
 

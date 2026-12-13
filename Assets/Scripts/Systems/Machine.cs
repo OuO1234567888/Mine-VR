@@ -41,6 +41,8 @@ public class Machine : MonoBehaviour
         public int money = 0;
     }
 
+    public const string LastMineMarker = "@last";
+
     [SerializeField] private MachineType type = MachineType.SellOre;
     [Tooltip("還款機專用：每次還多少，0 代表把身上的錢盡量全還")]
     [SerializeField] private int repayAmount = 0;
@@ -81,13 +83,13 @@ public class Machine : MonoBehaviour
             switch (type)
             {
                 case MachineType.SellOre:
-                    return "按 E（手把 Y）賣出礦物（約 $" + manager.Inventory.GetTotalValue() + "）";
+                    return "按 E（手把 Y）開啟商店（礦材約 $" + manager.Inventory.GetTotalValue() + "）";
 
                 case MachineType.UpgradeEquipment:
                     int cost = manager.NextUpgradeCost;
                     return cost < 0
                         ? "裝備已是最高等級"
-                        : "按 E（手把 Y）升級裝備 Lv." + (manager.EquipmentLevel + 1) + "（$" + cost + "）";
+                        : "按 E（手把 Y）開啟商店，升級至 Lv." + (manager.EquipmentLevel + 1) + "（$" + cost + "）";
 
                 case MachineType.RepayDebt:
                     return manager.Debt <= 0 ? "債務已還清" : "按 E（手把 Y）還債（剩餘 $" + manager.Debt + "）";
@@ -100,6 +102,8 @@ public class Machine : MonoBehaviour
 
                 case MachineType.Teleport:
                     string label = string.IsNullOrEmpty(targetLabel) ? targetScene : targetLabel;
+                    if (IsSealedTutorial(manager, ResolveScene(manager)))
+                        return label + "（教學礦坑已封閉）";
                     return manager.HighestLevelReached < requiredLevel
                         ? label + "（尚未解鎖：要先通過第 " + (requiredLevel - 1) + " 關）"
                         : "按 E（手把 Y）傳送到" + label;
@@ -160,11 +164,11 @@ public class Machine : MonoBehaviour
         switch (type)
         {
             case MachineType.SellOre:
-                manager.SellAllOre();
+                ShopUI.Instance?.Open(false);
                 break;
 
             case MachineType.UpgradeEquipment:
-                manager.TryUpgradeEquipment();
+                ShopUI.Instance?.Open(true);
                 break;
 
             case MachineType.RepayDebt:
@@ -189,12 +193,35 @@ public class Machine : MonoBehaviour
         }
     }
 
+    /// <summary>教學完成後，通往教學場景的傳送會封起來。</summary>
+    private static bool IsSealedTutorial(GameManager manager, string scene)
+    {
+        return manager.TutorialCompleted && scene == "Tutorial";
+    }
+
+    private string ResolveScene(GameManager manager)
+    {
+        return targetScene == LastMineMarker && manager.LastMineScene != null
+            ? manager.LastMineScene
+            : targetScene;
+    }
+
     private void Teleport(GameManager manager)
     {
-        string label = string.IsNullOrEmpty(targetLabel) ? targetScene : targetLabel;
-        if (string.IsNullOrEmpty(targetScene))
+        // "@last" = 回到最後待過的礦坑
+        string scene = targetScene == LastMineMarker && manager.LastMineScene != null
+            ? manager.LastMineScene
+            : targetScene;
+        string label = string.IsNullOrEmpty(targetLabel) ? scene : targetLabel;
+        if (string.IsNullOrEmpty(scene))
         {
             Debug.LogWarning("Machine（Teleport）還沒指定 Target Scene。", this);
+            return;
+        }
+
+        if (IsSealedTutorial(manager, scene))
+        {
+            manager.ShowMessage("教學礦坑已經封閉了，請從上面三個傳送點進入礦坑");
             return;
         }
 
@@ -204,14 +231,14 @@ public class Machine : MonoBehaviour
             return;
         }
 
-        if (!Application.CanStreamedLevelBeLoaded(targetScene))
+        if (!Application.CanStreamedLevelBeLoaded(scene))
         {
-            manager.ShowMessage("找不到場景 " + targetScene + "（要先加進 Build Settings）");
+            manager.ShowMessage("找不到場景 " + scene + "（要先加進 Build Settings）");
             return;
         }
 
         manager.ShowMessage("傳送到" + label);
-        SceneManager.LoadScene(targetScene);
+        SceneManager.LoadScene(scene);
     }
 
     private CraftRecipe FindRecipe(int targetLevel)

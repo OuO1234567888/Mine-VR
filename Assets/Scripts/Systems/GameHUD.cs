@@ -48,6 +48,7 @@ public class GameHUD : MonoBehaviour
 
     private void Update()
     {
+        if (TutorialCompleteUI.ConsumesInput) return;
         GameManager manager = GameManager.Instance;
 
         GameplayHUD hud = FindTeamHud();
@@ -66,7 +67,8 @@ public class GameHUD : MonoBehaviour
             (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) ||
             (Gamepad.current != null && Gamepad.current.startButton.wasPressedThisFrame);
 
-        if (pausePressed)
+        // 商店面板開著時，Esc 是用來關商店的（商店是靠暫停實作的，但不該跳出暫停選單）
+        if (pausePressed && !ShopUI.ConsumesInput)
         {
             if (manager.State == GameState.Playing)
                 manager.Pause();
@@ -91,8 +93,8 @@ public class GameHUD : MonoBehaviour
             lastState = state;
         }
 
-        // 手把操作：A 繼續／重新開始，B 回主選單
-        if (state == GameState.Paused || state == GameState.Victory)
+        // 手把操作：A 繼續／重新開始，B 回主選單（商店開著時 A 是商店的按鈕，不處理）
+        if ((state == GameState.Paused && !ShopUI.IsOpen) || state == GameState.Victory)
         {
             Gamepad pad = Gamepad.current;
             if (pad != null)
@@ -178,22 +180,46 @@ public class GameHUD : MonoBehaviour
         if (labelStyle != null)
             return;
 
-        labelStyle = new GUIStyle(GUI.skin.label) { fontSize = 16 };
+        labelStyle = new GUIStyle(GUI.skin.label) { fontSize = 16, wordWrap = true };
         rightStyle = new GUIStyle(labelStyle) { alignment = TextAnchor.UpperRight };
         centerStyle = new GUIStyle(labelStyle) { alignment = TextAnchor.UpperCenter };
         bigStyle = new GUIStyle(GUI.skin.label)
         {
             fontSize = 22,
+            wordWrap = true,
             alignment = TextAnchor.MiddleCenter,
             fontStyle = FontStyle.Bold
         };
     }
 
+    // 版面用「虛擬解析度」排：以 720 高為基準依螢幕縮放，字和框一起放大縮小，文字才不會被框切掉
+    private float uiScale = 1f;
+    private float VW { get { return Screen.width / uiScale; } }
+    private float VH { get { return Screen.height / uiScale; } }
+
+    /// <summary>會自動換行的文字：框寬固定，高度依字數撐開，不會被切掉。</summary>
+    private void WrapLabel(float centerX, float y, float maxWidth, string text, GUIStyle style)
+    {
+        float width = Mathf.Min(maxWidth, VW - 32f);
+        float height = Mathf.Max(24f, style.CalcHeight(new GUIContent(text), width));
+        GUI.Label(new Rect(centerX - width * 0.5f, y, width, height), text, style);
+    }
+
     private void OnGUI()
     {
+        if (TutorialCompleteUI.ConsumesInput) return;
         if (!Application.isPlaying)
             return;
 
+        uiScale = Mathf.Clamp(Screen.height / 720f, 0.75f, 3f);
+        Matrix4x4 oldMatrix = GUI.matrix;
+        GUI.matrix = Matrix4x4.Scale(new Vector3(uiScale, uiScale, 1f));
+        try { DrawAll(); }
+        finally { GUI.matrix = oldMatrix; }
+    }
+
+    private void DrawAll()
+    {
         EnsureStyles();
         GameManager manager = GameManager.Instance;
 
@@ -206,14 +232,12 @@ public class GameHUD : MonoBehaviour
 
             if (Machine.Nearby != null)
             {
-                GUI.Label(new Rect(Screen.width * 0.5f - 250f, Screen.height - 110f, 500f, 30f),
-                    Machine.Nearby.Prompt, bigStyle);
+                WrapLabel(VW * 0.5f, VH - 130f, 800f, Machine.Nearby.Prompt, bigStyle);
             }
 
             if (!string.IsNullOrEmpty(TutorialGuide.CurrentHint) && manager.State == GameState.Playing)
             {
-                GUI.Label(new Rect(Screen.width * 0.5f - 450f, Screen.height - 150f, 900f, 30f),
-                    TutorialGuide.CurrentHint, centerStyle);
+                WrapLabel(VW * 0.5f, VH - 175f, 900f, TutorialGuide.CurrentHint, centerStyle);
             }
         }
 
@@ -222,15 +246,14 @@ public class GameHUD : MonoBehaviour
 
         if (Time.unscaledTime - messageTime < messageDuration)
         {
-            GUI.Label(new Rect(Screen.width * 0.5f - 300f, Screen.height * 0.62f, 600f, 40f),
-                message, bigStyle);
+            WrapLabel(VW * 0.5f, VH * 0.62f, 900f, message, bigStyle);
         }
 
         if (manager.State == GameState.LevelComplete)
-            GUI.Label(new Rect(0f, Screen.height * 0.3f, Screen.width, 60f), "關卡完成！", bigStyle);
+            GUI.Label(new Rect(0f, VH * 0.3f, VW, 60f), "關卡完成！", bigStyle);
         else if (manager.State == GameState.Victory)
             DrawEndScreen(manager, "恭喜通關！", "你還清了金脈集團的債務，終於可以離開礦坑了", "重新開始");
-        else if (manager.State == GameState.Paused)
+        else if (manager.State == GameState.Paused && !ShopUI.IsOpen)
             DrawEndScreen(manager, "暫停", null, "繼續遊戲");
     }
 
@@ -239,27 +262,27 @@ public class GameHUD : MonoBehaviour
     {
         Color previous = GUI.color;
         GUI.color = new Color(0f, 0f, 0f, 0.75f);
-        GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
+        GUI.DrawTexture(new Rect(0f, 0f, VW, VH), Texture2D.whiteTexture);
         GUI.color = previous;
 
-        float centerX = Screen.width * 0.5f;
-        float y = Screen.height * 0.2f;
-        GUI.Label(new Rect(centerX - 300f, y, 600f, 50f), title, bigStyle);
+        float centerX = VW * 0.5f;
+        float y = VH * 0.2f;
+        GUI.Label(new Rect(centerX - 400f, y, 800f, 50f), title, bigStyle);
         y += 50f;
 
         if (!string.IsNullOrEmpty(subtitle))
         {
-            GUI.Label(new Rect(centerX - 350f, y, 700f, 30f), subtitle, centerStyle);
-            y += 40f;
+            WrapLabel(centerX, y, 800f, subtitle, centerStyle);
+            y += 50f;
         }
 
-        GUI.Label(new Rect(centerX - 300f, y, 600f, 24f),
+        GUI.Label(new Rect(centerX - 400f, y, 800f, 26f),
             "金錢 $" + manager.Money + "　債務 $" + manager.Debt + "　裝備 Lv." + manager.EquipmentLevel,
             centerStyle);
-        GUI.Label(new Rect(centerX - 300f, y + 26f, 600f, 24f),
+        GUI.Label(new Rect(centerX - 400f, y + 28f, 800f, 26f),
             "挖到礦物 " + manager.TotalOreCollected + " 個　賣出 " + manager.SellCount + " 次",
             centerStyle);
-        y += 80f;
+        y += 90f;
 
         if (GUI.Button(new Rect(centerX - 120f, y, 240f, 44f), primaryText + "（手把 A）"))
             PrimaryAction(manager);
@@ -270,11 +293,11 @@ public class GameHUD : MonoBehaviour
 
     private void DrawStats(GameManager manager)
     {
-        float x = Screen.width - 272f;
+        float x = VW - 332f;
         float y = 12f;
-        GUI.Label(new Rect(x, y, 260f, 24f), "金錢 $" + manager.Money, rightStyle);
-        GUI.Label(new Rect(x, y + 24f, 260f, 24f), "債務 $" + manager.Debt, rightStyle);
-        GUI.Label(new Rect(x, y + 48f, 260f, 24f),
+        GUI.Label(new Rect(x, y, 320f, 24f), "金錢 $" + manager.Money, rightStyle);
+        GUI.Label(new Rect(x, y + 24f, 320f, 24f), "債務 $" + manager.Debt, rightStyle);
+        GUI.Label(new Rect(x, y + 48f, 320f, 24f),
             "裝備 Lv." + manager.EquipmentLevel + "/" + manager.MaxEquipmentLevel, rightStyle);
 
         y += 76f;
@@ -282,8 +305,8 @@ public class GameHUD : MonoBehaviour
         foreach (KeyValuePair<OreData, int> pair in manager.Inventory.Items)
             lines.Add(pair.Key.DisplayName + " x" + pair.Value);
 
-        GUI.Label(new Rect(x, y, 260f, 24f),
-            lines.Count == 0 ? "背包：空" : "背包：" + string.Join("、", lines), rightStyle);
+        string packText = lines.Count == 0 ? "背包：空" : "背包：" + string.Join("、", lines);
+        GUI.Label(new Rect(x, y, 320f, Mathf.Max(24f, rightStyle.CalcHeight(new GUIContent(packText), 320f))), packText, rightStyle);
     }
 
     /// <summary>背包面板：每種礦物的數量與小計，最下面是全部賣掉的總價值。</summary>
@@ -293,8 +316,8 @@ public class GameHUD : MonoBehaviour
         items.Sort((a, b) => b.Key.SellPrice.CompareTo(a.Key.SellPrice));
 
         float x = 16f;
-        float y = Screen.height * 0.3f;
-        float width = 280f;
+        float y = VH * 0.3f;
+        float width = 320f;
         float height = 64f + Mathf.Max(1, items.Count) * 24f;
         GUI.Box(new Rect(x - 8f, y - 8f, width + 16f, height), "");
 
@@ -323,11 +346,9 @@ public class GameHUD : MonoBehaviour
         if (level == null)
             return;
 
-        GUI.Label(new Rect(Screen.width * 0.5f - 300f, 8f, 600f, 28f),
+        GUI.Label(new Rect(VW * 0.5f - 400f, 8f, 800f, 34f),
             "第 " + level.LevelIndex + " 關　" + level.LevelTitle, bigStyle);
-        GUI.Label(new Rect(Screen.width * 0.5f - 300f, 40f, 600f, 24f),
-            "目標：" + level.GetObjectiveText(),
-            centerStyle);
+        WrapLabel(VW * 0.5f, 40f, 900f, "目標：" + level.GetObjectiveText(), centerStyle);
     }
 
     private void DrawGas(GameManager manager)
@@ -337,7 +358,7 @@ public class GameHUD : MonoBehaviour
             return;
 
         float width = 300f;
-        Rect bar = new Rect(Screen.width * 0.5f - width * 0.5f, Screen.height - 60f, width, 18f);
+        Rect bar = new Rect(VW * 0.5f - width * 0.5f, VH - 60f, width, 18f);
         float fill = level.Gas.Normalized;
 
         Color previous = GUI.color;
@@ -348,6 +369,6 @@ public class GameHUD : MonoBehaviour
         GUI.color = previous;
 
         string status = SafeZone.PlayerInside ? "（安全區：恢復中）" : "";
-        GUI.Label(new Rect(bar.x, bar.y - 24f, width + 100f, 24f), "毒氣 " + Mathf.RoundToInt(fill * 100f) + "%" + status, labelStyle);
+        GUI.Label(new Rect(bar.x, bar.y - 26f, width + 100f, 26f), "毒氣 " + Mathf.RoundToInt(fill * 100f) + "%" + status, labelStyle);
     }
 }

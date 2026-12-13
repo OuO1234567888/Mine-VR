@@ -189,8 +189,9 @@ public class LevelController : MonoBehaviour
         switch (objective)
         {
             case LevelObjectiveType.Tutorial:
-                return manager.TotalOreCollected - collectedAtStart >= tutorialOreRequired &&
-                       manager.SellCount - soldAtStart >= 1;
+                // 教學的完成判定在 GameManager（玩家要回大廳賣礦才算完成，那時這個場景已經卸載了），
+                // 這裡永遠不會自己過關，也不會自動載入下一個場景
+                return false;
 
             case LevelObjectiveType.UpgradeEquipment:
                 return manager.EquipmentLevel >= targetEquipmentLevel;
@@ -313,10 +314,12 @@ public class LevelController : MonoBehaviour
         switch (objective)
         {
             case LevelObjectiveType.Tutorial:
-                int collected = Mathf.Min(tutorialOreRequired, manager.TotalOreCollected - collectedAtStart);
-                int sold = Mathf.Min(1, manager.SellCount - soldAtStart);
+                int collected = Mathf.Min(tutorialOreRequired, manager.TotalOreCollected);
+                int sold = Mathf.Min(1, manager.SellCount);
                 builder.Append("收集礦物 ").Append(collected).Append("/").Append(tutorialOreRequired);
                 builder.Append("　賣出礦物 ").Append(sold).Append("/1");
+                if (collected >= tutorialOreRequired && sold < 1)
+                    builder.Append("（回大廳的販賣機賣礦）");
                 break;
 
             case LevelObjectiveType.UpgradeEquipment:

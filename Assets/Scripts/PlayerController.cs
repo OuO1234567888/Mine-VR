@@ -121,6 +121,7 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
+        if (ShopUI.ConsumesInput || TutorialCompleteUI.ConsumesInput) { StopCurrentMining(); return; }
         if (cursorAction.WasPressedThisFrame())
         {
             StopCurrentMining();

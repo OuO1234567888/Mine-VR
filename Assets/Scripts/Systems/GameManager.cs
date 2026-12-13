@@ -59,7 +59,18 @@ public class GameManager : MonoBehaviour
     public int TotalOreCollected { get; private set; }
     /// <summary>目前玩到的最高關卡編號（教學 1、Level1 2、Level2 3、Level3 4），傳送點用它判斷有沒有解鎖。</summary>
     public int HighestLevelReached { get; private set; }
+
+    /// <summary>最後待過的礦坑場景名稱，大廳的「回到礦坑」傳送點用它決定要回哪裡。</summary>
+    public string LastMineScene { get; private set; }
     public int SellCount { get; private set; }
+
+    /// <summary>賣出幾顆礦才算教學的「收集」部分完成。</summary>
+    public const int TutorialOreRequired = 3;
+
+    /// <summary>教學關是否已完成。完成後通往教學關的傳送會被封起來，三個正式礦坑解鎖。</summary>
+    public bool TutorialNoticePending { get; private set; }
+    public void AcknowledgeTutorialNotice() => TutorialNoticePending = false;
+    public bool TutorialCompleted { get; private set; }
 
     public int MaxEquipmentLevel
     {
@@ -122,12 +133,31 @@ public class GameManager : MonoBehaviour
         EquipmentLevel = 1;
         TotalOreCollected = 0;
         HighestLevelReached = 1;
+        LastMineScene = "Tutorial";
+        TutorialCompleted = false;
+        TutorialNoticePending = false;
         SellCount = 0;
         if (Inventory != null)
             Inventory.Clear();
 
         SetState(GameState.Playing);
         RaiseStatsChanged();
+    }
+
+    /// <summary>
+    /// 教學關的完成判定放在這裡，不放在教學場景裡：玩家要回大廳賣礦才算完成，
+    /// 那時教學場景已經卸載了。完成後解鎖第 1 關，並封閉通往教學關的傳送。
+    /// </summary>
+    private void Update()
+    {
+        if (!TutorialCompleted && State == GameState.Playing &&
+            TotalOreCollected >= TutorialOreRequired && SellCount >= 1)
+        {
+            TutorialCompleted = true;
+            if (HighestLevelReached < 2)
+                HighestLevelReached = 2;
+            TutorialNoticePending = true;
+        }
     }
 
     // ---------- 關卡 ----------
@@ -137,6 +167,8 @@ public class GameManager : MonoBehaviour
         CurrentLevel = level;
         if (level != null && level.LevelIndex > HighestLevelReached)
             HighestLevelReached = level.LevelIndex;
+        if (level != null && !string.IsNullOrEmpty(level.gameObject.scene.name))
+            LastMineScene = level.gameObject.scene.name;
         SetState(GameState.Playing);
     }
 

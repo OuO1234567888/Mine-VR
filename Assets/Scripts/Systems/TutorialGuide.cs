@@ -100,10 +100,10 @@ public class TutorialGuide : MonoBehaviour
                 return "教學 2/4　對準石塊按住攻擊鍵（手把 X／滑鼠左鍵）挖礦，再走近撿起掉落的礦物";
 
             case Step.Sell:
-                return "教學 3/4　走到販賣機旁，按 E（手把 Y）賣出身上的礦物";
+                return "教學 3/4　走到紫色傳送點按 E（手把 Y）回交易大廳，再到販賣機賣出礦物";
 
             case Step.Upgrade:
-                return "教學 4/4　錢夠了就到升級機升級裝備，裝備越好，毒氣累積越慢";
+                return "教學 4/4　錢夠了就在大廳的升級機升級裝備，裝備越好，毒氣累積越慢";
 
             default:
                 return "教學完成！完成上方目標後，就能前往下一個礦坑";
