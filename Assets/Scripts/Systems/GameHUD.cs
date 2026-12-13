@@ -4,20 +4,24 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// 測試用的簡易 HUD（用 OnGUI 畫，會自動由 GameManager 加上）。
+/// 簡易 HUD（會自動由 GameManager 加上）。
+/// 場景裡有隊友做的 GameplayHUD（Canvas）時，金錢、礦物數、毒氣條、目標、互動提示都改由它顯示，
+/// 這裡只負責中間的訊息、暫停與通關畫面；沒有的話才用 OnGUI 畫完整的測試畫面。
 /// 注意：OnGUI 在 VR 頭盔裡看不到，只能在電腦視窗測試用。
-/// 正式的 VR UI 請由 UI 負責的組員做 World Space Canvas，
-/// 並訂閱 GameManager 的 StatsChanged / MessageRaised 等事件即可。
 /// </summary>
 public class GameHUD : MonoBehaviour
 {
     private const float MinMessageDuration = 3f;
     private const string MainMenuSceneName = "MainMenu";
+    private const string FirstLevelSceneName = "Tutorial";
 
     private string message = "";
     private float messageTime = -999f;
     private float messageDuration = MinMessageDuration;
     private GameState lastState = GameState.Playing;
+    private GameplayHUD teamHud;
+    private bool showBackpack;
+    private float nextHudSearch;
     private GUIStyle labelStyle;
     private GUIStyle bigStyle;
     private GUIStyle rightStyle;
@@ -45,6 +49,17 @@ public class GameHUD : MonoBehaviour
     private void Update()
     {
         GameManager manager = GameManager.Instance;
+
+        GameplayHUD hud = FindTeamHud();
+        if (hud != null)
+            PushToTeamHud(manager, hud);
+
+        // 背包：Tab 或手把 Select 開關，列出身上每種礦物與總價值
+        bool backpackPressed =
+            (Keyboard.current != null && Keyboard.current.tabKey.wasPressedThisFrame) ||
+            (Gamepad.current != null && Gamepad.current.selectButton.wasPressedThisFrame);
+        if (backpackPressed)
+            showBackpack = !showBackpack;
 
         // 暫停：Esc 或手把 Start（PlayerController 也用這兩個鍵解鎖滑鼠，剛好一起生效）
         bool pausePressed =
@@ -90,6 +105,41 @@ public class GameHUD : MonoBehaviour
         }
     }
 
+    /// <summary>目前啟用中的 GameplayHUD（隊友做的 Canvas），沒有就回傳 null。</summary>
+    private GameplayHUD FindTeamHud()
+    {
+        if (teamHud != null && teamHud.isActiveAndEnabled)
+            return teamHud;
+
+        teamHud = null;
+        if (Time.unscaledTime < nextHudSearch)
+            return null;
+
+        // 不要每個畫格都找，每 0.5 秒找一次就夠了
+        nextHudSearch = Time.unscaledTime + 0.5f;
+        GameplayHUD found = FindFirstObjectByType<GameplayHUD>();
+        if (found != null && found.isActiveAndEnabled)
+            teamHud = found;
+
+        return teamHud;
+    }
+
+    private static void PushToTeamHud(GameManager manager, GameplayHUD hud)
+    {
+        hud.SetMoney(manager.Money);
+        hud.SetOreCount(manager.Inventory.TotalCount);
+
+        LevelController level = manager.CurrentLevel;
+        if (level != null)
+        {
+            hud.SetObjective(level.GetObjectiveText());
+            hud.SetPoisonNormalized(level.Gas != null ? level.Gas.Normalized : 0f);
+        }
+
+        string hint = Machine.Nearby != null ? Machine.Nearby.Prompt : TutorialGuide.CurrentHint;
+        hud.SetInteractionHint(hint ?? "");
+    }
+
     private void PrimaryAction(GameManager manager)
     {
         if (manager.State == GameState.Paused)
@@ -102,7 +152,12 @@ public class GameHUD : MonoBehaviour
     {
         Time.timeScale = 1f;
         manager.ResetRun();
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+
+        // 進度已經重置，所以要回到第 1 關；沒有 Tutorial 場景的舊版單一場景專案才重新載入目前場景
+        string target = Application.CanStreamedLevelBeLoaded(FirstLevelSceneName)
+            ? FirstLevelSceneName
+            : SceneManager.GetActiveScene().name;
+        SceneManager.LoadScene(target);
     }
 
     private void BackToMenu(GameManager manager)
@@ -136,21 +191,28 @@ public class GameHUD : MonoBehaviour
         EnsureStyles();
         GameManager manager = GameManager.Instance;
 
-        DrawStats(manager);
-        DrawObjective(manager);
-        DrawGas(manager);
-
-        if (Machine.Nearby != null)
+        // 有隊友的 GameplayHUD 就交給它顯示，不要畫兩份
+        if (teamHud == null)
         {
-            GUI.Label(new Rect(Screen.width * 0.5f - 250f, Screen.height - 110f, 500f, 30f),
-                Machine.Nearby.Prompt, bigStyle);
+            DrawStats(manager);
+            DrawObjective(manager);
+            DrawGas(manager);
+
+            if (Machine.Nearby != null)
+            {
+                GUI.Label(new Rect(Screen.width * 0.5f - 250f, Screen.height - 110f, 500f, 30f),
+                    Machine.Nearby.Prompt, bigStyle);
+            }
+
+            if (!string.IsNullOrEmpty(TutorialGuide.CurrentHint) && manager.State == GameState.Playing)
+            {
+                GUI.Label(new Rect(Screen.width * 0.5f - 450f, Screen.height - 150f, 900f, 30f),
+                    TutorialGuide.CurrentHint, centerStyle);
+            }
         }
 
-        if (!string.IsNullOrEmpty(TutorialGuide.CurrentHint) && manager.State == GameState.Playing)
-        {
-            GUI.Label(new Rect(Screen.width * 0.5f - 450f, Screen.height - 150f, 900f, 30f),
-                TutorialGuide.CurrentHint, centerStyle);
-        }
+        if (showBackpack && manager.State == GameState.Playing)
+            DrawBackpack(manager);
 
         if (Time.unscaledTime - messageTime < messageDuration)
         {
@@ -216,6 +278,37 @@ public class GameHUD : MonoBehaviour
 
         GUI.Label(new Rect(x, y, 260f, 24f),
             lines.Count == 0 ? "背包：空" : "背包：" + string.Join("、", lines), rightStyle);
+    }
+
+    /// <summary>背包面板：每種礦物的數量與小計，最下面是全部賣掉的總價值。</summary>
+    private void DrawBackpack(GameManager manager)
+    {
+        List<KeyValuePair<OreData, int>> items = new List<KeyValuePair<OreData, int>>(manager.Inventory.Items);
+        items.Sort((a, b) => b.Key.SellPrice.CompareTo(a.Key.SellPrice));
+
+        float x = 16f;
+        float y = Screen.height * 0.3f;
+        float width = 280f;
+        float height = 64f + Mathf.Max(1, items.Count) * 24f;
+        GUI.Box(new Rect(x - 8f, y - 8f, width + 16f, height), "");
+
+        GUI.Label(new Rect(x, y, width, 24f), "背包（Tab 關閉）　共 " + manager.Inventory.TotalCount + " 個", labelStyle);
+        y += 28f;
+
+        if (items.Count == 0)
+        {
+            GUI.Label(new Rect(x, y, width, 24f), "空的，去挖點礦吧", labelStyle);
+            y += 24f;
+        }
+
+        foreach (KeyValuePair<OreData, int> pair in items)
+        {
+            GUI.Label(new Rect(x, y, width, 24f),
+                pair.Key.DisplayName + " x" + pair.Value + "　$" + pair.Key.SellPrice * pair.Value, labelStyle);
+            y += 24f;
+        }
+
+        GUI.Label(new Rect(x, y + 4f, width, 24f), "全部賣出可得 $" + manager.Inventory.GetTotalValue(), labelStyle);
     }
 
     private void DrawObjective(GameManager manager)

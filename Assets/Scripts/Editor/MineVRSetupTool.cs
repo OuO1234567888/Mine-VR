@@ -52,28 +52,121 @@ public static class MineVRSetupTool
     private static readonly string[] AreaObjectNames = { "LevelTutorial", "Level1", "Level2", "Level3" };
     private static readonly string[] RoadObjectNames = { "RoadToLevelTutorial", "RoadToLevel1", "RoadToLevel2", "RoadToLevel3" };
 
+    // 目前專案是一個關卡一個場景：第 1 關教學、第 2～4 關依序是 Level1、Level2、Level3
+    private static readonly string[] SceneNames = { "Tutorial", "Level1", "Level2", "Level3" };
+    private static readonly string[] LevelTitles = { "教學", "小礦坑", "中礦坑", "大礦坑" };
+
+    private static string ScenePath(string sceneName)
+    {
+        return "Assets/Scenes/" + sceneName + ".unity";
+    }
+
     // ------------------------------------------------------------------ 選單
 
-    [MenuItem("MineVR/一鍵全部設定")]
-    public static void SetupAll()
+    [MenuItem("MineVR/一鍵設定全部關卡場景")]
+    public static void SetupAllScenes()
     {
-        if (!ConfirmScene())
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+        {
+            EditorUtility.DisplayDialog("MineVR", "請先停止 Play 模式再執行。", "好");
+            return;
+        }
+
+        bool go = EditorUtility.DisplayDialog("MineVR",
+            "會依序打開 Tutorial、Level1、Level2、Level3 四個場景，在每個場景建立機台、安全區、關卡控制器、" +
+            "指定掉落物並自動存檔，最後把關卡場景加進 Build Settings。\n\n" +
+            "已經設定過的場景（已有「" + RootName + "」）會跳過。\n要繼續嗎？",
+            "開始", "取消");
+        if (!go || !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             return;
 
         Dictionary<string, OreData> ores = CreateOreAssets();
         Dictionary<string, GameObject> drops = CreateDropPrefabs(ores);
-        BuildSceneObjects(ores);
-        int assigned = AssignDrops(drops);
+
+        string done = "";
+        string skipped = "";
+        string missing = "";
+        int totalDrops = 0;
+
+        for (int i = 0; i < SceneNames.Length; i++)
+        {
+            string path = ScenePath(SceneNames[i]);
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(path) == null)
+            {
+                missing += SceneNames[i] + " ";
+                continue;
+            }
+
+            EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+            if (GameObject.Find(RootName) != null)
+            {
+                skipped += SceneNames[i] + " ";
+                continue;
+            }
+
+            BuildLevelScene(i, ores);
+            totalDrops += AssignDrops(drops, i);
+            EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene());
+            done += SceneNames[i] + " ";
+        }
+
+        AddScenesToBuildSettings();
 
         EditorUtility.DisplayDialog("MineVR",
-            "設定完成！\n\n• 礦石資料：" + ores.Count + " 種（Assets/Data/Ores）\n" +
-            "• 掉落物 Prefab：" + drops.Count + " 個（Assets/Prefabs/Drops）\n" +
-            "• 已指定掉落物的石塊：" + assigned + " 個\n\n" +
-            "請按 Ctrl+S 存檔。機台、安全區、關卡入口的位置只是預設值，請在場景裡拖到適合的地方。",
+            "完成！\n\n已設定：" + (done.Length > 0 ? done : "（無）") +
+            "\n已跳過（之前設定過）：" + (skipped.Length > 0 ? skipped : "（無）") +
+            (missing.Length > 0 ? "\n找不到場景：" + missing : "") +
+            "\n指定掉落物的石塊：" + totalDrops + " 個" +
+            "\n\n機台、安全區、入口的位置只是預設值，請開各場景調整到適合的地方，再按 Ctrl+S 存檔。\n" +
+            "測試請從 MainMenu 場景按 Play，再點開始遊戲。",
             "好");
     }
 
-    [MenuItem("MineVR/1. 只建立礦石資料與掉落物")]
+    [MenuItem("MineVR/設定目前開啟的場景")]
+    public static void SetupCurrentScene()
+    {
+        UnityEngine.SceneManagement.Scene scene = EditorSceneManager.GetActiveScene();
+        int levelIndex = System.Array.IndexOf(SceneNames, scene.name);
+        bool multiArea = levelIndex < 0 && GameObject.Find(AreaObjectNames[1]) != null && GameObject.Find(AreaObjectNames[2]) != null;
+
+        if (levelIndex < 0 && !multiArea)
+        {
+            EditorUtility.DisplayDialog("MineVR",
+                "不認得場景「" + scene.name + "」。\n請打開 Tutorial、Level1、Level2 或 Level3 其中一個再執行。", "好");
+            return;
+        }
+
+        if (!ConfirmRedo())
+            return;
+
+        Dictionary<string, OreData> ores = CreateOreAssets();
+        Dictionary<string, GameObject> drops = CreateDropPrefabs(ores);
+
+        int assigned;
+        if (levelIndex >= 0)
+        {
+            BuildLevelScene(levelIndex, ores);
+            assigned = AssignDrops(drops, levelIndex);
+        }
+        else
+        {
+            BuildSceneObjects(ores);
+            assigned = AssignDrops(drops, -1);
+        }
+
+        EditorUtility.DisplayDialog("MineVR",
+            "場景設定完成（指定了 " + assigned + " 個石塊的掉落物）。請按 Ctrl+S 存檔。", "好");
+    }
+
+    [MenuItem("MineVR/把關卡場景加入 Build Settings")]
+    public static void AddScenesMenu()
+    {
+        int added = AddScenesToBuildSettings();
+        EditorUtility.DisplayDialog("MineVR",
+            added > 0 ? "已加入 " + added + " 個場景到 Build Settings。" : "Build Settings 已經包含所有關卡場景。", "好");
+    }
+
+    [MenuItem("MineVR/只建立礦石資料與掉落物")]
     public static void CreateAssetsOnly()
     {
         Dictionary<string, OreData> ores = CreateOreAssets();
@@ -81,50 +174,70 @@ public static class MineVRSetupTool
         EditorUtility.DisplayDialog("MineVR", "已建立 " + ores.Count + " 種礦石資料與 " + drops.Count + " 個掉落物 Prefab。", "好");
     }
 
-    [MenuItem("MineVR/2. 只設定場景（機台、安全區、關卡）")]
-    public static void SetupSceneOnly()
-    {
-        if (!ConfirmScene())
-            return;
-
-        Dictionary<string, OreData> ores = CreateOreAssets();
-        BuildSceneObjects(ores);
-        EditorUtility.DisplayDialog("MineVR", "場景物件已建立，請按 Ctrl+S 存檔。", "好");
-    }
-
-    [MenuItem("MineVR/3. 只把掉落物指定給石塊")]
+    [MenuItem("MineVR/只把掉落物指定給目前場景的石塊")]
     public static void AssignDropsOnly()
     {
+        int levelIndex = System.Array.IndexOf(SceneNames, EditorSceneManager.GetActiveScene().name);
         Dictionary<string, OreData> ores = CreateOreAssets();
         Dictionary<string, GameObject> drops = CreateDropPrefabs(ores);
-        int assigned = AssignDrops(drops);
+        int assigned = AssignDrops(drops, levelIndex);
         EditorUtility.DisplayDialog("MineVR", "已指定 " + assigned + " 個石塊的掉落物，請按 Ctrl+S 存檔。", "好");
     }
 
-    private static bool ConfirmScene()
+    private static bool ConfirmRedo()
     {
-        UnityEngine.SceneManagement.Scene scene = EditorSceneManager.GetActiveScene();
-        if (scene.name != "MainScene")
-        {
-            bool go = EditorUtility.DisplayDialog("MineVR",
-                "目前開啟的場景是「" + scene.name + "」，不是 MainScene。\n還是要在這個場景設定嗎？",
-                "繼續", "取消");
-            if (!go)
-                return false;
-        }
+        GameObject existing = GameObject.Find(RootName);
+        if (existing == null)
+            return true;
 
-        if (GameObject.Find(RootName) != null)
-        {
-            bool redo = EditorUtility.DisplayDialog("MineVR",
-                "場景裡已經有「" + RootName + "」，代表之前設定過了。\n要刪掉重做嗎？（你手動調整的位置會被重設）",
-                "刪掉重做", "取消");
-            if (!redo)
-                return false;
+        bool redo = EditorUtility.DisplayDialog("MineVR",
+            "這個場景已經有「" + RootName + "」，代表之前設定過了。\n要刪掉重做嗎？（你手動調整的位置會被重設）",
+            "刪掉重做", "取消");
+        if (!redo)
+            return false;
 
-            Undo.DestroyObjectImmediate(GameObject.Find(RootName));
-        }
-
+        Undo.DestroyObjectImmediate(existing);
         return true;
+    }
+
+    /// <summary>把 Tutorial、Level1~3 加進 Build Settings（沒有的才加），回傳新增數量。</summary>
+    private static int AddScenesToBuildSettings()
+    {
+        List<EditorBuildSettingsScene> list = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
+        int added = 0;
+
+        for (int i = 0; i < SceneNames.Length; i++)
+        {
+            string path = ScenePath(SceneNames[i]);
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(path) == null)
+                continue;
+
+            bool found = false;
+            for (int j = 0; j < list.Count; j++)
+            {
+                if (list[j].path != path)
+                    continue;
+
+                found = true;
+                if (!list[j].enabled)
+                {
+                    list[j].enabled = true;
+                    added++;
+                }
+                break;
+            }
+
+            if (!found)
+            {
+                list.Add(new EditorBuildSettingsScene(path, true));
+                added++;
+            }
+        }
+
+        if (added > 0)
+            EditorBuildSettings.scenes = list.ToArray();
+
+        return added;
     }
 
     // ------------------------------------------------------------------ 礦石資料與掉落物
@@ -260,61 +373,8 @@ public static class MineVRSetupTool
         // ---- 關卡 ----
         GameObject levels = NewChild(root.transform, "關卡", Vector3.zero);
         LevelController[] controllers = new LevelController[4];
-
-        string[] titles = { "教學", "小礦坑", "中礦坑", "大礦坑" };
-        LevelObjectiveType[] objectives =
-        {
-            LevelObjectiveType.Tutorial,
-            LevelObjectiveType.UpgradeEquipment,
-            LevelObjectiveType.DeliverOre,
-            LevelObjectiveType.PayOffDebt
-        };
-
         for (int i = 0; i < 4; i++)
-        {
-            GameObject levelObject = NewChild(levels.transform, "第 " + (i + 1) + " 關 " + titles[i], entries[i]);
-            GameObject entry = NewChild(levelObject.transform, "入口（重生點）", entries[i] + Vector3.up * 1.2f);
-
-            GasSystem gas = null;
-            if (i > 0)
-            {
-                GameObject gasObject = NewChild(levelObject.transform, "毒氣系統", entries[i]);
-                gas = gasObject.AddComponent<GasSystem>();
-                SerializedObject gasSo = new SerializedObject(gas);
-                gasSo.FindProperty("requiredEquipmentLevel").intValue = i + 1;
-                gasSo.ApplyModifiedPropertiesWithoutUndo();
-            }
-
-            LevelController controller = levelObject.AddComponent<LevelController>();
-            controllers[i] = controller;
-
-            SerializedObject so = new SerializedObject(controller);
-            so.FindProperty("levelIndex").intValue = i + 1;
-            so.FindProperty("levelTitle").stringValue = titles[i];
-            so.FindProperty("objective").enumValueIndex = (int)objectives[i];
-            so.FindProperty("isStartLevel").boolValue = i == 0;
-            so.FindProperty("entryPoint").objectReferenceValue = entry.transform;
-            so.FindProperty("gas").objectReferenceValue = gas;
-            so.FindProperty("isFinalLevel").boolValue = i == 3;
-
-            if (i == 0)
-            {
-                so.FindProperty("openingMessage").stringValue =
-                    "歡迎加入金脈集團，您的自由，就藏在下一塊礦石裡。";
-            }
-            else if (i == 2)
-            {
-                so.FindProperty("deliverOre").objectReferenceValue = ores["Gold"];
-                so.FindProperty("deliverAmount").intValue = 5;
-                so.FindProperty("openingMessage").stringValue = "中礦坑有分岔礦道，請留意毒氣與回程時間。";
-            }
-            else if (i == 3)
-            {
-                so.FindProperty("openingMessage").stringValue = "大礦坑的毒氣源頭仍在擴散，先找到閥門關閉它。";
-            }
-
-            so.ApplyModifiedPropertiesWithoutUndo();
-        }
+            controllers[i] = CreateLevel(levels.transform, i, entries[i], ores, true);
 
         // 串起來：第 N 關 → 第 N+1 關
         for (int i = 0; i < 3; i++)
@@ -324,22 +384,141 @@ public static class MineVRSetupTool
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        // 教學提示放在第 1 關
-        TutorialGuide guide = controllers[0].gameObject.AddComponent<TutorialGuide>();
-        SerializedObject guideSo = new SerializedObject(guide);
-        guideSo.FindProperty("level").objectReferenceValue = controllers[0];
-        guideSo.ApplyModifiedPropertiesWithoutUndo();
+        Selection.activeGameObject = root;
+        EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+    }
 
-        // 第 4 關：毒氣源頭（閥門），玩家要走到旁邊按 E 關掉
-        GameObject sources = NewChild(controllers[3].transform, "毒氣源頭", entries[3]);
-        for (int i = 0; i < 3; i++)
+    /// <summary>一個關卡一個場景：在目前開啟的場景建立這一關需要的所有東西。</summary>
+    private static void BuildLevelScene(int index, Dictionary<string, OreData> ores)
+    {
+        GameObject root = new GameObject(RootName);
+        Undo.RegisterCreatedObjectUndo(root, "MineVR 設定");
+
+        // 以玩家出生點為基準：機台排在玩家面前，位置只是預設值，之後可以直接拖曳
+        PlayerController playerController = Object.FindFirstObjectByType<PlayerController>();
+        Vector3 start = playerController != null ? playerController.transform.position : Vector3.zero;
+        Vector3 forward = Vector3.forward;
+        if (playerController != null)
         {
-            Vector3 offset = new Vector3((i - 1) * 9f, 0f, 12f + i * 3f);
-            CreateGasValve(sources.transform, "毒氣源頭 " + (i + 1), entries[3] + offset);
+            Vector3 flat = Vector3.ProjectOnPlane(playerController.transform.forward, Vector3.up);
+            if (flat.sqrMagnitude > 0.01f)
+                forward = flat.normalized;
+        }
+        Vector3 right = Vector3.Cross(Vector3.up, forward);
+
+        // ---- 機台 ----
+        GameObject machines = NewChild(root.transform, "機台", Vector3.zero);
+        Vector3 machineBase = start + forward * 7f;
+        CreateMachine(machines.transform, "販賣機（賣礦）", machineBase - right * 6f,
+            Machine.MachineType.SellOre, new Color(0.2f, 0.75f, 0.35f));
+        CreateMachine(machines.transform, "升級機（花錢升級）", machineBase - right * 2f,
+            Machine.MachineType.UpgradeEquipment, new Color(0.25f, 0.5f, 0.9f));
+        GameObject craft = CreateMachine(machines.transform, "裝備製造機（礦物合成）", machineBase + right * 2f,
+            Machine.MachineType.CraftEquipment, new Color(0.95f, 0.55f, 0.15f));
+        CreateMachine(machines.transform, "還款機", machineBase + right * 6f,
+            Machine.MachineType.RepayDebt, new Color(0.85f, 0.2f, 0.2f));
+        SetupCraftRecipes(craft.GetComponent<Machine>(), ores);
+
+        // ---- 安全區（涵蓋出生點與機台）----
+        GameObject safeZones = NewChild(root.transform, "安全區", Vector3.zero);
+        CreateSafeZone(safeZones.transform, "安全區（入口）", start + forward * 4f, new Vector3(30f, 8f, 30f));
+
+        // ---- 關卡控制器 ----
+        GameObject levels = NewChild(root.transform, "關卡", Vector3.zero);
+        LevelController controller = CreateLevel(levels.transform, index, start, ores, false);
+
+        // 第 4 關：毒氣閥門，擺在玩家前方一排
+        if (index == 3)
+        {
+            GameObject sources = NewChild(controller.transform, "毒氣源頭", start);
+            for (int i = 0; i < 3; i++)
+            {
+                Vector3 position = start + forward * (16f + i * 4f) + right * ((i - 1) * 9f);
+                CreateGasValve(sources.transform, "毒氣源頭 " + (i + 1), position);
+            }
         }
 
         Selection.activeGameObject = root;
         EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+    }
+
+    /// <summary>
+    /// 建立一個關卡（LevelController、入口、毒氣系統、教學提示）。
+    /// multiArea = true：舊的「單一場景四個區域」做法（過關後傳送到下一區）；
+    /// false：一個關卡一個場景（過關後載入下一個場景）。
+    /// </summary>
+    private static LevelController CreateLevel(Transform parent, int index, Vector3 entryPosition,
+        Dictionary<string, OreData> ores, bool multiArea)
+    {
+        LevelObjectiveType[] objectives =
+        {
+            LevelObjectiveType.Tutorial,
+            LevelObjectiveType.UpgradeEquipment,
+            LevelObjectiveType.DeliverOre,
+            LevelObjectiveType.PayOffDebt
+        };
+
+        GameObject levelObject = NewChild(parent, "第 " + (index + 1) + " 關 " + LevelTitles[index], entryPosition);
+        GameObject entry = NewChild(levelObject.transform, "入口（重生點）", entryPosition + Vector3.up * 1.2f);
+
+        GasSystem gas = null;
+        if (index > 0)
+        {
+            GameObject gasObject = NewChild(levelObject.transform, "毒氣系統", entryPosition);
+            gas = gasObject.AddComponent<GasSystem>();
+            SerializedObject gasSo = new SerializedObject(gas);
+            gasSo.FindProperty("requiredEquipmentLevel").intValue = index + 1;
+            gasSo.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        LevelController controller = levelObject.AddComponent<LevelController>();
+        SerializedObject so = new SerializedObject(controller);
+        so.FindProperty("levelIndex").intValue = index + 1;
+        so.FindProperty("levelTitle").stringValue = LevelTitles[index];
+        so.FindProperty("objective").enumValueIndex = (int)objectives[index];
+        so.FindProperty("isStartLevel").boolValue = !multiArea || index == 0;
+        so.FindProperty("entryPoint").objectReferenceValue = entry.transform;
+        so.FindProperty("gas").objectReferenceValue = gas;
+        so.FindProperty("isFinalLevel").boolValue = index == 3;
+        so.FindProperty("transition").enumValueIndex =
+            (int)(multiArea ? LevelTransition.TeleportToNext : LevelTransition.LoadScene);
+        so.FindProperty("nextSceneName").stringValue = (!multiArea && index < 3) ? SceneNames[index + 1] : "";
+
+        if (index == 0)
+        {
+            so.FindProperty("openingMessage").stringValue = "歡迎加入金脈集團，您的自由，就藏在下一塊礦石裡。";
+        }
+        else if (index == 2)
+        {
+            so.FindProperty("deliverOre").objectReferenceValue = ores["Gold"];
+            so.FindProperty("deliverAmount").intValue = 5;
+            so.FindProperty("openingMessage").stringValue = "中礦坑有分岔礦道，請留意毒氣與回程時間。";
+        }
+        else if (index == 3)
+        {
+            so.FindProperty("openingMessage").stringValue = "大礦坑的毒氣源頭仍在擴散，先找到閥門關閉它。";
+        }
+
+        so.ApplyModifiedPropertiesWithoutUndo();
+
+        if (index == 0)
+        {
+            TutorialGuide guide = levelObject.AddComponent<TutorialGuide>();
+            SerializedObject guideSo = new SerializedObject(guide);
+            guideSo.FindProperty("level").objectReferenceValue = controller;
+            guideSo.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // 舊的單一場景做法：第 4 關的毒氣源頭掛在第 4 關底下
+        if (multiArea && index == 3)
+        {
+            GameObject sources = NewChild(levelObject.transform, "毒氣源頭", entryPosition);
+            for (int i = 0; i < 3; i++)
+                CreateGasValve(sources.transform, "毒氣源頭 " + (i + 1),
+                    entryPosition + new Vector3((i - 1) * 9f, 0f, 12f + i * 3f));
+        }
+
+        return controller;
     }
 
     private static void SetupCraftRecipes(Machine machine, Dictionary<string, OreData> ores)
@@ -447,7 +626,11 @@ public static class MineVRSetupTool
 
     // ------------------------------------------------------------------ 掉落物指定
 
-    private static int AssignDrops(Dictionary<string, GameObject> drops)
+    /// <summary>
+    /// 把掉落物指定給還沒設定的 Minable。forcedZone >= 0：整個場景都用該關的礦石表（一個關卡一個場景）；
+    /// -1：依石塊離哪一區最近決定（舊的單一場景做法）。
+    /// </summary>
+    private static int AssignDrops(Dictionary<string, GameObject> drops, int forcedZone)
     {
         // 各區的中心點，石塊離哪一區最近就用那一區的礦石表
         PlayerController playerController = Object.FindFirstObjectByType<PlayerController>();
@@ -472,7 +655,7 @@ public static class MineVRSetupTool
 
             int zone = 0;
             float best = float.MaxValue;
-            for (int i = 0; i < centers.Length; i++)
+            for (int i = 0; forcedZone < 0 && i < centers.Length; i++)
             {
                 float distance = (minable.transform.position - centers[i]).sqrMagnitude;
                 if (distance < best)
@@ -481,6 +664,9 @@ public static class MineVRSetupTool
                     zone = i;
                 }
             }
+
+            if (forcedZone >= 0)
+                zone = Mathf.Clamp(forcedZone, 0, OreTables.Length - 1);
 
             string[] table = OreTables[zone];
             string key = table[random.Next(table.Length)];
