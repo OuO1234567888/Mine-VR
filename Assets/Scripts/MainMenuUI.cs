@@ -6,6 +6,11 @@ using UnityEngine.UI;
 
 public class MainMenuUI : MonoBehaviour
 {
+    private const string GameplayScene = "MainScene";
+    private const string MenuScene = "MainMenu";
+
+    [SerializeField] private GameObject menuPresentation;
+    [SerializeField] private GameplayHUD gameplayHUD;
     [SerializeField] private Button startButton;
     [SerializeField] private AudioClip music;
     [SerializeField] private AudioClip focus;
@@ -14,6 +19,20 @@ public class MainMenuUI : MonoBehaviour
     private AudioSource audioSource;
     private bool isLoading;
 
+    // A direct gameplay load or a single-scene retry also needs the UI scene.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void RegisterUIEntry()
+    {
+        SceneManager.sceneLoaded -= EnsureUIIsLoaded;
+        SceneManager.sceneLoaded += EnsureUIIsLoaded;
+    }
+
+    private static void EnsureUIIsLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (scene.name == GameplayScene && !SceneManager.GetSceneByName(MenuScene).IsValid())
+            SceneManager.LoadSceneAsync(MenuScene, LoadSceneMode.Additive);
+    }
+
     private void Awake()
     {
         audioSource = gameObject.AddComponent<AudioSource>();
@@ -21,14 +40,65 @@ public class MainMenuUI : MonoBehaviour
         audioSource.clip = music;
         audioSource.loop = true;
         audioSource.volume = 0.45f;
-        if (music != null) audioSource.Play();
+        SceneManager.sceneLoaded += OnSceneLoaded;
+        SceneManager.sceneUnloaded += OnSceneUnloaded;
     }
 
     private void Start()
     {
+        Scene game = SceneManager.GetSceneByName(GameplayScene);
+        if (game.IsValid() && game.isLoaded)
+        {
+            if (!isLoading)
+                ShowGameplay(game);
+            return;
+        }
+        ShowMenu();
+    }
+
+    private void ShowMenu()
+    {
+        isLoading = false;
+        gameplayHUD.gameObject.SetActive(false);
+        menuPresentation.SetActive(true);
+        if (music != null) audioSource.Play();
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
         if (startButton != null) startButton.Select();
+    }
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (scene.name == GameplayScene)
+            ShowGameplay(scene);
+    }
+
+    private void ShowGameplay(Scene game)
+    {
+        isLoading = true;
+        menuPresentation.SetActive(false);
+        audioSource.Stop();
+        SceneManager.SetActiveScene(game);
+
+        PlayerController player = null;
+        foreach (GameObject root in game.GetRootGameObjects())
+        {
+            player = root.GetComponentInChildren<PlayerController>();
+            if (player != null) break;
+        }
+        gameplayHUD.BeginSession(player);
+    }
+
+    private void OnSceneUnloaded(Scene scene)
+    {
+        if (scene.name == GameplayScene && gameObject.scene.isLoaded)
+            ShowMenu();
+    }
+
+    private void OnDestroy()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        SceneManager.sceneUnloaded -= OnSceneUnloaded;
     }
 
     private void Update()

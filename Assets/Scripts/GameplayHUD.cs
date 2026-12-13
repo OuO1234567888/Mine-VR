@@ -1,0 +1,109 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+[RequireComponent(typeof(Canvas))]
+public sealed class GameplayHUD : MonoBehaviour
+{
+    [SerializeField, Min(0f)] private float miningHintSeconds = 3f;
+    [SerializeField] private TMP_Text objective;
+    [SerializeField] private TMP_Text money;
+    [SerializeField] private TMP_Text oreCount;
+    [SerializeField] private TMP_Text poisonPercent;
+    [SerializeField] private RectTransform poisonFill;
+    [SerializeField] private Image poisonColor;
+    [SerializeField] private Image crosshair;
+    [SerializeField] private GameObject hintPanel;
+    [SerializeField] private TMP_Text hint;
+
+    private static readonly Color32 LowExposure = new Color32(130, 206, 160, 255);
+    private static readonly Color32 ElevatedExposure = new Color32(245, 190, 98, 255);
+    private static readonly Color32 HighExposure = new Color32(245, 116, 94, 255);
+    private static readonly Color32 TargetColor = new Color32(255, 213, 127, 255);
+
+    private PlayerController player;
+    private bool miningHintUsed;
+    private float miningHintUntil;
+    private string initialObjective;
+    private Canvas hudCanvas;
+    private string interactionHint;
+
+    private void Awake()
+    {
+        hudCanvas = GetComponent<Canvas>();
+    }
+
+    public void BeginSession(PlayerController gameplayPlayer)
+    {
+        player = gameplayPlayer;
+        miningHintUsed = false;
+        miningHintUntil = 0f;
+        interactionHint = null;
+        initialObjective ??= objective.text;
+        SetObjective(initialObjective);
+        SetMoney(0);
+        SetOreCount(0);
+        SetPoisonNormalized(0f);
+        hintPanel.SetActive(false);
+        gameObject.SetActive(true);
+    }
+
+    private void LateUpdate()
+    {
+        Camera view = Camera.main;
+        bool stereo = view != null && view.stereoEnabled;
+        RenderMode mode = stereo ? RenderMode.ScreenSpaceCamera : RenderMode.ScreenSpaceOverlay;
+        if (hudCanvas.renderMode != mode)
+            hudCanvas.renderMode = mode;
+        if (stereo && hudCanvas.worldCamera != view)
+            hudCanvas.worldCamera = view;
+
+        bool hasPlayer = player != null && player.isActiveAndEnabled;
+        bool canAim = !hasPlayer || stereo || Cursor.lockState == CursorLockMode.Locked;
+        bool onOre = hasPlayer && player.IsAimingAtOre;
+        crosshair.enabled = canAim;
+        crosshair.color = onOre ? TargetColor : (Color32)Color.white;
+
+        // End the lesson on the first swing, even if the player already knew the controls.
+        if (hasPlayer && player.IsMining)
+            miningHintUsed = true;
+
+        bool offerMiningHint = canAim && onOre && !player.IsMining && string.IsNullOrEmpty(interactionHint);
+        if (!offerMiningHint)
+            miningHintUntil = 0f;
+        else if (!miningHintUsed)
+        {
+            miningHintUsed = true;
+            miningHintUntil = Time.unscaledTime + miningHintSeconds;
+        }
+
+        string message = interactionHint;
+        if (!canAim)
+            message = "按挖掘鍵繼續遊戲";
+        else if (offerMiningHint && Time.unscaledTime < miningHintUntil)
+            message = "按住挖掘鍵採礦";
+
+        bool showHint = !string.IsNullOrEmpty(message);
+        if (hintPanel.activeSelf != showHint)
+            hintPanel.SetActive(showHint);
+        if (showHint && hint.text != message)
+            hint.text = message;
+    }
+
+    // A normalized exposure value: 0 is clear and 1 is the lethal threshold.
+    public void SetPoisonNormalized(float exposure)
+    {
+        float fraction = Mathf.Clamp01(exposure);
+        poisonFill.anchorMax = new Vector2(fraction, 1f);
+        poisonPercent.text = Mathf.RoundToInt(fraction * 100f) + "%";
+        poisonColor.color = fraction >= 0.8f ? HighExposure :
+            fraction >= 0.5f ? ElevatedExposure : LowExposure;
+    }
+
+    public void SetObjective(string description) => objective.text = description;
+    public void SetMoney(int balance) => money.text = balance.ToString("N0");
+    public void SetOreCount(int carried) => oreCount.text = carried.ToString("N0");
+
+    // Pass an empty string when leaving an interactable to clear its prompt.
+    public void SetInteractionHint(string message) => interactionHint = message;
+}
