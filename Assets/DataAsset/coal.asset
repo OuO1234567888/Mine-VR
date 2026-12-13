@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a4079f496d9a412a9dc7cae44ec739c6, type: 3}
   m_Name: coal
   m_EditorClassIdentifier: Assembly-CSharp::OreData
-  displayName: "\u9435\u7926"
+  displayName: "\u7164\u7926"
   sellPrice: 20
