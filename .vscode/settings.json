@@ -67,6 +67,6 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "Mine-VR.slnx",
+    "dotnet.defaultSolution": "Mine VR.slnx",
     "dotnet.enableWorkspaceBasedDevelopment": false
 }
