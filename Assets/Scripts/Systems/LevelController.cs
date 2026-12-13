@@ -10,8 +10,22 @@ public enum LevelObjectiveType
     PayOffDebt         // 第 4 關：清償全部債務
 }
 
+public enum LevelTransition
+{
+    /// <summary>同一個場景內：傳送玩家到下一關的入口，並啟動下一關（目前專案的做法）。</summary>
+    TeleportToNext,
+    /// <summary>載入另一個場景（需要加進 Build Settings）。</summary>
+    LoadScene,
+    /// <summary>過關後什麼都不做（測試用）。</summary>
+    None
+}
+
 /// <summary>
-/// 每個關卡場景放一個。負責判斷過關、切換下一個場景、死亡後的重生。
+/// 每個關卡放一個。負責判斷過關、切換到下一關、死亡後的重生。
+///
+/// 目前專案是「單一場景、四個區域」：四個 LevelController 都放在 MainScene，
+/// 只有勾選 Is Start Level 的那一關一開始會啟動；過關後會把玩家傳送到下一關的 Entry Point，
+/// 並啟動下一關的 LevelController。
 /// </summary>
 public class LevelController : MonoBehaviour
 {
@@ -19,18 +33,30 @@ public class LevelController : MonoBehaviour
     [SerializeField] private int levelIndex = 1;
     [SerializeField] private string levelTitle = "教學";
     [SerializeField] private LevelObjectiveType objective = LevelObjectiveType.Tutorial;
-
-    [Header("過關後")]
-    [Tooltip("下一個關卡的場景名稱（必須加進 Build Settings）。最後一關請勾選 Is Final Level")]
-    [SerializeField] private string nextSceneName = "";
-    [SerializeField] private bool isFinalLevel;
-    [SerializeField] private float nextSceneDelay = 3f;
+    [Tooltip("只有第一關勾選。沒勾的關卡會等上一關過關後才啟動")]
+    [SerializeField] private bool isStartLevel = true;
+    [Tooltip("這一關開始時顯示的廣播／劇情文字，可以留空")]
+    [TextArea(1, 3)]
+    [SerializeField] private string openingMessage = "";
 
     [Header("場景設定")]
-    [Tooltip("可以留空，留空時會在玩家開始遊戲的位置重生")]
-    [SerializeField] private Transform respawnPoint;
+    [Tooltip("玩家進入這一關時出現的位置，也是死亡後重生的位置。留空時：第一關用玩家開始遊戲的位置")]
+    [SerializeField] private Transform entryPoint;
     [Tooltip("這個關卡的毒氣系統，教學關可以留空")]
     [SerializeField] private GasSystem gas;
+
+    [Header("過關後")]
+    [SerializeField] private LevelTransition transition = LevelTransition.TeleportToNext;
+    [Tooltip("TeleportToNext 用：下一關的 LevelController")]
+    [SerializeField] private LevelController nextLevel;
+    [Tooltip("過關時要關掉（隱藏）的物件，例如擋住路的牆或柵欄")]
+    [SerializeField] private GameObject[] objectsToOpen;
+    [Tooltip("LoadScene 用：下一個場景名稱（必須加進 Build Settings）")]
+    [SerializeField] private string nextSceneName = "";
+    [Tooltip("最後一關請勾選，過關後會進入通關畫面")]
+    [SerializeField] private bool isFinalLevel;
+    [Tooltip("過關後等幾秒再傳送／換場景")]
+    [SerializeField] private float advanceDelay = 3f;
 
     [Header("目標：教學（Tutorial）")]
     [SerializeField] private int tutorialOreRequired = 3;
@@ -42,7 +68,9 @@ public class LevelController : MonoBehaviour
     [SerializeField] private OreData deliverOre;
     [SerializeField] private int deliverAmount = 5;
 
+    private bool active;
     private bool completed;
+    private bool subscribed;
     private int collectedAtStart;
     private int soldAtStart;
     private Vector3 startPosition;
@@ -62,34 +90,92 @@ public class LevelController : MonoBehaviour
         get { return gas; }
     }
 
+    public bool IsActive
+    {
+        get { return active; }
+    }
+
+    /// <summary>玩家進入這一關的位置。</summary>
+    public Vector3 EntryPosition
+    {
+        get { return entryPoint != null ? entryPoint.position : transform.position; }
+    }
+
     private void Start()
     {
+        if (isStartLevel)
+        {
+            Activate();
+            return;
+        }
+
+        // 還沒輪到的關卡：先把毒氣關掉，不然玩家還在別的關卡時它就開始累積了
+        if (gas != null)
+            gas.enabled = false;
+    }
+
+    private void OnDestroy()
+    {
+        Unsubscribe();
+    }
+
+    /// <summary>啟動這一關（上一關過關後由上一關呼叫）。</summary>
+    public void Activate()
+    {
+        if (active)
+            return;
+
+        active = true;
+        completed = false;
+
         GameManager manager = GameManager.Instance;
         manager.BeginLevel(this);
-        manager.PlayerDied += OnPlayerDied;
+
+        if (!subscribed)
+        {
+            manager.PlayerDied += OnPlayerDied;
+            subscribed = true;
+        }
 
         collectedAtStart = manager.TotalOreCollected;
         soldAtStart = manager.SellCount;
 
         Transform player = PlayerUtil.GetPlayer();
-        startPosition = player != null ? player.position : Vector3.zero;
+        if (entryPoint != null)
+            startPosition = entryPoint.position;
+        else if (player != null)
+            startPosition = player.position;
+        else
+            startPosition = transform.position;
 
         if (gas != null)
+        {
+            gas.enabled = true;
             gas.ResetGas();
+        }
 
         manager.ShowMessage("第 " + levelIndex + " 關：" + levelTitle);
+        if (!string.IsNullOrEmpty(openingMessage))
+            manager.ShowMessage(openingMessage);
     }
 
-    private void OnDestroy()
+    private void Unsubscribe()
     {
+        if (!subscribed)
+            return;
+
+        subscribed = false;
         if (GameManager.Instance != null)
             GameManager.Instance.PlayerDied -= OnPlayerDied;
     }
 
     private void Update()
     {
+        if (!active || completed)
+            return;
+
         GameManager manager = GameManager.Instance;
-        if (completed || manager.State != GameState.Playing)
+        if (manager.State != GameState.Playing)
             return;
 
         if (IsObjectiveMet(manager))
@@ -123,13 +209,17 @@ public class LevelController : MonoBehaviour
     /// <summary>直接判定過關（測試或劇情事件用）。</summary>
     public void ForceComplete()
     {
-        if (!completed)
+        if (active && !completed)
             Complete(GameManager.Instance);
     }
 
     private void Complete(GameManager manager)
     {
         completed = true;
+        Unsubscribe();
+
+        if (gas != null)
+            gas.enabled = false;
 
         if (objective == LevelObjectiveType.DeliverOre)
             manager.Inventory.TryRemove(deliverOre, deliverAmount);
@@ -143,14 +233,55 @@ public class LevelController : MonoBehaviour
             return;
         }
 
-        manager.ShowMessage("第 " + levelIndex + " 關完成！");
-        if (string.IsNullOrEmpty(nextSceneName))
+        // 牆、柵欄馬上打開，讓玩家看得到「路通了」
+        if (objectsToOpen != null)
         {
-            Debug.LogWarning("LevelController：尚未設定 Next Scene Name，過關後不會切換場景。", this);
-            return;
+            for (int i = 0; i < objectsToOpen.Length; i++)
+            {
+                if (objectsToOpen[i] != null)
+                    objectsToOpen[i].SetActive(false);
+            }
         }
 
-        Invoke(nameof(LoadNextScene), nextSceneDelay);
+        switch (transition)
+        {
+            case LevelTransition.TeleportToNext:
+                if (nextLevel == null)
+                {
+                    Debug.LogWarning("LevelController：Transition 是 TeleportToNext，但還沒指定 Next Level。", this);
+                    return;
+                }
+                manager.ShowMessage("第 " + levelIndex + " 關完成！即將前往下一關");
+                Invoke(nameof(GoToNextLevel), advanceDelay);
+                break;
+
+            case LevelTransition.LoadScene:
+                if (string.IsNullOrEmpty(nextSceneName))
+                {
+                    Debug.LogWarning("LevelController：Transition 是 LoadScene，但還沒設定 Next Scene Name。", this);
+                    return;
+                }
+                manager.ShowMessage("第 " + levelIndex + " 關完成！");
+                Invoke(nameof(LoadNextScene), advanceDelay);
+                break;
+
+            default:
+                manager.ShowMessage("第 " + levelIndex + " 關完成！");
+                break;
+        }
+    }
+
+    private void GoToNextLevel()
+    {
+        if (nextLevel == null)
+            return;
+
+        Transform player = PlayerUtil.GetPlayer();
+        if (player != null)
+            PlayerUtil.Teleport(player, nextLevel.EntryPosition);
+
+        // 先傳送再啟動，下一關才能記到正確的起點
+        nextLevel.Activate();
     }
 
     private void LoadNextScene()
@@ -160,12 +291,12 @@ public class LevelController : MonoBehaviour
 
     private void OnPlayerDied()
     {
+        if (!active || completed)
+            return;
+
         Transform player = PlayerUtil.GetPlayer();
         if (player != null)
-        {
-            Vector3 target = respawnPoint != null ? respawnPoint.position : startPosition;
-            PlayerUtil.Teleport(player, target);
-        }
+            PlayerUtil.Teleport(player, startPosition);
 
         if (gas != null)
             gas.ResetGas();
@@ -194,7 +325,8 @@ public class LevelController : MonoBehaviour
             case LevelObjectiveType.DeliverOre:
                 string oreName = deliverOre != null ? deliverOre.DisplayName : "礦物";
                 builder.Append("取得 ").Append(oreName).Append(" ");
-                builder.Append(manager.Inventory.Count(deliverOre)).Append("/").Append(deliverAmount);
+                builder.Append(deliverOre != null ? manager.Inventory.Count(deliverOre) : 0)
+                       .Append("/").Append(deliverAmount);
                 builder.Append("，並帶回安全區");
                 break;
 
