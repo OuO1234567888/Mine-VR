@@ -124,6 +124,10 @@ PrefabInstance:
       propertyPath: maxHealth
       value: 10
       objectReference: {fileID: 0}
+    - target: {fileID: 900000000000000001, guid: 5357844c5debefe46a35bcdeb9ca6bba, type: 3}
+      propertyPath: breakParticlePrefab
+      value: 
+      objectReference: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
     - target: {fileID: 3369530309636079089, guid: 5357844c5debefe46a35bcdeb9ca6bba, type: 3}
       propertyPath: m_Name
       value: Gold Ore Cube Variant

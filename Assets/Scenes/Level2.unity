@@ -2017,6 +2017,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Minable
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
+  breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
   dropPrefab: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
@@ -4153,6 +4154,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Minable
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
+  breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
   dropPrefab: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
@@ -5309,6 +5311,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Minable
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
+  breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
   dropPrefab: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
@@ -6146,6 +6149,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Minable
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
+  breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
   dropPrefab: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
@@ -6615,6 +6619,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Minable
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
+  breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
   dropPrefab: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
@@ -8136,6 +8141,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Minable
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
+  breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
   dropPrefab: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
@@ -10109,6 +10115,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Minable
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
+  breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
   dropPrefab: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
@@ -11158,6 +11165,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Minable
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
+  breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
   dropPrefab: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
@@ -12116,6 +12124,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Minable
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
+  breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
   dropPrefab: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
@@ -12451,6 +12460,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Minable
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
+  breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
   dropPrefab: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
@@ -13027,6 +13037,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Minable
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
+  breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
   dropPrefab: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
@@ -15075,6 +15086,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Minable
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
+  breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
   dropPrefab: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
@@ -17197,6 +17209,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Minable
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
+  breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
   dropPrefab: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
@@ -18495,6 +18508,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Minable
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
+  breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
   dropPrefab: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
@@ -20695,6 +20709,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Minable
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
+  breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
   dropPrefab: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
@@ -22263,6 +22278,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Minable
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
+  breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
   dropPrefab: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
@@ -23613,6 +23629,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Minable
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
+  breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
   dropPrefab: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
@@ -27119,6 +27136,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Minable
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
+  breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
   dropPrefab: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
@@ -27747,6 +27765,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Minable
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
+  breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
   dropPrefab: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
@@ -29587,6 +29606,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Minable
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
+  breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
   dropPrefab: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
@@ -34711,6 +34731,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Minable
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
+  breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
   dropPrefab: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
@@ -35018,6 +35039,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Minable
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
+  breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
   dropPrefab: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
@@ -35495,6 +35517,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Minable
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
+  breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
   dropPrefab: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
@@ -39114,6 +39137,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Minable
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
+  breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
   dropPrefab: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
@@ -40458,6 +40482,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Minable
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
+  breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
   dropPrefab: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
@@ -42891,6 +42916,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Minable
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
+  breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
   dropPrefab: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
@@ -44728,6 +44754,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Minable
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
+  breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
   dropPrefab: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
@@ -45377,6 +45404,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Minable
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
+  breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
   dropPrefab: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1

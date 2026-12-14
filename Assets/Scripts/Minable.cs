@@ -11,6 +11,7 @@ public class Minable : MonoBehaviour
 
     [SerializeField] private int maxHealth = 5;
     [SerializeField] private GameObject mineParticlePrefab;
+    [SerializeField] private GameObject breakParticlePrefab;
     [SerializeField] private GameObject dropPrefab;
     [SerializeField] private Renderer crackRenderer;
     [SerializeField] private bool voxelChunkMode;
@@ -242,6 +243,16 @@ public class Minable : MonoBehaviour
             hasActiveCrackVoxel = false;
         StopMiningEffect();
 
+        if (breakParticlePrefab != null)
+        {
+            Vector3 localBreakPosition =
+                ((Vector3)voxel + Vector3.one * 0.5f) * voxelSize;
+            Instantiate(
+                breakParticlePrefab,
+                transform.TransformPoint(localBreakPosition),
+                Quaternion.identity);
+        }
+
         GameObject crack;
         if (voxelCracks.TryGetValue(voxel, out crack))
         {
@@ -437,6 +448,8 @@ public class Minable : MonoBehaviour
     private void Break()
     {
         StopMining();
+        if (breakParticlePrefab != null)
+            Instantiate(breakParticlePrefab, transform.position, Quaternion.identity);
         if (dropPrefab != null)
             Instantiate(dropPrefab, transform.position + Vector3.up * 0.6f, Quaternion.identity);
 
