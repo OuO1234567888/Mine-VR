@@ -124,6 +124,10 @@ PrefabInstance:
       propertyPath: maxHealth
       value: 10
       objectReference: {fileID: 0}
+    - target: {fileID: 900000000000000001, guid: 98c58b85b0fb87a49aba52ae450d4fce, type: 3}
+      propertyPath: breakParticlePrefab
+      value: 
+      objectReference: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
     - target: {fileID: 2216254954587637894, guid: 98c58b85b0fb87a49aba52ae450d4fce, type: 3}
       propertyPath: m_Name
       value: Redstone Ore Cube Variant
