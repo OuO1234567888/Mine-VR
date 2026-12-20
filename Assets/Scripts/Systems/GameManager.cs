@@ -20,6 +20,23 @@ public class GameManager : MonoBehaviour
     private static GameManager instance;
     private static bool quitting;
 
+    private AudioSource feedbackAudio;
+    private AudioClip pickupSound;
+    private AudioClip tradeSound;
+    private AudioClip gasWarningSound;
+    private AudioClip completionSound;
+
+    private void PlayFeedback(AudioClip clip)
+    {
+        if (clip != null)
+            feedbackAudio.PlayOneShot(clip);
+    }
+
+    public void PlayGasWarning()
+    {
+        PlayFeedback(gasWarningSound);
+    }
+
     [Header("初始數值")]
     [SerializeField] private int startingDebt = 10000;
     [SerializeField] private int startingMoney = 0;
@@ -105,6 +122,13 @@ public class GameManager : MonoBehaviour
         instance = this;
         DontDestroyOnLoad(gameObject);
 
+        feedbackAudio = gameObject.AddComponent<AudioSource>();
+        feedbackAudio.playOnAwake = false;
+        pickupSound = Resources.Load<AudioClip>("OrePickup");
+        tradeSound = Resources.Load<AudioClip>("TradeSuccess");
+        gasWarningSound = Resources.Load<AudioClip>("GasWarning");
+        completionSound = Resources.Load<AudioClip>("LevelClear");
+
         Inventory = GetComponent<PlayerInventory>();
         if (Inventory == null)
             Inventory = gameObject.AddComponent<PlayerInventory>();
@@ -158,6 +182,7 @@ public class GameManager : MonoBehaviour
             if (HighestLevelReached < 2)
                 HighestLevelReached = 2;
             TutorialNoticePending = true;
+            PlayFeedback(completionSound);
         }
     }
 
@@ -182,6 +207,8 @@ public class GameManager : MonoBehaviour
 
     public void Win()
     {
+        if (State != GameState.Victory)
+            PlayFeedback(completionSound);
         SetState(GameState.Victory);
     }
 
@@ -227,6 +254,7 @@ public class GameManager : MonoBehaviour
 
         Inventory.Add(ore, amount);
         TotalOreCollected += amount;
+        PlayFeedback(pickupSound);
         ShowMessage("+" + amount + " " + ore.DisplayName);
     }
 
@@ -242,6 +270,7 @@ public class GameManager : MonoBehaviour
         int earned = Inventory.TakeAll();
         Money += earned;
         SellCount++;
+        PlayFeedback(tradeSound);
         ShowMessage("賣出礦物，獲得 $" + earned);
         RaiseStatsChanged();
         return earned;
@@ -285,6 +314,7 @@ public class GameManager : MonoBehaviour
 
         Money -= pay;
         Debt -= pay;
+        PlayFeedback(tradeSound);
         ShowMessage("還款 $" + pay + "，剩餘債務 $" + Debt);
         RaiseStatsChanged();
         return pay;
@@ -308,6 +338,7 @@ public class GameManager : MonoBehaviour
         }
 
         EquipmentLevel++;
+        PlayFeedback(tradeSound);
         ShowMessage("裝備升級到 Lv." + EquipmentLevel);
         RaiseStatsChanged();
         return true;
@@ -323,6 +354,7 @@ public class GameManager : MonoBehaviour
         }
 
         EquipmentLevel++;
+        PlayFeedback(tradeSound);
         ShowMessage("裝備升級到 Lv." + EquipmentLevel);
         RaiseStatsChanged();
         return true;

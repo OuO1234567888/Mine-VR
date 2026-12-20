@@ -19,7 +19,7 @@ public sealed class TutorialCompleteUI : MonoBehaviour
     private bool changingScene;
     private int closedFrame = -1;
     public static bool ConsumesInput => current != null &&
-        (current.panel.gameObject.activeSelf || current.closedFrame == Time.frameCount);
+        (current.panel.gameObject.activeSelf || current.gameplayHUD.InBlackout || current.closedFrame == Time.frameCount);
 
     private void Awake()
     {
@@ -34,6 +34,7 @@ public sealed class TutorialCompleteUI : MonoBehaviour
         if (!gameplayHUD.isActiveAndEnabled || panel.gameObject.activeSelf) return;
         manager = GameManager.Instance;
         bool knockedOut = manager.State == GameState.GasKnockout;
+        if (knockedOut && !gameplayHUD.ReadyForDeathPanel) return;
         if (!knockedOut)
         {
             if (manager.State != GameState.Playing || !manager.TutorialNoticePending) return;
