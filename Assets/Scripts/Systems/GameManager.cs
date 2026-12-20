@@ -232,7 +232,7 @@ public class GameManager : MonoBehaviour
 
     private void SetState(GameState newState)
     {
-        if (newState == GameState.GasKnockout)
+        if (newState == GameState.GasKnockout || newState == GameState.Victory)
             Time.timeScale = 0f;
         else if (newState != GameState.Paused)
             Time.timeScale = 1f;

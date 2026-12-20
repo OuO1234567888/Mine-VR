@@ -86,9 +86,6 @@ public class GameHUD : MonoBehaviour
                 Cursor.visible = true;
             }
 
-            // 通關後把時間停住，避免玩家還在背景亂跑；離開通關畫面時 GameManager 會把時間恢復
-            if (state == GameState.Victory)
-                Time.timeScale = 0f;
 
             lastState = state;
         }
