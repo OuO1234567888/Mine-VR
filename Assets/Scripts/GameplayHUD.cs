@@ -21,6 +21,12 @@ public sealed class GameplayHUD : MonoBehaviour
     private static readonly Color32 HighExposure = new Color32(245, 116, 94, 255);
     private static readonly Color32 TargetColor = new Color32(255, 213, 127, 255);
 
+    [SerializeField] private PoisonVeil poisonVeil;
+    private float blackoutStarted = -1f;
+    private float exposureFraction;
+    public bool InBlackout => blackoutStarted >= 0f;
+    public bool ReadyForDeathPanel => InBlackout && Time.unscaledTime - blackoutStarted >= 0.65f;
+
     private PlayerController player;
     private bool miningHintUsed;
     private float miningHintUntil;
@@ -35,6 +41,7 @@ public sealed class GameplayHUD : MonoBehaviour
 
     public void BeginSession(PlayerController gameplayPlayer)
     {
+        blackoutStarted = -1f;
         player = gameplayPlayer;
         miningHintUsed = false;
         miningHintUntil = 0f;
@@ -57,6 +64,13 @@ public sealed class GameplayHUD : MonoBehaviour
             hudCanvas.renderMode = mode;
         if (stereo && hudCanvas.worldCamera != view)
             hudCanvas.worldCamera = view;
+
+        bool knockedOut = GameManager.Instance.State == GameState.GasKnockout;
+        if (knockedOut && !InBlackout)
+            blackoutStarted = Time.unscaledTime;
+        else if (!knockedOut)
+            blackoutStarted = -1f;
+        poisonVeil.SetExposure(knockedOut ? 1f : exposureFraction);
 
         bool hasPlayer = player != null && player.isActiveAndEnabled;
         bool canAim = !hasPlayer || stereo || Cursor.lockState == CursorLockMode.Locked;
@@ -94,6 +108,7 @@ public sealed class GameplayHUD : MonoBehaviour
     public void SetPoisonNormalized(float exposure)
     {
         float fraction = Mathf.Clamp01(exposure);
+        exposureFraction = fraction;
         poisonFill.anchorMax = new Vector2(fraction, 1f);
         poisonPercent.text = Mathf.RoundToInt(fraction * 100f) + "%";
         poisonColor.color = fraction >= 0.8f ? HighExposure :

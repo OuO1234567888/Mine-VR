@@ -20,7 +20,9 @@ public class GasSystem : MonoBehaviour
 
     private float gas;
     private bool dead;
-    private bool warned;
+    private static readonly float[] WarningLevels = { 0.70f, 0.80f, 0.90f };
+    private int nextWarning;
+    private float nextWarningTime;
 
     public event Action<float> GasChanged;     // 參數：0~1
 
@@ -62,12 +64,15 @@ public class GasSystem : MonoBehaviour
         if (!Mathf.Approximately(previous, gas) && GasChanged != null)
             GasChanged(Normalized);
 
-        if (Normalized < 0.6f)
-            warned = false;
-        if (!warned && Normalized >= 0.75f && gas < maxGas)
+        if (Normalized < 0.60f)
+            nextWarning = 0;
+
+        if (nextWarning < WarningLevels.Length && Normalized >= WarningLevels[nextWarning] &&
+            gas < maxGas && Time.time >= nextWarningTime)
         {
-            warned = true;
+            nextWarning++;
             manager.PlayGasWarning();
+            nextWarningTime = Time.time + 0.4f;
         }
 
         if (gas >= maxGas)
@@ -89,7 +94,8 @@ public class GasSystem : MonoBehaviour
     {
         gas = 0f;
         dead = false;
-        warned = false;
+        nextWarning = 0;
+        nextWarningTime = 0f;
         if (GasChanged != null)
             GasChanged(0f);
     }
