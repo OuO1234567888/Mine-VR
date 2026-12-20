@@ -6,7 +6,8 @@ public enum GameState
     Playing,
     Paused,
     LevelComplete,
-    Victory
+    Victory,
+    GasKnockout
 }
 
 /// <summary>
@@ -204,7 +205,9 @@ public class GameManager : MonoBehaviour
 
     private void SetState(GameState newState)
     {
-        if (newState != GameState.Paused)
+        if (newState == GameState.GasKnockout)
+            Time.timeScale = 0f;
+        else if (newState != GameState.Paused)
             Time.timeScale = 1f;
 
         if (State == newState)
@@ -327,8 +330,19 @@ public class GameManager : MonoBehaviour
 
     // ---------- 死亡與訊息 ----------
 
+    public int OreLostOnDeath { get; private set; }
+
+    public void RecoverFromGas()
+    {
+        if (State == GameState.GasKnockout)
+            SetState(GameState.Playing);
+    }
+
     public void ReportPlayerDeath()
     {
+        if (State != GameState.Playing) return;
+        OreLostOnDeath = loseOreOnDeath ? Inventory.TotalCount : 0;
+        SetState(GameState.GasKnockout);
         if (loseOreOnDeath)
             Inventory.Clear();
 

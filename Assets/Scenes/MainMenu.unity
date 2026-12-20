@@ -5011,6 +5011,9 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::TutorialCompleteUI
   panel: {fileID: 1825000002}
+  heading: {fileID: 1825000033}
+  summary: {fileID: 1825000043}
+  retryButton: {fileID: 1825000264}
   continueButton: {fileID: 1825000164}
   gameplayHUD: {fileID: 1804202202}
 --- !u!1660057539 &9223372036854775807
