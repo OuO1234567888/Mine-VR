@@ -13,6 +13,7 @@ public sealed class ShopUI : MonoBehaviour
     [SerializeField] private GameObject panel;
     [SerializeField] private Canvas canvas;
     [SerializeField] private TMP_Text balance, inventory, equipment, receipt;
+    [SerializeField] private TMP_Text dialogue, saleTotal;
     [SerializeField] private Button sell, upgrade, close;
     public static bool ConsumesInput => IsOpen || (Instance != null && Instance.closedFrame == Time.frameCount);
     private int closedFrame = -1;
@@ -44,7 +45,12 @@ public sealed class ShopUI : MonoBehaviour
         Cursor.visible = true;
         receipt.text = "";
         Refresh();
+        dialogue.text = equipmentFirst ? UpgradeAdvice() :
+            manager.Inventory.TotalCount == 0 ? "空背包可賣不了錢。去敲塊礦石，記得把掉下來的礦材帶回來。" :
+            $"這袋一共 {manager.Inventory.TotalCount} 個礦材。我出 ${manager.Inventory.GetTotalValue():N0}，你看看合不合意？";
         Button first = equipmentFirst ? upgrade : sell;
+        if (!first.interactable)
+            first = equipmentFirst ? sell : upgrade;
         (first.interactable ? first : close).Select();
     }
 
@@ -54,13 +60,23 @@ public sealed class ShopUI : MonoBehaviour
             (Gamepad.current != null && Gamepad.current.buttonEast.wasPressedThisFrame))) Close();
     }
 
+    private string UpgradeAdvice()
+    {
+        int price = manager.NextUpgradeCost;
+        if (price < 0) return "這身裝備已經升到頂了，我這裡沒有更高階的零件啦。";
+        if (manager.Money < price)
+            return $"還差 ${price - manager.Money:N0}。有礦材就放上櫃檯，看看能換多少。";
+        return $"這次整備要 ${price:N0}。升一級，下礦時毒氣就會累積得慢一些。";
+    }
+
     private void Refresh()
     {
         var bag = manager.Inventory;
         var rows = new StringBuilder();
         foreach (var item in bag.Items)
-            rows.AppendLine($"{item.Key.DisplayName}　×{item.Value}　／　單價 ${item.Key.SellPrice}");
-        inventory.text = bag.TotalCount == 0 ? "背包裡還沒有礦材" : rows + $"\n出售總額　${bag.GetTotalValue()}";
+            rows.AppendLine($"{item.Key.DisplayName}　×{item.Value}　／　單價 ${item.Key.SellPrice:N0}");
+        inventory.text = bag.TotalCount == 0 ? "背包裡還沒有礦材" : rows.ToString().TrimEnd();
+        saleTotal.text = $"出售總額　${bag.GetTotalValue():N0}";
         balance.text = $"持有金錢　${manager.Money:N0}";
         int price = manager.NextUpgradeCost;
         equipment.text = price < 0 ? $"裝備 Lv.{manager.EquipmentLevel}\n已達最高等級" :
@@ -74,7 +90,9 @@ public sealed class ShopUI : MonoBehaviour
     {
         if (!IsOpen || manager.Inventory.TotalCount == 0) return;
         int count = manager.Inventory.TotalCount;
-        receipt.text = $"已出售 {count} 個礦材，收入 ${manager.SellAllOre():N0}";
+        int earned = manager.SellAllOre();
+        receipt.text = $"已出售 {count} 個礦材　＋${earned:N0}";
+        dialogue.text = $"這批我收下了，${earned:N0} 付給你。下回挖到好礦，再來找我。";
         Refresh();
         (upgrade.interactable ? upgrade : close).Select();
     }
@@ -83,6 +101,8 @@ public sealed class ShopUI : MonoBehaviour
     {
         if (!IsOpen || !manager.TryUpgradeEquipment()) return;
         receipt.text = $"裝備已升至 Lv.{manager.EquipmentLevel}";
+        dialogue.text = manager.NextUpgradeCost < 0 ? "最後一顆鉚釘也打好了！這是我能做的最高等裝備。" :
+            "扣帶收緊、零件也換好了。回礦坑試試，聽到毒氣警報還是要回頭。";
         Refresh();
         if (!upgrade.interactable) close.Select();
     }
