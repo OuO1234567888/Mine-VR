@@ -20,6 +20,7 @@ public class GasSystem : MonoBehaviour
 
     private float gas;
     private bool dead;
+    private bool warned;
 
     public event Action<float> GasChanged;     // 參數：0~1
 
@@ -61,6 +62,14 @@ public class GasSystem : MonoBehaviour
         if (!Mathf.Approximately(previous, gas) && GasChanged != null)
             GasChanged(Normalized);
 
+        if (Normalized < 0.6f)
+            warned = false;
+        if (!warned && Normalized >= 0.75f && gas < maxGas)
+        {
+            warned = true;
+            manager.PlayGasWarning();
+        }
+
         if (gas >= maxGas)
         {
             dead = true;
@@ -80,6 +89,7 @@ public class GasSystem : MonoBehaviour
     {
         gas = 0f;
         dead = false;
+        warned = false;
         if (GasChanged != null)
             GasChanged(0f);
     }

@@ -7,6 +7,15 @@ using UnityEngine.Rendering;
 public class Minable : MonoBehaviour
 {
     private static AudioClip strikeSound;
+    private static AudioClip breakSound;
+
+    private static void PlayBreakSound(Vector3 position)
+    {
+        if (breakSound == null)
+            breakSound = Resources.Load<AudioClip>("RockBreak");
+        if (breakSound != null)
+            AudioSource.PlayClipAtPoint(breakSound, position);
+    }
     private const float MiningIdleTimeout = 0.5f;
 
     [SerializeField] private int maxHealth = 5;
@@ -243,13 +252,14 @@ public class Minable : MonoBehaviour
             hasActiveCrackVoxel = false;
         StopMiningEffect();
 
+        Vector3 localBreakPosition = ((Vector3)voxel + Vector3.one * 0.5f) * voxelSize;
+        Vector3 breakPosition = transform.TransformPoint(localBreakPosition);
+        PlayBreakSound(breakPosition);
         if (breakParticlePrefab != null)
         {
-            Vector3 localBreakPosition =
-                ((Vector3)voxel + Vector3.one * 0.5f) * voxelSize;
             Instantiate(
                 breakParticlePrefab,
-                transform.TransformPoint(localBreakPosition),
+                breakPosition,
                 Quaternion.identity);
         }
 
@@ -448,6 +458,7 @@ public class Minable : MonoBehaviour
     private void Break()
     {
         StopMining();
+        PlayBreakSound(transform.position);
         if (breakParticlePrefab != null)
             Instantiate(breakParticlePrefab, transform.position, Quaternion.identity);
         if (dropPrefab != null)
