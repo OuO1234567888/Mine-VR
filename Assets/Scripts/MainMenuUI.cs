@@ -185,6 +185,23 @@ public class MainMenuUI : MonoBehaviour
         StartCoroutine(ConfirmChoice(true));
     }
 
+    internal static bool LeaveTutorialResults(bool replay)
+    {
+        string destination = replay ? GameplayScene : MenuScene;
+        if (!Application.CanStreamedLevelBeLoaded(destination))
+        {
+            Debug.LogError(destination + " is missing from the active build scene list.");
+            return false;
+        }
+
+        gameSessionStarted = replay;
+        GameManager manager = GameManager.Instance;
+        manager.Resume();
+        manager.ResetRun();
+        SceneManager.LoadSceneAsync(destination, LoadSceneMode.Single);
+        return true;
+    }
+
     public void QuitGame()
     {
         if (!isLoading)
