@@ -10,6 +10,7 @@ public sealed class TutorialCompleteUI : MonoBehaviour
     [SerializeField] private GameplayHUD gameplayHUD;
     private GameManager manager;
     private static TutorialCompleteUI current;
+    private bool changingScene;
     private int closedFrame = -1;
     public static bool ConsumesInput => current != null &&
         (current.panel.gameObject.activeSelf || current.closedFrame == Time.frameCount);
@@ -42,9 +43,25 @@ public sealed class TutorialCompleteUI : MonoBehaviour
         continueButton.Select();
     }
 
+    public void RetryTutorial()
+    {
+        ChangeScene(true);
+    }
+
+    public void ReturnToMenu()
+    {
+        ChangeScene(false);
+    }
+
+    private void ChangeScene(bool replay)
+    {
+        if (changingScene || !panel.gameObject.activeSelf) return;
+        changingScene = MainMenuUI.LeaveTutorialResults(replay);
+    }
+
     public void ContinueGame()
     {
-        if (!panel.gameObject.activeSelf) return;
+        if (changingScene || !panel.gameObject.activeSelf) return;
         manager.AcknowledgeTutorialNotice();
         closedFrame = Time.frameCount;
         panel.gameObject.SetActive(false);
