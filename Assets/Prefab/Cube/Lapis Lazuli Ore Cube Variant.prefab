@@ -186,6 +186,10 @@ PrefabInstance:
       propertyPath: maxHealth
       value: 10
       objectReference: {fileID: 0}
+    - target: {fileID: 900000000000000001, guid: d9d84164b09d0ae4eb3d14db67953f5e, type: 3}
+      propertyPath: breakParticlePrefab
+      value: 
+      objectReference: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
     - target: {fileID: 2735409558228680196, guid: d9d84164b09d0ae4eb3d14db67953f5e, type: 3}
       propertyPath: m_Name
       value: Lapis Lazuli Ore Cube Variant
