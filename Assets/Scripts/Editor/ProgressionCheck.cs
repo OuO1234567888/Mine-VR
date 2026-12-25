@@ -1,0 +1,140 @@
+using System;
+using System.Collections;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+// Batch-only smoke test. Use the real menu, scene portals and run state.
+public static class ProgressionCheck
+{
+    const string Key = "MineVR.ProgressionCheck";
+    static IEnumerator steps;
+    static double deadline;
+    static int frame;
+    static bool errors;
+
+    public static void Run()
+    {
+        if (!Application.isBatchMode) throw new InvalidOperationException("Batch mode only");
+        EditorSceneManager.OpenScene("Assets/Scenes/MainMenu.unity");
+        SessionState.SetBool(Key, true);
+        EditorApplication.delayCall += () => EditorApplication.EnterPlaymode();
+    }
+
+    [InitializeOnEnterPlayMode]
+    static void Begin(EnterPlayModeOptions options)
+    {
+        if (!SessionState.GetBool(Key, false)) return;
+        SessionState.EraseBool(Key);
+        deadline = EditorApplication.timeSinceStartup + 120;
+        steps = Play();
+        Application.logMessageReceived += (_, _, type) =>
+        {
+            if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert) errors = true;
+        };
+        EditorApplication.update += Tick;
+    }
+
+    static void Tick()
+    {
+        try
+        {
+            if (EditorApplication.timeSinceStartup > deadline)
+                throw new TimeoutException("Waiting in " + SceneManager.GetActiveScene().name);
+            if (!EditorApplication.isPlaying || Time.frameCount < frame) return;
+            frame = Time.frameCount + 5;
+            if (steps.MoveNext()) return;
+            Check(!errors, "No Unity runtime errors");
+            Debug.Log("[Progression] PASS");
+            EditorApplication.update -= Tick;
+            EditorApplication.Exit(0);
+        }
+        catch (Exception ex)
+        {
+            EditorApplication.update -= Tick;
+            Debug.LogException(ex);
+            EditorApplication.Exit(1);
+        }
+    }
+
+    static void Check(bool ok, string message)
+    {
+        if (!ok) throw new Exception("[Progression] Failed: " + message);
+        Debug.Log("[Progression] " + message);
+    }
+
+    static Machine Portal(string target) =>
+        UnityEngine.Object.FindObjectsByType<Machine>()
+            .Single(m => new SerializedObject(m).FindProperty("targetScene").stringValue == target);
+
+    static bool Ready(string name) => SceneManager.GetActiveScene().name == name &&
+        SceneManager.GetSceneByName("MainMenu").isLoaded;
+
+    static IEnumerator Play()
+    {
+        while (!Ready("MainMenu")) yield return null;
+        UnityEngine.Object.FindAnyObjectByType<MainMenuUI>().StartGame();
+        while (!Ready("Tutorial")) yield return null;
+        var game = GameManager.Instance;
+        var gold = AssetDatabase.LoadAssetAtPath<OreData>("Assets/DataAsset/gold.asset");
+        game.CollectOre(gold, 3);
+        Portal("Lobby").Interact();
+        while (!Ready("Lobby")) yield return null;
+        Check(Portal("Level1").Prompt.Contains("尚未解鎖"), "Level1 locked before sale");
+        game.SellAllOre();
+        yield return null;
+        Check(game.TutorialCompleted && game.State == GameState.Paused, "Tutorial results");
+        UnityEngine.Object.FindAnyObjectByType<TutorialCompleteUI>().ContinueGame();
+        Check(Portal("@last").Prompt.Contains("已封閉"), "Tutorial return sealed");
+        Portal("Level1").Interact();
+        while (!Ready("Level1")) yield return null;
+        Portal("Lobby").Interact();
+        while (!Ready("Lobby")) yield return null;
+        game.AddMoney(2000);
+        Check(game.TryUpgradeEquipment(), "Buy Lv.2");
+        yield return null;
+        Check(Portal("Level2").Prompt.Contains("尚未解鎖"), "Lv.2 insufficient");
+        game.Pause();
+        Check(game.TryUpgradeEquipment(), "Buy Lv.3");
+        game.Resume();
+        yield return null;
+        Check(game.HasCompletedLevel(2) && game.State == GameState.Playing, "Lobby upgrade");
+        Portal("Level2").Interact();
+        while (!Ready("Level2")) yield return null;
+        game.CollectOre(gold, 2);
+        Portal("Lobby").Interact();
+        while (!Ready("Lobby")) yield return null;
+        Check(game.DeliveredCount(3) == 2 && Portal("Level3").Prompt.Contains("尚未解鎖"), "Partial delivery");
+        Portal("@last").Interact();
+        while (!Ready("Level2")) yield return null;
+        game.CollectOre(gold, 4);
+        Portal("Lobby").Interact();
+        while (!Ready("Lobby")) yield return null;
+        Check(game.HasCompletedLevel(3) && game.Inventory.Count(gold) == 1, "Delivery keeps surplus");
+        Portal("Level3").Interact();
+        while (!Ready("Level3")) yield return null;
+        game.ReportPlayerDeath();
+        Check(game.State == GameState.GasKnockout && game.Inventory.TotalCount == 0, "Gas knockout");
+        while (!TutorialCompleteUI.ConsumesInput || !UnityEngine.Object.FindAnyObjectByType<GameplayHUD>().ReadyForDeathPanel)
+            yield return null;
+        yield return null;
+        UnityEngine.Object.FindAnyObjectByType<TutorialCompleteUI>().RetryTutorial();
+        Check(game.State == GameState.Playing && Time.timeScale == 1f, "Resume after gas");
+        Check(GasSource.ActiveCount == 3, "Three gas sources");
+        foreach (var source in UnityEngine.Object.FindObjectsByType<GasSource>())
+            source.Seal();
+        Check(GasSource.ActiveCount == 0, "Valves sealed");
+        Portal("Lobby").Interact();
+        while (!Ready("Lobby")) yield return null;
+        game.AddMoney(game.Debt);
+        game.RepayDebt(0);
+        yield return null;
+        Check(game.State == GameState.Victory && game.HasCompletedLevel(4) && TutorialCompleteUI.ConsumesInput, "Victory");
+        UnityEngine.Object.FindAnyObjectByType<TutorialCompleteUI>().RetryTutorial();
+        while (!Ready("Tutorial")) yield return null;
+        Check(game.HighestLevelReached == 1 && game.DeliveredCount(3) == 0 && game.Debt > 0 &&
+              !game.TutorialCompleted && game.EquipmentLevel == 1, "New run");
+    }
+}

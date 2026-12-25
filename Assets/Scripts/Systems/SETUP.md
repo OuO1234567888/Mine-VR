@@ -21,12 +21,12 @@
 
 | 關卡 | 場景 | 目標 | 過關後 |
 |---|---|---|---|
-| 1 教學 | Tutorial | 收集 3 個礦物並賣出一次（有教學提示） | 載入 Level1 |
-| 2 小礦坑 | Level1 | 裝備升到 Lv.3 | 載入 Level2 |
-| 3 中礦坑 | Level2 | 取得 5 個金礦並帶回安全區 | 載入 Level3 |
+| 1 教學 | Tutorial | 收集 3 個礦物並賣出一次（有教學提示） | 封閉教學入口，在大廳解鎖 Level1 |
+| 2 小礦坑 | Level1 | 裝備升到 Lv.3 | 解鎖 Level2 |
+| 3 中礦坑 | Level2 | 安全區或返程時繳交共 5 個金礦 | 解鎖 Level3 |
 | 4 大礦坑 | Level3 | 還清全部債務（先關閉毒氣閥門比較安全） | 通關畫面 |
 
-每個場景的 `LevelController` 預設 `Transition = LoadScene`，過關後停幾秒顯示訊息，再載入 `Next Scene Name`。金錢、背包、裝備等級、債務由 `GameManager`（DontDestroyOnLoad）保留，不會因為換場景而重置。通關後「重新開始」會重置進度並回到 Tutorial。
+在 Level1、Level2 礦坑內達標會自動載入下一關。在大廳完成升級或返程繳滿金礦時，玩家留在大廳，可直接走下一關的傳送點。金錢、背包、裝備等級、債務由 `GameManager`（DontDestroyOnLoad）保留，不會因為換場景而重置。通關後「重新開始」會重置進度並回到 Tutorial。
 
 介面：隊友做的 `GameplayHUD` 啟用時，金錢、礦物數、目標、毒氣條、互動提示都推送給它顯示；沒有它時（例如單獨測試某個場景）才用我們自己的簡易畫面。訊息、暫停與通關畫面仍由 `GameHUD` 負責。
 
@@ -93,3 +93,16 @@
 - **UI**：訂閱 `GameManager.StatsChanged / MessageRaised / StateChanged`，毒氣條用 `GasSystem.GasChanged`，教學提示讀 `TutorialGuide.CurrentHint`；`GameHUD` 只是測試用，正式 UI 做好後可以拿掉。
 - **場景**：每個區域的「入口」是 `LevelController` 的 `Entry Point`（也是死亡重生位置），請隨場景調整。
 - **重新開始**：重新開始遊戲請呼叫 `GameManager.Instance.ResetRun()`，再重新載入場景。
+
+## 自動通關測試（Windows PowerShell）
+
+關閉此專案的 Unity 編輯器，在專案根目錄執行。請勿加 `-quit`，測試會自行結束。
+
+```powershell
+$unity = 'C:\Program Files\Unity\Hub\Editor\6000.4.2f1\Editor\Unity.exe'
+$process = Start-Process -FilePath $unity -ArgumentList "-batchmode -nographics -projectPath `"$PWD`" -executeMethod ProgressionCheck.Run -logFile `"$PWD\Logs\progression.log`"" -WindowStyle Hidden -Wait -PassThru
+$process.ExitCode
+Select-String -Path Logs/progression.log -SimpleMatch '[Progression]'
+```
+
+結束碼 0 且記錄出現 `[Progression] PASS` 表示通過。測試會載入六個場景，呼叫遊戲內的傳送點、教學及結算按鈕，並透過程式給礦、加錢、觸發中毒。挖礦操作、碰撞、商店操作、中文字形和 VR 顯示仍需手動驗收。

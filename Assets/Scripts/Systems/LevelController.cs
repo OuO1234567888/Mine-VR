@@ -75,6 +75,10 @@ public class LevelController : MonoBehaviour
     private bool subscribed;
     private Vector3 startPosition;
 
+    // 大廳的機台也能完成目標，離開礦坑前只保存關卡數值。
+    public int UpgradeTarget => objective == LevelObjectiveType.UpgradeEquipment ? targetEquipmentLevel : 0;
+    public int DeliveryTarget => objective == LevelObjectiveType.DeliverOre && deliverOre != null ? deliverAmount : 0;
+
     public bool IsFinalDebtLevel => isFinalLevel && objective == LevelObjectiveType.PayOffDebt;
 
     public int LevelIndex

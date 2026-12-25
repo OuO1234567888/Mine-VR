@@ -79,6 +79,9 @@ public class GameManager : MonoBehaviour
     public bool HasCompletedLevel(int level) => completedLevels.Contains(level);
 
     private int? finalDebtLevelIndex;
+    private int pendingLevel;
+    private int upgradeTarget;
+    private int deliveryTarget;
 
     public int DeliveredCount(int level)
     {
@@ -180,6 +183,7 @@ public class GameManager : MonoBehaviour
     public void ResetRun()
     {
         finalDebtLevelIndex = null;
+        pendingLevel = upgradeTarget = deliveryTarget = 0;
         completedLevels.Clear();
         deliveredOre.Clear();
         TutorialMoved = false;
@@ -211,12 +215,27 @@ public class GameManager : MonoBehaviour
         {
             TutorialCompleted = true;
             completedLevels.Add(1);
-            if (LastMineScene == "Tutorial") LastMineScene = "Level1";
             if (HighestLevelReached < 2)
                 HighestLevelReached = 2;
             TutorialNoticePending = true;
             PlayFeedback(completionSound);
         }
+
+        // 商店關閉後才提示。留在大廳時不能進入會鎖住機台的 LevelComplete 狀態。
+        if (pendingLevel == 0 || CurrentLevel != null || State != GameState.Playing)
+            return;
+
+        bool upgraded = upgradeTarget > 0 && EquipmentLevel >= upgradeTarget;
+        bool delivered = deliveryTarget > 0 && DeliveredCount(pendingLevel) >= deliveryTarget;
+        if (!upgraded && !delivered) return;
+
+        int level = pendingLevel;
+        pendingLevel = 0;
+        if (!completedLevels.Add(level)) return;
+        HighestLevelReached = Mathf.Max(HighestLevelReached, level + 1);
+        PlayFeedback(completionSound);
+        ShowMessage($"第 {level} 關完成！已解鎖第 {level + 1} 關");
+        LevelCompleted?.Invoke(level);
     }
 
     // ---------- 關卡 ----------
@@ -224,6 +243,13 @@ public class GameManager : MonoBehaviour
     public void BeginLevel(LevelController level)
     {
         CurrentLevel = level;
+        if (level != null && !HasCompletedLevel(level.LevelIndex) &&
+            (level.UpgradeTarget > 0 || level.DeliveryTarget > 0))
+        {
+            pendingLevel = level.LevelIndex;
+            upgradeTarget = level.UpgradeTarget;
+            deliveryTarget = level.DeliveryTarget;
+        }
         if (level != null && level.IsFinalDebtLevel)
             finalDebtLevelIndex = level.LevelIndex;
         if (level != null && level.LevelIndex > HighestLevelReached)
@@ -235,6 +261,7 @@ public class GameManager : MonoBehaviour
 
     public void CompleteLevel(int levelIndex)
     {
+        if (pendingLevel == levelIndex) pendingLevel = 0;
         completedLevels.Add(levelIndex);
         SetState(GameState.LevelComplete);
         if (LevelCompleted != null)
