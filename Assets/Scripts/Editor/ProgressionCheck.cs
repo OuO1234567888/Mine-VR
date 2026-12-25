@@ -20,6 +20,19 @@ public static class ProgressionCheck
     public static void Run()
     {
         if (!Application.isBatchMode) throw new InvalidOperationException("Batch mode only");
+        var settings = UnityEditor.XR.Management.XRGeneralSettingsPerBuildTarget
+            .XRGeneralSettingsForBuildTarget(BuildTargetGroup.Standalone);
+        var xr = UnityEngine.XR.OpenXR.OpenXRSettings.GetSettingsForBuildTargetGroup(BuildTargetGroup.Standalone);
+        Check(settings != null && !settings.InitManagerOnStart &&
+              settings.Manager.activeLoaders.OfType<UnityEngine.XR.OpenXR.OpenXRLoader>().Any() &&
+              xr.GetFeature<UnityEngine.XR.OpenXR.Features.Interactions.OculusTouchControllerProfile>().enabled &&
+              xr.GetFeature<UnityEngine.XR.OpenXR.Features.Interactions.ValveIndexControllerProfile>().enabled,
+              "Desktop OpenXR loader and Touch/Index profiles");
+        var issues = new System.Collections.Generic.List<UnityEngine.XR.OpenXR.Features.OpenXRFeature.ValidationRule>();
+        UnityEditor.XR.OpenXR.OpenXRProjectValidation.GetCurrentValidationIssues(issues, BuildTargetGroup.Standalone);
+        foreach (var issue in issues)
+            Debug.Log("[XR validation] " + (issue.error ? "Error: " : "Note: ") + issue.message);
+        Check(!issues.Any(issue => issue.error || issue.errorEnteringPlaymode), "OpenXR Standalone project validation");
         EditorSceneManager.OpenScene("Assets/Scenes/MainMenu.unity");
         SessionState.SetBool(Key, true);
         EditorApplication.delayCall += () => EditorApplication.EnterPlaymode();
@@ -74,6 +87,59 @@ public static class ProgressionCheck
     static bool Ready(string name) => SceneManager.GetActiveScene().name == name &&
         SceneManager.GetSceneByName("MainMenu").isLoaded;
 
+    static void CheckRig(GameManager game)
+    {
+        var root = new GameObject("VR test origin", typeof(CharacterController));
+        root.transform.position = Vector3.up * 500;
+        var camera = new GameObject("Test eyes").transform;
+        camera.SetParent(root.transform, false);
+        var rig = new MineRig(root.transform, camera, root.GetComponent<CharacterController>());
+        var ore = new GameObject("Strike test", typeof(BoxCollider), typeof(Minable));
+        try
+        {
+            var head = new Pose(Vector3.up * 1.7f, Quaternion.Euler(0, 20, 0));
+            var hand = new MineXR.Hand { tracked = true, grip = true,
+                pose = new Pose(new Vector3(.35f, 1, .45f), Quaternion.identity) };
+            rig.Track(head, true, default, hand, true);
+            Check(rig.Holding && Mathf.Approximately(camera.localPosition.y, 1.7f) &&
+                  Quaternion.Angle(head.rotation, camera.localRotation) < .1f, "Tracked head and right grip");
+            ore.transform.localScale = Vector3.one * .12f;
+            ore.transform.position = rig.Tip + Vector3.forward * .24f;
+            Physics.SyncTransforms();
+            Check(rig.Swing(.02f, game, false) == null, "No strike on grip");
+            hand.pose.position.z += .02f;
+            rig.Track(head, true, default, hand, true);
+            Check(rig.Swing(.04f, game, false) == null, "Slow motion rejected");
+            hand.pose.position.z += .28f;
+            rig.Track(head, true, default, hand, true);
+            var block = ore.GetComponent<Minable>();
+            Check(rig.Swing(.04f, game, false) == block && Mathf.Approximately(block.MiningProgress, .2f),
+                "Fast swept strike damages real ore once");
+            Check(rig.Swing(.02f, game, false) == null && Mathf.Approximately(block.MiningProgress, .2f),
+                "Stationary tool cannot hit twice");
+            rig.Track(head, true, hand, default, true);
+            Check(rig.Holding && rig.Swing(.02f, game, false) == null, "Switch to left hand without phantom strike");
+            rig.Turn(1);
+            rig.Turn(1);
+            Check(Mathf.Abs(root.transform.eulerAngles.y - 30) < .1f, "Snap turn requires stick reset");
+            hand.grip = false;
+            rig.Track(head, true, hand, default, true);
+            Check(!rig.Holding, "Grip release");
+            hand.grip = true;
+            rig.Track(head, true, hand, default, true);
+            rig.Track(head, true, default, default, true);
+            Check(!rig.Holding, "Tracking loss releases tool");
+            rig.Track(head, true, hand, default, false);
+            Check(!rig.Holding, "Paused mining blocked");
+        }
+        finally
+        {
+            rig.Dispose();
+            UnityEngine.Object.Destroy(ore);
+            UnityEngine.Object.Destroy(root);
+        }
+    }
+
     static IEnumerator Play()
     {
         while (!Ready("MainMenu")) yield return null;
@@ -118,6 +184,8 @@ public static class ProgressionCheck
             InputSystem.RemoveDevice(pad);
             PlaySettings.Defaults();
         }
+        Check(!MineXR.Running, "Desktop input stays active without VR");
+        CheckRig(game);
         var ores = Resources.Load<OreCatalog>("OreCatalog").ores;
         Check(ores.Length == 8 && ores.Distinct().Count() == 8 &&
               ores.All(ore => ore != null && ore.SellPrice > 0) && ores.Contains(gold), "Eight priced ores");

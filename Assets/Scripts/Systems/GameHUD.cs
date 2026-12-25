@@ -174,6 +174,17 @@ public partial class GameHUD : MonoBehaviour
         }
 
         string hint = Machine.Nearby != null ? Machine.Nearby.Prompt : TutorialGuide.CurrentHint;
+        if (MineXR.Running)
+        {
+            if (manager.State == GameState.Paused && !ShopUI.IsOpen)
+                hint = "暫停　右手 B 繼續　左手 X 返回起點";
+            else if (Machine.Nearby != null)
+                hint = hint.Replace("按 E（手把 Y）", "扣扳機");
+            else if (MineXR.Left.secondary)
+                hint = $"裝備 Lv.{manager.EquipmentLevel}　背包價值 ${manager.Inventory.GetTotalValue()}　債務 ${manager.Debt}";
+            else if (string.IsNullOrEmpty(hint))
+                hint = "握住側鍵揮鎬　右手 A 跳躍　B 暫停";
+        }
         hud.SetInteractionHint(hint ?? "");
     }
 
