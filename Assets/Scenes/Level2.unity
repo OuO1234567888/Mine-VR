@@ -690,10 +690,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 33946224}
@@ -891,10 +887,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 38489212}
@@ -977,10 +969,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -1127,10 +1115,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 45617067}
@@ -1205,10 +1189,6 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 6148670287873533326, guid: 68b9509a65f3cf14ab8f96bc86969bfa, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
     - target: {fileID: 6148670287873533326, guid: 68b9509a65f3cf14ab8f96bc86969bfa, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -1362,10 +1342,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -1583,10 +1559,6 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
     - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -2018,7 +1990,7 @@ MonoBehaviour:
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
   breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
-  dropPrefab: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
+  dropPrefab: {fileID: 0}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
   voxelPositions:
@@ -2417,10 +2389,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1862006181811275510, guid: 7c67f3e06d38df34ba99e40fe56026a4, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
-    - target: {fileID: 1862006181811275510, guid: 7c67f3e06d38df34ba99e40fe56026a4, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 107960587}
@@ -2632,10 +2600,6 @@ PrefabInstance:
       value: Redstone Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 113071401}
@@ -2762,10 +2726,6 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 7674037055105949924, guid: 10676e3217363804dbdae58ba201619c, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
     - target: {fileID: 7674037055105949924, guid: 10676e3217363804dbdae58ba201619c, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -2926,10 +2886,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1862006181811275510, guid: 7c67f3e06d38df34ba99e40fe56026a4, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 1862006181811275510, guid: 7c67f3e06d38df34ba99e40fe56026a4, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 130837596}
@@ -3016,10 +2972,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Redstone Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
     - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -3214,10 +3166,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 148135634}
@@ -3301,10 +3249,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 150986304}
@@ -3387,10 +3331,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -3599,10 +3539,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 162965294}
@@ -3699,10 +3635,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Redstone Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
     - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -4083,10 +4015,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 205012314}
@@ -4155,7 +4083,7 @@ MonoBehaviour:
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
   breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
-  dropPrefab: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
+  dropPrefab: {fileID: 0}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
   voxelPositions:
@@ -4557,10 +4485,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 222906180}
@@ -4644,10 +4568,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 228513786}
@@ -4730,10 +4650,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -4831,10 +4747,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Redstone Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
     - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -4967,10 +4879,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 246034963}
@@ -5053,10 +4961,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -5312,7 +5216,7 @@ MonoBehaviour:
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
   breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
-  dropPrefab: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
+  dropPrefab: {fileID: 0}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
   voxelPositions:
@@ -5476,10 +5380,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 260002830}
@@ -5624,10 +5524,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -5991,10 +5887,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 289423941}
@@ -6078,10 +5970,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 293235922}
@@ -6150,7 +6038,7 @@ MonoBehaviour:
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
   breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
-  dropPrefab: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
+  dropPrefab: {fileID: 0}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
   voxelPositions:
@@ -6548,10 +6436,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 296055659}
@@ -6620,7 +6504,7 @@ MonoBehaviour:
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
   breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
-  dropPrefab: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
+  dropPrefab: {fileID: 0}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
   voxelPositions:
@@ -6979,10 +6863,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 297809246}
@@ -7057,10 +6937,6 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 6148670287873533326, guid: 68b9509a65f3cf14ab8f96bc86969bfa, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
     - target: {fileID: 6148670287873533326, guid: 68b9509a65f3cf14ab8f96bc86969bfa, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -7623,10 +7499,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 331652759}
@@ -7771,10 +7643,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -7921,10 +7789,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 356017138}
@@ -7959,10 +7823,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Redstone Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
     - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -8142,7 +8002,7 @@ MonoBehaviour:
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
   breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
-  dropPrefab: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
+  dropPrefab: {fileID: 0}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
   voxelPositions:
@@ -8477,10 +8337,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 380108666}
@@ -8635,10 +8491,6 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
     - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -9160,10 +9012,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
-    - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 419626116}
@@ -9299,10 +9147,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 441344564}
@@ -9382,10 +9226,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7674037055105949924, guid: 10676e3217363804dbdae58ba201619c, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
-    - target: {fileID: 7674037055105949924, guid: 10676e3217363804dbdae58ba201619c, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 442195155}
@@ -9464,10 +9304,6 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 6148670287873533326, guid: 68b9509a65f3cf14ab8f96bc86969bfa, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
     - target: {fileID: 6148670287873533326, guid: 68b9509a65f3cf14ab8f96bc86969bfa, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -9684,10 +9520,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 453982182}
@@ -9895,10 +9727,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 462859244}
@@ -9981,10 +9809,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -10116,7 +9940,7 @@ MonoBehaviour:
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
   breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
-  dropPrefab: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
+  dropPrefab: {fileID: 0}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
   voxelPositions:
@@ -10394,10 +10218,6 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 7674037055105949924, guid: 10676e3217363804dbdae58ba201619c, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
     - target: {fileID: 7674037055105949924, guid: 10676e3217363804dbdae58ba201619c, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -10682,10 +10502,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
-    - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 485629094}
@@ -10768,10 +10584,6 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
     - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -10970,10 +10782,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 503984116}
@@ -11166,7 +10974,7 @@ MonoBehaviour:
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
   breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
-  dropPrefab: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
+  dropPrefab: {fileID: 0}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
   voxelPositions:
@@ -11325,10 +11133,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6148670287873533326, guid: 68b9509a65f3cf14ab8f96bc86969bfa, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 6148670287873533326, guid: 68b9509a65f3cf14ab8f96bc86969bfa, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 515443218}
@@ -11419,10 +11223,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -11765,10 +11565,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 538758849}
@@ -11958,10 +11754,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6148670287873533326, guid: 68b9509a65f3cf14ab8f96bc86969bfa, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 6148670287873533326, guid: 68b9509a65f3cf14ab8f96bc86969bfa, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 541015873}
@@ -12000,10 +11792,6 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
     - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -12125,7 +11913,7 @@ MonoBehaviour:
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
   breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
-  dropPrefab: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
+  dropPrefab: {fileID: 0}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
   voxelPositions:
@@ -12461,7 +12249,7 @@ MonoBehaviour:
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
   breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
-  dropPrefab: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
+  dropPrefab: {fileID: 0}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
   voxelPositions:
@@ -12780,10 +12568,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 571300065}
@@ -13038,7 +12822,7 @@ MonoBehaviour:
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
   breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
-  dropPrefab: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
+  dropPrefab: {fileID: 0}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
   voxelPositions:
@@ -13370,10 +13154,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 593159131}
@@ -13514,10 +13294,6 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 7674037055105949924, guid: 10676e3217363804dbdae58ba201619c, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
     - target: {fileID: 7674037055105949924, guid: 10676e3217363804dbdae58ba201619c, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -13667,10 +13443,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -14195,10 +13967,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 609908518}
@@ -14281,10 +14049,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -14391,10 +14155,6 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
     - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -14789,10 +14549,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
-    - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 654228364}
@@ -14928,10 +14684,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 656749233}
@@ -14966,10 +14718,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Redstone Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
     - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -15087,7 +14835,7 @@ MonoBehaviour:
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
   breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
-  dropPrefab: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
+  dropPrefab: {fileID: 0}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
   voxelPositions:
@@ -15358,10 +15106,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
-    - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 662586173}
@@ -15497,10 +15241,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 664896227}
@@ -15593,10 +15333,6 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
     - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -15732,10 +15468,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -15882,10 +15614,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 703356797}
@@ -15968,10 +15696,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -16654,10 +16378,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 740859823}
@@ -16750,10 +16470,6 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 1862006181811275510, guid: 7c67f3e06d38df34ba99e40fe56026a4, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
     - target: {fileID: 1862006181811275510, guid: 7c67f3e06d38df34ba99e40fe56026a4, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -16889,10 +16605,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -17210,7 +16922,7 @@ MonoBehaviour:
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
   breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
-  dropPrefab: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
+  dropPrefab: {fileID: 0}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
   voxelPositions:
@@ -17324,10 +17036,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Redstone Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
     - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -17460,10 +17168,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 772650642}
@@ -17546,10 +17250,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -17696,10 +17396,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 777286138}
@@ -17778,10 +17474,6 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 7674037055105949924, guid: 10676e3217363804dbdae58ba201619c, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
     - target: {fileID: 7674037055105949924, guid: 10676e3217363804dbdae58ba201619c, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -17953,10 +17645,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 791675097}
@@ -18053,10 +17741,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Redstone Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
     - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -18437,10 +18121,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 803490161}
@@ -18509,7 +18189,7 @@ MonoBehaviour:
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
   breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
-  dropPrefab: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
+  dropPrefab: {fileID: 0}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
   voxelPositions:
@@ -18801,10 +18481,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 805243921}
@@ -19011,10 +18687,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -19223,10 +18895,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 827949678}
@@ -19301,10 +18969,6 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 6148670287873533326, guid: 68b9509a65f3cf14ab8f96bc86969bfa, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
     - target: {fileID: 6148670287873533326, guid: 68b9509a65f3cf14ab8f96bc86969bfa, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -19446,10 +19110,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 834410001}
@@ -19480,10 +19140,6 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 1862006181811275510, guid: 7c67f3e06d38df34ba99e40fe56026a4, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
     - target: {fileID: 1862006181811275510, guid: 7c67f3e06d38df34ba99e40fe56026a4, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -19757,10 +19413,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Redstone Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
     - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -20089,10 +19741,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 869354099}
@@ -20228,10 +19876,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 869669490}
@@ -20314,10 +19958,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -20456,10 +20096,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6148670287873533326, guid: 68b9509a65f3cf14ab8f96bc86969bfa, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 6148670287873533326, guid: 68b9509a65f3cf14ab8f96bc86969bfa, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 876888831}
@@ -20502,10 +20138,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Redstone Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
     - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -20634,10 +20266,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7674037055105949924, guid: 10676e3217363804dbdae58ba201619c, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 7674037055105949924, guid: 10676e3217363804dbdae58ba201619c, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 880374644}
@@ -20710,7 +20338,7 @@ MonoBehaviour:
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
   breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
-  dropPrefab: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
+  dropPrefab: {fileID: 0}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
   voxelPositions:
@@ -21038,10 +20666,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
-    - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 886320590}
@@ -21176,10 +20800,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -21397,10 +21017,6 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
     - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -21723,10 +21339,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 908343593}
@@ -21996,10 +21608,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 927012733}
@@ -22082,10 +21690,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -22279,7 +21883,7 @@ MonoBehaviour:
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
   breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
-  dropPrefab: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
+  dropPrefab: {fileID: 0}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
   voxelPositions:
@@ -22474,10 +22078,6 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 1862006181811275510, guid: 7c67f3e06d38df34ba99e40fe56026a4, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
     - target: {fileID: 1862006181811275510, guid: 7c67f3e06d38df34ba99e40fe56026a4, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -22686,10 +22286,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 968508964}
@@ -22772,10 +22368,6 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 1862006181811275510, guid: 7c67f3e06d38df34ba99e40fe56026a4, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
     - target: {fileID: 1862006181811275510, guid: 7c67f3e06d38df34ba99e40fe56026a4, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -22912,10 +22504,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 986730132}
@@ -23009,10 +22597,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 993967548}
@@ -23095,10 +22679,6 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
     - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -23235,10 +22815,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1011541313}
@@ -23321,10 +22897,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -23471,10 +23043,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1022447315}
@@ -23558,10 +23126,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1024000544}
@@ -23630,7 +23194,7 @@ MonoBehaviour:
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
   breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
-  dropPrefab: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
+  dropPrefab: {fileID: 0}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
   voxelPositions:
@@ -23967,10 +23531,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7674037055105949924, guid: 10676e3217363804dbdae58ba201619c, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 7674037055105949924, guid: 10676e3217363804dbdae58ba201619c, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1045333687}
@@ -24243,10 +23803,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -24631,10 +24187,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1067296142}
@@ -24709,10 +24261,6 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 6148670287873533326, guid: 68b9509a65f3cf14ab8f96bc86969bfa, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
     - target: {fileID: 6148670287873533326, guid: 68b9509a65f3cf14ab8f96bc86969bfa, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -24939,10 +24487,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
-    - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1080481700}
@@ -25151,10 +24695,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1093799079}
@@ -25289,10 +24829,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -25621,10 +25157,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7674037055105949924, guid: 10676e3217363804dbdae58ba201619c, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 7674037055105949924, guid: 10676e3217363804dbdae58ba201619c, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1117121620}
@@ -25784,10 +25316,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1134006163}
@@ -25875,10 +25403,6 @@ PrefabInstance:
       value: Redstone Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
-    - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1134311512}
@@ -25957,10 +25481,6 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
     - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -26531,10 +26051,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1181135923}
@@ -26680,10 +26196,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1190320916}
@@ -26781,10 +26293,6 @@ PrefabInstance:
       value: Redstone Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
-    - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1200520525}
@@ -26867,10 +26375,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Redstone Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
     - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -27003,10 +26507,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1212730838}
@@ -27137,7 +26637,7 @@ MonoBehaviour:
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
   breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
-  dropPrefab: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
+  dropPrefab: {fileID: 0}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
   voxelPositions:
@@ -27460,10 +26960,6 @@ PrefabInstance:
       value: Redstone Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
-    - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1247553313}
@@ -27766,7 +27262,7 @@ MonoBehaviour:
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
   breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
-  dropPrefab: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
+  dropPrefab: {fileID: 0}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
   voxelPositions:
@@ -28066,10 +27562,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1274095025}
@@ -28162,10 +27654,6 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 1862006181811275510, guid: 7c67f3e06d38df34ba99e40fe56026a4, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
     - target: {fileID: 1862006181811275510, guid: 7c67f3e06d38df34ba99e40fe56026a4, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -28302,10 +27790,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1280768809}
@@ -28336,10 +27820,6 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
     - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -28604,10 +28084,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1291110769}
@@ -28690,10 +28166,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -28832,10 +28304,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6148670287873533326, guid: 68b9509a65f3cf14ab8f96bc86969bfa, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 6148670287873533326, guid: 68b9509a65f3cf14ab8f96bc86969bfa, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1301485638}
@@ -28927,10 +28395,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1303458664}
@@ -29013,10 +28477,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -29172,10 +28632,6 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
     - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -29607,7 +29063,7 @@ MonoBehaviour:
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
   breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
-  dropPrefab: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
+  dropPrefab: {fileID: 0}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
   voxelPositions:
@@ -29947,10 +29403,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1334748832}
@@ -30096,10 +29548,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1338316807}
@@ -30182,10 +29630,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -30279,10 +29723,6 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 1862006181811275510, guid: 7c67f3e06d38df34ba99e40fe56026a4, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
     - target: {fileID: 1862006181811275510, guid: 7c67f3e06d38df34ba99e40fe56026a4, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -30414,10 +29854,6 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 7674037055105949924, guid: 10676e3217363804dbdae58ba201619c, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
     - target: {fileID: 7674037055105949924, guid: 10676e3217363804dbdae58ba201619c, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -30692,10 +30128,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1361572951}
@@ -30779,10 +30211,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1366565713}
@@ -30865,10 +30293,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -31015,10 +30439,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1372615062}
@@ -31111,10 +30531,6 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
     - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -31275,10 +30691,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6148670287873533326, guid: 68b9509a65f3cf14ab8f96bc86969bfa, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 6148670287873533326, guid: 68b9509a65f3cf14ab8f96bc86969bfa, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1377737289}
@@ -31432,10 +30844,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1383602906}
@@ -31518,10 +30926,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -31730,10 +31134,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1388826886}
@@ -31841,10 +31241,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6148670287873533326, guid: 68b9509a65f3cf14ab8f96bc86969bfa, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
-    - target: {fileID: 6148670287873533326, guid: 68b9509a65f3cf14ab8f96bc86969bfa, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1393440144}
@@ -31936,10 +31332,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1393891325}
@@ -32014,10 +31406,6 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 6148670287873533326, guid: 68b9509a65f3cf14ab8f96bc86969bfa, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
     - target: {fileID: 6148670287873533326, guid: 68b9509a65f3cf14ab8f96bc86969bfa, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -32123,10 +31511,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Redstone Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
     - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -32258,10 +31642,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -32532,10 +31912,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1410684469}
@@ -32742,10 +32118,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -32954,10 +32326,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1441206940}
@@ -33102,10 +32470,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -33723,10 +33087,6 @@ PrefabInstance:
       value: Redstone Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1477823248}
@@ -33912,10 +33272,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6148670287873533326, guid: 68b9509a65f3cf14ab8f96bc86969bfa, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
-    - target: {fileID: 6148670287873533326, guid: 68b9509a65f3cf14ab8f96bc86969bfa, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1480611175}
@@ -33958,10 +33314,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Redstone Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
     - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -34045,10 +33397,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Redstone Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
     - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -34337,10 +33685,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1512814166}
@@ -34433,10 +33777,6 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 1862006181811275510, guid: 7c67f3e06d38df34ba99e40fe56026a4, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
     - target: {fileID: 1862006181811275510, guid: 7c67f3e06d38df34ba99e40fe56026a4, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -34569,10 +33909,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7674037055105949924, guid: 10676e3217363804dbdae58ba201619c, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 7674037055105949924, guid: 10676e3217363804dbdae58ba201619c, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1524986096}
@@ -34660,10 +33996,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1531976281}
@@ -34732,7 +34064,7 @@ MonoBehaviour:
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
   breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
-  dropPrefab: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
+  dropPrefab: {fileID: 0}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
   voxelPositions:
@@ -35040,7 +34372,7 @@ MonoBehaviour:
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
   breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
-  dropPrefab: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
+  dropPrefab: {fileID: 0}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
   voxelPositions:
@@ -35272,10 +34604,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1546885548}
@@ -35358,10 +34686,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -35446,10 +34770,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1559673487}
@@ -35518,7 +34838,7 @@ MonoBehaviour:
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
   breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
-  dropPrefab: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
+  dropPrefab: {fileID: 0}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
   voxelPositions:
@@ -35801,10 +35121,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -36247,10 +35563,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -36707,10 +36019,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1617983896}
@@ -36918,10 +36226,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1625563180}
@@ -36952,10 +36256,6 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
     - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -37149,10 +36449,6 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 7674037055105949924, guid: 10676e3217363804dbdae58ba201619c, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
     - target: {fileID: 7674037055105949924, guid: 10676e3217363804dbdae58ba201619c, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -37613,10 +36909,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1693113438}
@@ -37700,10 +36992,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1693523971}
@@ -37734,10 +37022,6 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 1862006181811275510, guid: 7c67f3e06d38df34ba99e40fe56026a4, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
     - target: {fileID: 1862006181811275510, guid: 7c67f3e06d38df34ba99e40fe56026a4, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -37874,10 +37158,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1696852232}
@@ -37908,10 +37188,6 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
     - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -38047,10 +37323,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -38197,10 +37469,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1715546315}
@@ -38345,10 +37613,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -38495,10 +37759,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1735289448}
@@ -38644,10 +37904,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1736669543}
@@ -38792,10 +38048,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -39066,10 +38318,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1751825184}
@@ -39138,7 +38386,7 @@ MonoBehaviour:
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
   breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
-  dropPrefab: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
+  dropPrefab: {fileID: 0}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
   voxelPositions:
@@ -39465,10 +38713,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
-    - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1775473347}
@@ -39666,10 +38910,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1787196850}
@@ -39752,10 +38992,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -39902,10 +39138,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1794796636}
@@ -40002,10 +39234,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Redstone Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
     - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -40200,10 +39428,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1812673035}
@@ -40349,10 +39573,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1818936871}
@@ -40483,7 +39703,7 @@ MonoBehaviour:
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
   breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
-  dropPrefab: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
+  dropPrefab: {fileID: 0}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
   voxelPositions:
@@ -40933,10 +40153,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1835170787}
@@ -41144,10 +40360,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1847094394}
@@ -41230,10 +40442,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -41318,10 +40526,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1849754167}
@@ -41404,10 +40608,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -41545,10 +40745,6 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 6148670287873533326, guid: 68b9509a65f3cf14ab8f96bc86969bfa, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
     - target: {fileID: 6148670287873533326, guid: 68b9509a65f3cf14ab8f96bc86969bfa, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -41703,10 +40899,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1871440009}
@@ -41789,10 +40981,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -41890,10 +41078,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Redstone Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
     - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -42025,10 +41209,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -42309,10 +41489,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
-    - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1901693507}
@@ -42572,10 +41748,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1914165997}
@@ -42793,10 +41965,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1919823933}
@@ -42917,7 +42085,7 @@ MonoBehaviour:
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
   breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
-  dropPrefab: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
+  dropPrefab: {fileID: 0}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
   voxelPositions:
@@ -43147,10 +42315,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1924766023}
@@ -43296,10 +42460,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1932123091}
@@ -43382,10 +42542,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -43531,10 +42687,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -43835,10 +42987,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7674037055105949924, guid: 10676e3217363804dbdae58ba201619c, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 7674037055105949924, guid: 10676e3217363804dbdae58ba201619c, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1949006881}
@@ -43926,10 +43074,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1950060087}
@@ -44009,10 +43153,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7674037055105949924, guid: 10676e3217363804dbdae58ba201619c, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 7674037055105949924, guid: 10676e3217363804dbdae58ba201619c, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1957836050}
@@ -44091,10 +43231,6 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 6148670287873533326, guid: 68b9509a65f3cf14ab8f96bc86969bfa, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
     - target: {fileID: 6148670287873533326, guid: 68b9509a65f3cf14ab8f96bc86969bfa, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -44372,10 +43508,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -44755,7 +43887,7 @@ MonoBehaviour:
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
   breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
-  dropPrefab: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
+  dropPrefab: {fileID: 0}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
   voxelPositions:
@@ -45097,10 +44229,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1989004445}
@@ -45183,10 +44311,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -45333,10 +44457,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 1998508050}
@@ -45405,7 +44525,7 @@ MonoBehaviour:
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
   breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
-  dropPrefab: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
+  dropPrefab: {fileID: 0}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
   voxelPositions:
@@ -45853,10 +44973,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1862006181811275510, guid: 7c67f3e06d38df34ba99e40fe56026a4, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
-    - target: {fileID: 1862006181811275510, guid: 7c67f3e06d38df34ba99e40fe56026a4, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 2022754333}
@@ -46178,10 +45294,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 2031059425}
@@ -46274,10 +45386,6 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
     - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -46427,10 +45535,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Redstone Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
     - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -46687,10 +45791,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 2055265413}
@@ -46849,10 +45949,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Redstone Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
     - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -47233,10 +46329,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 2073450629}
@@ -47440,10 +46532,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7674037055105949924, guid: 10676e3217363804dbdae58ba201619c, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 7674037055105949924, guid: 10676e3217363804dbdae58ba201619c, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 2088488630}
@@ -47531,10 +46619,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 2089974627}
@@ -47617,10 +46701,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -47705,10 +46785,6 @@ PrefabInstance:
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 2105853381}
@@ -47743,10 +46819,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Redstone Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
     - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -47879,10 +46951,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 2112130617}
@@ -47966,10 +47034,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 2113019457}
@@ -48004,10 +47068,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Redstone Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
     - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
       propertyPath: crackRenderer
       value: 
@@ -48202,10 +47262,6 @@ PrefabInstance:
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
       propertyPath: crackRenderer
       value: 
       objectReference: {fileID: 2120933792}
@@ -48236,10 +47292,6 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
     - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
       propertyPath: crackRenderer
       value: 

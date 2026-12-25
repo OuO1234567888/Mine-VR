@@ -73,8 +73,6 @@ public class LevelController : MonoBehaviour
     private bool active;
     private bool completed;
     private bool subscribed;
-    private int collectedAtStart;
-    private int soldAtStart;
     private Vector3 startPosition;
 
     public int LevelIndex
@@ -128,19 +126,17 @@ public class LevelController : MonoBehaviour
             return;
 
         active = true;
-        completed = false;
 
         GameManager manager = GameManager.Instance;
         manager.BeginLevel(this);
+        completed = manager.HasCompletedLevel(levelIndex);
+        if (completed) OpenPassages();
 
         if (!subscribed)
         {
             manager.PlayerDied += OnPlayerDied;
             subscribed = true;
         }
-
-        collectedAtStart = manager.TotalOreCollected;
-        soldAtStart = manager.SellCount;
 
         Transform player = PlayerUtil.GetPlayer();
         if (entryPoint != null)
@@ -157,7 +153,7 @@ public class LevelController : MonoBehaviour
         }
 
         manager.ShowMessage("第 " + levelIndex + " 關：" + levelTitle);
-        if (!string.IsNullOrEmpty(openingMessage))
+        if (!completed && !string.IsNullOrEmpty(openingMessage))
             manager.ShowMessage(openingMessage);
     }
 
@@ -197,16 +193,21 @@ public class LevelController : MonoBehaviour
                 return manager.EquipmentLevel >= targetEquipmentLevel;
 
             case LevelObjectiveType.DeliverOre:
-                // 必須人在安全區、而且身上有足夠的礦物
-                return SafeZone.PlayerInside &&
-                       deliverOre != null &&
-                       manager.Inventory.Count(deliverOre) >= deliverAmount;
+                if (SafeZone.PlayerInside)
+                    DepositDeliveryOre(manager);
+                return deliverOre != null && manager.DeliveredCount(levelIndex) >= deliverAmount;
 
             case LevelObjectiveType.PayOffDebt:
                 return manager.Debt <= 0;
         }
 
         return false;
+    }
+
+    public void DepositDeliveryOre(GameManager manager)
+    {
+        if (active && !completed && objective == LevelObjectiveType.DeliverOre)
+            manager.DepositOre(levelIndex, deliverOre, deliverAmount);
     }
 
     /// <summary>直接判定過關（測試或劇情事件用）。</summary>
@@ -224,9 +225,6 @@ public class LevelController : MonoBehaviour
         if (gas != null)
             gas.enabled = false;
 
-        if (objective == LevelObjectiveType.DeliverOre)
-            manager.Inventory.TryRemove(deliverOre, deliverAmount);
-
         manager.CompleteLevel(levelIndex);
 
         if (isFinalLevel)
@@ -237,14 +235,7 @@ public class LevelController : MonoBehaviour
         }
 
         // 牆、柵欄馬上打開，讓玩家看得到「路通了」
-        if (objectsToOpen != null)
-        {
-            for (int i = 0; i < objectsToOpen.Length; i++)
-            {
-                if (objectsToOpen[i] != null)
-                    objectsToOpen[i].SetActive(false);
-            }
-        }
+        OpenPassages();
 
         switch (transition)
         {
@@ -274,6 +265,18 @@ public class LevelController : MonoBehaviour
         }
     }
 
+    private void OpenPassages()
+    {
+        if (objectsToOpen != null)
+        {
+            for (int i = 0; i < objectsToOpen.Length; i++)
+            {
+                if (objectsToOpen[i] != null)
+                    objectsToOpen[i].SetActive(false);
+            }
+        }
+    }
+
     private void GoToNextLevel()
     {
         if (nextLevel == null)
@@ -294,7 +297,7 @@ public class LevelController : MonoBehaviour
 
     private void OnPlayerDied()
     {
-        if (!active || completed)
+        if (!active)
             return;
 
         Transform player = PlayerUtil.GetPlayer();
@@ -309,6 +312,7 @@ public class LevelController : MonoBehaviour
     public string GetObjectiveText()
     {
         GameManager manager = GameManager.Instance;
+        if (manager.HasCompletedLevel(levelIndex)) return levelTitle + "（已完成）";
         StringBuilder builder = new StringBuilder();
 
         switch (objective)
@@ -329,10 +333,11 @@ public class LevelController : MonoBehaviour
 
             case LevelObjectiveType.DeliverOre:
                 string oreName = deliverOre != null ? deliverOre.DisplayName : "礦物";
-                builder.Append("取得 ").Append(oreName).Append(" ");
-                builder.Append(deliverOre != null ? manager.Inventory.Count(deliverOre) : 0)
+                builder.Append("已繳交 ").Append(oreName).Append(" ");
+                builder.Append(manager.DeliveredCount(levelIndex))
                        .Append("/").Append(deliverAmount);
-                builder.Append("，並帶回安全區");
+                builder.Append("　攜帶 ").Append(manager.Inventory.Count(deliverOre))
+                       .Append("（帶回安全區繳交）");
                 break;
 
             case LevelObjectiveType.PayOffDebt:

@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: iron
   m_EditorClassIdentifier: Assembly-CSharp::OreData
   displayName: "\u9435\u7926"
-  sellPrice: 20
+  sellPrice: 45

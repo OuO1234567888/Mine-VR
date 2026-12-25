@@ -877,7 +877,7 @@ MonoBehaviour:
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
   breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
-  dropPrefab: {fileID: 1586644654231568922, guid: f739b386cf375684990b2bb0aa11d9fb, type: 3}
+  dropPrefab: {fileID: 0}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
   voxelPositions:
@@ -2702,10 +2702,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2076638764}
     m_Modifications:
-    - target: {fileID: 5749643045483317993, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 8309412225502702415, guid: 3b0add94a4198e24b8b0c340e365547b, type: 3}
     - target: {fileID: 7368315980455589100, guid: 89cf563d250d6cc488327c352f7269f8, type: 3}
       propertyPath: m_Name
       value: Lapis Lazuli Ore Cube Variant
@@ -3068,7 +3064,7 @@ MonoBehaviour:
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
   breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
-  dropPrefab: {fileID: 7573251113479536741, guid: b7e922c4e55b2fc428d3719e32c2240c, type: 3}
+  dropPrefab: {fileID: 0}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
   voxelPositions:
@@ -3482,7 +3478,7 @@ MonoBehaviour:
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
   breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
-  dropPrefab: {fileID: 1586644654231568922, guid: f739b386cf375684990b2bb0aa11d9fb, type: 3}
+  dropPrefab: {fileID: 0}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
   voxelPositions:
@@ -7045,7 +7041,7 @@ MonoBehaviour:
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
   breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
-  dropPrefab: {fileID: 1586644654231568922, guid: f739b386cf375684990b2bb0aa11d9fb, type: 3}
+  dropPrefab: {fileID: 0}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
   voxelPositions:
@@ -8369,7 +8365,7 @@ MonoBehaviour:
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
   breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
-  dropPrefab: {fileID: 1586644654231568922, guid: f739b386cf375684990b2bb0aa11d9fb, type: 3}
+  dropPrefab: {fileID: 0}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
   voxelPositions:
@@ -9494,7 +9490,7 @@ MonoBehaviour:
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
   breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
-  dropPrefab: {fileID: 7573251113479536741, guid: b7e922c4e55b2fc428d3719e32c2240c, type: 3}
+  dropPrefab: {fileID: 0}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
   voxelPositions:
@@ -10032,10 +10028,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 6148670287873533326, guid: 68b9509a65f3cf14ab8f96bc86969bfa, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 172608396446756227, guid: f7df46c46aa909a49ba4cdf6087c84f8, type: 3}
     - target: {fileID: 8641281515401795710, guid: 68b9509a65f3cf14ab8f96bc86969bfa, type: 3}
       propertyPath: m_Name
       value: Gold Ore Cube Variant
@@ -11632,7 +11624,7 @@ MonoBehaviour:
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
   breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
-  dropPrefab: {fileID: 1586644654231568922, guid: f739b386cf375684990b2bb0aa11d9fb, type: 3}
+  dropPrefab: {fileID: 0}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
   voxelPositions:
@@ -12436,10 +12428,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Redstone Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 1695775510612908044, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
     - target: {fileID: 8745879110755486735, guid: 711929a59c6a2af469bc3d56c94ea989, type: 3}
       propertyPath: m_LocalPosition.x
       value: 14.485001
@@ -13098,10 +13086,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2076638764}
     m_Modifications:
-    - target: {fileID: 888495547040893194, guid: 17fa03d161e4d89459d3519d5d15c7a7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 862004823340467433, guid: 6c11de8a0d4c0f14390327ceb75ef49b, type: 3}
     - target: {fileID: 2179150438226521404, guid: 17fa03d161e4d89459d3519d5d15c7a7, type: 3}
       propertyPath: m_Name
       value: Emerald Ore Cube Variant
@@ -13407,10 +13391,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2076638764}
     m_Modifications:
-    - target: {fileID: 1862006181811275510, guid: 7c67f3e06d38df34ba99e40fe56026a4, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2205021204211867973, guid: 2f0ca8f96e34f6e45a677da20c559f2b, type: 3}
     - target: {fileID: 2416871627146851521, guid: 7c67f3e06d38df34ba99e40fe56026a4, type: 3}
       propertyPath: m_LocalPosition.x
       value: 14.485001
@@ -14294,10 +14274,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Copper Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 8096778814646007784, guid: caf63c21f484e5f41ba120356efdfa62, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 7573251113479536741, guid: b7e922c4e55b2fc428d3719e32c2240c, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -14556,10 +14532,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Coal Ore Cube Variant
       objectReference: {fileID: 0}
-    - target: {fileID: 9198427074439068012, guid: 9504330f5d64b4f4e91b3e9e2d0a05e7, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 1586644654231568922, guid: f739b386cf375684990b2bb0aa11d9fb, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -14940,7 +14912,7 @@ MonoBehaviour:
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
   breakParticlePrefab: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}
-  dropPrefab: {fileID: 7573251113479536741, guid: b7e922c4e55b2fc428d3719e32c2240c, type: 3}
+  dropPrefab: {fileID: 0}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 1
   voxelPositions:
@@ -15131,10 +15103,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 7674037055105949924, guid: 10676e3217363804dbdae58ba201619c, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 2330216373202580767, guid: 6830396119eaa93438f5ad21247669f5, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
