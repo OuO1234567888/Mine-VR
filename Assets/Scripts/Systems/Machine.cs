@@ -209,9 +209,7 @@ public class Machine : MonoBehaviour
     private void Teleport(GameManager manager)
     {
         // "@last" = 回到最後待過的礦坑
-        string scene = targetScene == LastMineMarker && manager.LastMineScene != null
-            ? manager.LastMineScene
-            : targetScene;
+        string scene = ResolveScene(manager);
         string label = string.IsNullOrEmpty(targetLabel) ? scene : targetLabel;
         if (string.IsNullOrEmpty(scene))
         {
