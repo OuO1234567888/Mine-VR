@@ -114,7 +114,6 @@ public class PlayerController : MonoBehaviour
             cursorAction.Enable();
     }
 
-    private MineRig rig;
     private Vector3 spawnPosition;
     private float lastGroundHeight;
 
@@ -124,7 +123,6 @@ public class PlayerController : MonoBehaviour
         aimedTarget = null;
         verticalVelocity = 0f;
         lastGroundHeight = spawnPosition.y;
-        rig?.ResetTracking();
         PlayerUtil.Teleport(transform, spawnPosition);
         GameManager.Instance.ShowMessage("已返回本區起點");
     }
@@ -139,11 +137,6 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
-        if (MineXR.Running)
-        {
-            UpdateVR();
-            return;
-        }
         if (ShopUI.ConsumesInput || TutorialCompleteUI.ConsumesInput) { StopCurrentMining(); return; }
         if (GameManager.Instance.State != GameState.Playing) { StopCurrentMining(); return; }
         // 以最後站穩的高度為準，往下走階梯不會誤判為掉出地圖。
@@ -175,21 +168,6 @@ public class PlayerController : MonoBehaviour
         UpdateMining();
     }
 
-    private void UpdateVR()
-    {
-        rig ??= new MineRig(transform, playerCamera, characterController);
-        if (!MineXR.HeadTracked) { rig.ResetTracking(); return; }
-        bool playing = MineXR.CanPlay && GameManager.Instance.State == GameState.Playing;
-        rig.Track(MineXR.Head, MineXR.FloorOrigin, MineXR.Left, MineXR.Right, playing);
-        if (!playing) { StopCurrentMining(); return; }
-        if (transform.position.y < lastGroundHeight - 30f) { ReturnToSpawn(); return; }
-        if (characterController.isGrounded) lastGroundHeight = transform.position.y;
-        rig.Turn(MineXR.Right.stick.x);
-        UpdateMovement();
-        currentMiningTarget = rig.Swing(Time.unscaledDeltaTime, GameManager.Instance, true);
-        aimedTarget = currentMiningTarget;
-    }
-
     private void UpdateLook()
     {
         Vector2 lookInput = lookAction.ReadValue<Vector2>();
@@ -212,15 +190,13 @@ public class PlayerController : MonoBehaviour
 
     private void UpdateMovement()
     {
-        bool vr = MineXR.Running;
-        Vector2 moveInput = vr ? MineXR.Left.stick : moveAction.ReadValue<Vector2>();
-        if (vr && moveInput.sqrMagnitude < .04f) moveInput = Vector2.zero;
+        Vector2 moveInput = moveAction.ReadValue<Vector2>();
 
         if (moveInput.sqrMagnitude > 1f)
             moveInput.Normalize();
 
-        float speed = vr ? Mathf.Min(2.2f, moveSpeed) : moveSpeed;
-        if (!vr && sprintAction.IsPressed())
+        float speed = moveSpeed;
+        if (sprintAction.IsPressed())
             speed *= sprintMultiplier;
 
         if (characterController.isGrounded)
@@ -228,13 +204,12 @@ public class PlayerController : MonoBehaviour
             if (verticalVelocity < 0f)
                 verticalVelocity = -2f;
 
-            if (vr ? MineXR.JumpPressed : jumpAction.WasPressedThisFrame())
+            if (jumpAction.WasPressedThisFrame())
                 verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
         }
 
         verticalVelocity += gravity * Time.deltaTime;
-        Quaternion heading = vr ? Quaternion.Euler(0f, playerCamera.eulerAngles.y, 0f) : transform.rotation;
-        Vector3 horizontalVelocity = heading * new Vector3(moveInput.x, 0, moveInput.y);
+        Vector3 horizontalVelocity = transform.right * moveInput.x + transform.forward * moveInput.y;
         Vector3 velocity = horizontalVelocity * speed + Vector3.up * verticalVelocity;
         characterController.Move(velocity * Time.deltaTime);
     }
@@ -384,7 +359,6 @@ public class PlayerController : MonoBehaviour
 
     private void OnDestroy()
     {
-        rig?.Dispose();
         if (runtimeInputActions != null)
             Destroy(runtimeInputActions);
         if (cursorAction != null)

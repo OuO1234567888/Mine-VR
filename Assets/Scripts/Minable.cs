@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 [RequireComponent(typeof(Collider))]
-public class Minable : MonoBehaviour
+public partial class Minable : MonoBehaviour
 {
     private static AudioClip strikeSound;
     private static AudioClip breakSound;
@@ -257,6 +257,7 @@ public class Minable : MonoBehaviour
     private void BreakVoxel(Vector3Int voxel)
     {
         CancelInvoke(nameof(StopMining));
+        Reveal(voxel);
         remainingVoxels.Remove(voxel);
         voxelHealth.Remove(voxel);
         if (hasActiveCrackVoxel && activeCrackVoxel == voxel)

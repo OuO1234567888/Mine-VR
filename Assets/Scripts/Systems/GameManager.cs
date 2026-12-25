@@ -39,12 +39,12 @@ public partial class GameManager : MonoBehaviour
     }
 
     [Header("初始數值")]
-    [SerializeField] private int startingDebt = 10000;
+    [SerializeField] private int startingDebt = 4500;
     [SerializeField] private int startingMoney = 0;
 
     [Header("裝備升級")]
     [Tooltip("第 N 個數字 = 從等級 N 升到等級 N+1 的價格。最高等級 = 陣列長度 + 1")]
-    [SerializeField] private int[] upgradeCosts = { 300, 800, 1800, 3500 };
+    [SerializeField] private int[] upgradeCosts = { 180, 420, 800, 1400 };
 
     [Header("死亡")]
     [Tooltip("被毒氣毒暈時，是否遺失身上的礦物")]
@@ -80,7 +80,10 @@ public partial class GameManager : MonoBehaviour
 
     private readonly HashSet<string> sealedValves = new HashSet<string>();
     public bool IsValveSealed(string id) => sealedValves.Contains(id);
-    public void MarkValveSealed(string id) => sealedValves.Add(id);
+    public void MarkValveSealed(string id)
+    {
+        if (sealedValves.Add(id)) CheckGoals();
+    }
 
     private int? finalDebtLevelIndex;
     private int pendingLevel;
@@ -100,6 +103,7 @@ public partial class GameManager : MonoBehaviour
         if (deposit > 0 && Inventory.TryRemove(ore, deposit))
         {
             deliveredOre[level] = previous + deposit;
+            CheckGoals();
             ShowMessage($"已繳交{ore.DisplayName} {previous + deposit}/{required}");
         }
     }
@@ -135,7 +139,7 @@ public partial class GameManager : MonoBehaviour
     };
 
     public int MiningDamage => DamageAt(EquipmentLevel);
-    public float MiningSpeed => SpeedAt(EquipmentLevel);
+    public float MiningSpeed => SpeedAt(EquipmentLevel) * (InWorkingMine && RushSeconds > 0 ? 1.5f : 1f);
 
     public int MaxEquipmentLevel
     {
@@ -201,6 +205,8 @@ public partial class GameManager : MonoBehaviour
     /// <summary>重新開始整場遊戲（回到主選單重玩時呼叫）。</summary>
     public void ResetRun()
     {
+        ResetJournal();
+        OreLostOnDeath = 0;
         runActive = false;
         previousJson = null;
         nextSave = 0f;
@@ -233,6 +239,7 @@ public partial class GameManager : MonoBehaviour
     /// </summary>
     private void Update()
     {
+        TickJournal();
         if (!TutorialCompleted && State == GameState.Playing &&
             TotalOreCollected >= TutorialOreRequired && SellCount >= 1)
         {
@@ -297,6 +304,7 @@ public partial class GameManager : MonoBehaviour
         if (State != GameState.Victory)
             PlayFeedback(completionSound);
         SetState(GameState.Victory);
+        CheckGoals(false);
         SaveRun();
     }
 
@@ -342,6 +350,8 @@ public partial class GameManager : MonoBehaviour
 
         Inventory.Add(ore, amount);
         TotalOreCollected += amount;
+        RecordPickup(amount);
+        CheckGoals();
         PlayFeedback(pickupSound);
         ShowMessage("+" + amount + " " + ore.DisplayName);
     }
@@ -358,6 +368,8 @@ public partial class GameManager : MonoBehaviour
         int earned = Inventory.TakeAll();
         Money += earned;
         SellCount++;
+        journal.revenue += earned;
+        CheckGoals();
         PlayFeedback(tradeSound);
         ShowMessage("賣出礦物，獲得 $" + earned);
         RaiseStatsChanged();
@@ -442,6 +454,7 @@ public partial class GameManager : MonoBehaviour
         }
 
         EquipmentLevel++;
+        CheckGoals();
         PlayFeedback(tradeSound);
         ShowMessage("裝備升級到 Lv." + EquipmentLevel);
         RaiseStatsChanged();
@@ -458,6 +471,7 @@ public partial class GameManager : MonoBehaviour
         }
 
         EquipmentLevel++;
+        CheckGoals();
         PlayFeedback(tradeSound);
         ShowMessage("裝備升級到 Lv." + EquipmentLevel);
         RaiseStatsChanged();
@@ -478,6 +492,8 @@ public partial class GameManager : MonoBehaviour
     {
         if (State != GameState.Playing) return;
         OreLostOnDeath = loseOreOnDeath ? Inventory.TotalCount : 0;
+        journal.knockouts++;
+        journal.lost += OreLostOnDeath;
         SetState(GameState.GasKnockout);
         if (loseOreOnDeath)
             Inventory.Clear();

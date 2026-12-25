@@ -105,6 +105,8 @@ public partial class GameHUD
         if (trackedLevel != level)
         {
             trackedLevel = level;
+            nextScan = 0;
+            deposits = System.Array.FindAll(Object.FindObjectsByType<Minable>(), part => part.BuriedCount > 0);
             explorer = Object.FindAnyObjectByType<PlayerController>();
             exitPortal = null;
             foreach (var machine in Object.FindObjectsByType<Machine>())
@@ -134,6 +136,11 @@ public partial class GameHUD
             string heading = distance < 2 ? "附近" : Bearing(angle);
             Line($"大廳入口　{heading}　{distance:0} m", new Color(.78f,.56f,1f));
         }
+        string prospect = Prospect(level);
+        if (prospect != null) Line(prospect, new Color(1f, .75f, .22f));
+        var game = GameManager.Instance;
+        if (game.RushSeconds > 0) Line($"採礦加速  {Mathf.CeilToInt(game.RushSeconds)} 秒", Color.yellow);
+        if (game.BreezeSeconds > 0) Line($"通風減毒  {Mathf.CeilToInt(game.BreezeSeconds)} 秒", Color.cyan);
         if (level.Gas != null && level.Gas.isActiveAndEnabled)
         {
             float seconds = level.Gas.SecondsRemaining;

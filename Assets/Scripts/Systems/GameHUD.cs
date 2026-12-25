@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;
 /// 簡易 HUD（會自動由 GameManager 加上）。
 /// 場景裡有隊友做的 GameplayHUD（Canvas）時，金錢、礦物數、毒氣條、目標、互動提示都改由它顯示，
 /// 這裡只負責中間的訊息、暫停與通關畫面；沒有的話才用 OnGUI 畫完整的測試畫面。
-/// 注意：OnGUI 在 VR 頭盔裡看不到，只能在電腦視窗測試用。
+/// 桌面版成就、探礦及設定面板支援鍵鼠和一般手把。
 /// </summary>
 public partial class GameHUD : MonoBehaviour
 {
@@ -21,6 +21,7 @@ public partial class GameHUD : MonoBehaviour
     private GameState lastState = GameState.Playing;
     private GameplayHUD teamHud;
     private bool showBackpack;
+    private bool goalsHeld;
     private readonly List<OreData> guide = new List<OreData>();
     private float nextHudSearch;
     private GUIStyle labelStyle;
@@ -61,8 +62,18 @@ public partial class GameHUD : MonoBehaviour
         bool backpackPressed =
             (Keyboard.current != null && Keyboard.current.tabKey.wasPressedThisFrame) ||
             (Gamepad.current != null && Gamepad.current.selectButton.wasPressedThisFrame);
+        bool goalsDown = Keyboard.current?.hKey.isPressed == true || Gamepad.current?.dpad.up.isPressed == true;
+        bool toggleGoals = goalsDown && !goalsHeld;
+        goalsHeld = goalsDown;
+        if (manager.State == GameState.Playing && toggleGoals)
+        {
+            ShowingGoals = !ShowingGoals;
+            showBackpack = false;
+        }
+        if (manager.State != GameState.Playing) ShowingGoals = false;
         if (backpackPressed && manager.State == GameState.Playing)
         {
+            ShowingGoals = false;
             showBackpack = !showBackpack;
             if (showBackpack)
             {
@@ -174,17 +185,6 @@ public partial class GameHUD : MonoBehaviour
         }
 
         string hint = Machine.Nearby != null ? Machine.Nearby.Prompt : TutorialGuide.CurrentHint;
-        if (MineXR.Running)
-        {
-            if (manager.State == GameState.Paused && !ShopUI.IsOpen)
-                hint = "暫停　右手 B 繼續　左手 X 返回起點";
-            else if (Machine.Nearby != null)
-                hint = hint.Replace("按 E（手把 Y）", "扣扳機");
-            else if (MineXR.Left.secondary)
-                hint = $"裝備 Lv.{manager.EquipmentLevel}　背包價值 ${manager.Inventory.GetTotalValue()}　債務 ${manager.Debt}";
-            else if (string.IsNullOrEmpty(hint))
-                hint = "握住側鍵揮鎬　右手 A 跳躍　B 暫停";
-        }
         hud.SetInteractionHint(hint ?? "");
     }
 
@@ -308,7 +308,11 @@ public partial class GameHUD : MonoBehaviour
 
         if (settingsOpen) { DrawSettings(); return; }
         if (!showBackpack && manager.State == GameState.Playing)
-            DrawMineInfo(manager.CurrentLevel);
+        {
+            if (!ShowingGoals) DrawMineInfo(manager.CurrentLevel);
+            DrawJournal(manager);
+            if (ShowingGoals) return;
+        }
         if (showBackpack && manager.State == GameState.Playing)
             DrawBackpack(manager);
 
@@ -422,7 +426,7 @@ public partial class GameHUD : MonoBehaviour
         }
         y += 6;
         GUI.Label(new Rect(x, y, width, 26), $"出售總額　${manager.Inventory.GetTotalValue():N0}", labelStyle);
-        GUI.Label(new Rect(x, y + 24, width, 24), "Tab / Select 關閉　遊戲仍在進行", labelStyle);
+        GUI.Label(new Rect(x, y + 24, width, 24), "Tab / Select 關閉　H / 十字鍵上 看成就", labelStyle);
     }
 
     private void DrawObjective(GameManager manager)

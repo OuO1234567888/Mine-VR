@@ -1,0 +1,112 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+public partial class Minable
+{
+    // Keyed by the stone cell occupied by the concealed ore. Keep its stone mesh
+    // and collider until the player breaks the cover, including on stepped slopes.
+    private readonly Dictionary<Vector3Int, Minable> buried = new Dictionary<Vector3Int, Minable>();
+    private OreData mineral;
+    public OreData Mineral
+    {
+        get
+        {
+            if (mineral == null && dropPrefab != null) mineral = dropPrefab.GetComponent<OrePickup>()?.Ore;
+            return mineral;
+        }
+    }
+    public int BuriedCount => buried.Count;
+
+    public static void BuryMinerals(LevelController level)
+    {
+        var all = Object.FindObjectsByType<Minable>();
+        var chunks = new Dictionary<Vector2Int, Minable>();
+        var ores = new List<Minable>();
+        Transform tunnel = null;
+        foreach (var part in all)
+        {
+            if (part.gameObject.scene != level.gameObject.scene || !part.voxelChunkMode) continue;
+            if (tunnel == null) tunnel = part.transform.parent;
+            if (part.transform.parent != tunnel) continue;
+            foreach (var p in part.remainingVoxels)
+                chunks[new Vector2Int(Mathf.FloorToInt(p.x / 8f), Mathf.FloorToInt(p.z / 8f))] = part;
+        }
+        if (chunks.Count == 0) return;
+        foreach (var item in all)
+            if (!item.voxelChunkMode && item.transform.parent == tunnel && item.Mineral != null)
+                ores.Add(item);
+        if (ores.Count == 0) return;
+
+        // The generator cuts holes for ore prefabs. Restore those cells in the
+        // production mines. The tutorial samples were placed above an intact floor.
+        var changed = new HashSet<Minable>();
+        if (level.LevelIndex != 1)
+        {
+            foreach (var ore in ores)
+            {
+                Vector3Int cell = Vector3Int.FloorToInt(ore.transform.localPosition);
+                var key = new Vector2Int(Mathf.FloorToInt(cell.x / 8f), Mathf.FloorToInt(cell.z / 8f));
+                if (!chunks.TryGetValue(key, out var stone) || !stone.remainingVoxels.Add(cell)) continue;
+                stone.voxelHealth[cell] = stone.maxHealth;
+                changed.Add(stone);
+            }
+        }
+
+        var sites = new List<(Minable stone, Vector3Int cell)>();
+        foreach (var stone in new HashSet<Minable>(chunks.Values))
+        {
+            foreach (var cell in stone.remainingVoxels)
+                if (stone.remainingVoxels.Contains(cell + Vector3Int.up) &&
+                    !stone.remainingVoxels.Contains(cell + 2 * Vector3Int.up))
+                    sites.Add((stone, cell));
+        }
+        if (sites.Count < ores.Count)
+        {
+            Debug.LogWarning("覆岩不足，保留原始礦石配置。", level);
+            foreach (var stone in changed) stone.InitializeVoxelState();
+            return;
+        }
+        foreach (var stone in changed) stone.RebuildVoxelMesh();
+
+        for (int i = 0; i < ores.Count; i++)
+        {
+            int pick = Random.Range(i, sites.Count);
+            (sites[i], sites[pick]) = (sites[pick], sites[i]);
+            var (stone, cell) = sites[i];
+            var ore = ores[i];
+            ore.gameObject.SetActive(false);
+            ore.transform.position = stone.CenterOf(cell);
+            stone.buried.Add(cell, ore);
+        }
+    }
+
+    private Vector3 CenterOf(Vector3Int cell) =>
+        transform.TransformPoint(((Vector3)cell + Vector3.one * .5f) * voxelSize);
+
+    private void Reveal(Vector3Int broken)
+    {
+        // A player can also chip the side of a deposit from a neighboring hole.
+        Vector3Int cell = buried.ContainsKey(broken) ? broken : broken + Vector3Int.down;
+        if (!buried.TryGetValue(cell, out var ore)) return;
+        buried.Remove(cell);
+        remainingVoxels.Remove(cell);
+        voxelHealth.Remove(cell);
+        ore.gameObject.SetActive(true);
+    }
+
+    public bool ClosestCover(Vector3 origin, OreData wanted, ref float best, ref Vector3 point)
+    {
+        bool found = false;
+        foreach (var pair in buried)
+        {
+            if (wanted != null && pair.Value.Mineral != wanted) continue;
+            Vector3 cover = CenterOf(pair.Key + Vector3Int.up);
+            float distance = (cover - origin).sqrMagnitude;
+            if (distance >= best) continue;
+            point = cover;
+            best = distance;
+            found = true;
+        }
+        return found;
+    }
+}

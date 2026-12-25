@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: emerald
   m_EditorClassIdentifier: Assembly-CSharp::OreData
   displayName: "\u7DA0\u5BF6\u77F3\u7926"
-  sellPrice: 180
+  sellPrice: 200

@@ -107,8 +107,13 @@ public class LevelController : MonoBehaviour
         get { return entryPoint != null ? entryPoint.position : transform.position; }
     }
 
+    public OreData ProspectTarget => objective == LevelObjectiveType.DeliverOre &&
+        GameManager.Instance.DeliveredCount(levelIndex) + GameManager.Instance.Inventory.Count(deliverOre) < deliverAmount
+        ? deliverOre : null;
+
     private void Start()
     {
+        Minable.BuryMinerals(this);
         if (isStartLevel)
         {
             Activate();

@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// 找玩家、判斷碰撞到的是不是玩家。
-/// 目前的 PlayerController 與之後的 XR Rig 都支援：
+/// 玩家辨識方式：
 /// 只要物件掛有 PlayerController，或 Tag 設為 Player 即可。
 /// </summary>
 public static class PlayerUtil

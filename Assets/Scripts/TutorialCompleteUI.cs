@@ -12,6 +12,9 @@ public sealed class TutorialCompleteUI : MonoBehaviour
     [SerializeField] private TMP_Text heading;
     [SerializeField] private TMP_Text summary;
     [SerializeField] private Button retryButton;
+    private int page;
+    private TMP_Text pageButton;
+    private string continueLabel;
     private string tutorialHeading;
     private string tutorialSummary;
     private GameManager manager;
@@ -25,6 +28,8 @@ public sealed class TutorialCompleteUI : MonoBehaviour
     private void Awake()
     {
         current = this;
+        pageButton = continueButton.GetComponentInChildren<TMP_Text>(true);
+        continueLabel = pageButton.text;
         tutorialHeading = heading.text;
         tutorialSummary = summary.text;
         panel.gameObject.SetActive(false);
@@ -38,10 +43,9 @@ public sealed class TutorialCompleteUI : MonoBehaviour
         switch (manager.State)
         {
             case GameState.Victory:
-                heading.text = "礦坑通關";
-                string ending = manager.Debt == 0 ? "債務已還清，你自由了！" : "最終關卡已完成！";
-                summary.text = $"{ending}\n採集 {manager.TotalOreCollected} 個礦物　販售 {manager.SellCount} 次" +
-                    $"\n剩餘金錢 ${manager.Money:N0}　裝備 Lv.{manager.EquipmentLevel}";
+                page = 0;
+                ShowResults();
+                showContinue = true;
                 break;
             case GameState.GasKnockout:
                 if (!gameplayHUD.ReadyForDeathPanel) return;
@@ -53,6 +57,7 @@ public sealed class TutorialCompleteUI : MonoBehaviour
                 manager.Pause();
                 heading.text = tutorialHeading;
                 summary.text = tutorialSummary;
+                pageButton.text = continueLabel;
                 showContinue = true;
                 break;
             default:
@@ -99,9 +104,22 @@ public sealed class TutorialCompleteUI : MonoBehaviour
         changingScene = MainMenuUI.LeaveTutorialResults(replay);
     }
 
+    private void ShowResults()
+    {
+        heading.text = page == 0 ? "礦坑通關　1/3" : page == 1 ? "探險紀錄　2/3" : "本輪成就　3/3";
+        summary.text = manager.ResultsPage(page);
+        pageButton.text = page == 2 ? "回到總覽" : "下一頁";
+    }
+
     public void ContinueGame()
     {
         if (changingScene || !panel.gameObject.activeSelf) return;
+        if (manager.State == GameState.Victory)
+        {
+            page = (page + 1) % 3;
+            ShowResults();
+            return;
+        }
         if (manager.State != GameState.Paused) return;
         manager.AcknowledgeTutorialNotice();
         manager.Resume();

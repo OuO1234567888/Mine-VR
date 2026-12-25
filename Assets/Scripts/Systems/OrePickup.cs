@@ -18,6 +18,7 @@ public class OrePickup : MonoBehaviour
     [Tooltip("以玩家腳下往上多高的位置為撿取中心（VR 站姿大約手胸高度）")]
     [SerializeField] private float targetHeight = 1.0f;
 
+    public OreData Ore => ore;
     private float spawnTime;
     private bool collected;
 

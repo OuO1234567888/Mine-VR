@@ -68,7 +68,8 @@
 | 跳躍 | 空白鍵 | South（A） |
 | 使用機台、閥門 | E | North（Y） |
 | 暫停／繼續 | Esc | Start |
-| 通關畫面：重新開始／回主選單 | 滑鼠點按鈕 | A／B |
+| 成就清單 | H | 十字鍵上 |
+| 通關畫面 | 滑鼠點按鈕 | 方向鍵選擇、A 確認 |
 
 ## 裝備製造機的配方
 
@@ -76,10 +77,10 @@
 
 | 升到 | 材料 |
 |---|---|
-| Lv.2 | 煤 5、銅 3 |
-| Lv.3 | 銅 5、鐵 4 |
-| Lv.4 | 鐵 6、青金石 3、紅石 3 |
-| Lv.5 | 金 5、綠寶石 3、鑽石 2 |
+| Lv.2 | 煤 3、銅 1 |
+| Lv.3 | 銅 4、鐵 3 |
+| Lv.4 | 鐵 5、青金石 2、紅石 2 |
+| Lv.5 | 金 4、綠寶石 2、鑽石 1 |
 
 升級機（UpgradeEquipment）則是直接花錢，價格在 `GameManager` 的 `Upgrade Costs`。兩種方式都可以，看你們想怎麼平衡。
 
@@ -89,8 +90,7 @@
 
 ## 給其他組員的接口
 
-- **VR 互動（黃彥臻）**：VR 按鈕直接呼叫 `Machine.Interact()`；撿礦可改成手碰到 `OrePickup`，呼叫 `GameManager.Instance.CollectOre(ore, amount)`。`PlayerController` 和 `PickaxeHead` 已共用 `GameManager` 的採礦倍率，接入揮擊後請避免同時觸發兩條採礦路徑。
-- **UI**：訂閱 `GameManager.StatsChanged / MessageRaised / StateChanged`，毒氣條用 `GasSystem.GasChanged`，教學提示讀 `TutorialGuide.CurrentHint`；`GameHUD` 只是測試用，正式 UI 做好後可以拿掉。
+- **UI**：訂閱 `GameManager.StatsChanged / MessageRaised / StateChanged`，毒氣條用 `GasSystem.GasChanged`，教學提示讀 `TutorialGuide.CurrentHint`。`GameHUD` 負責成就、探礦提示、事件倒數和暫停操作。
 - **場景**：每個區域的「入口」是 `LevelController` 的 `Entry Point`（也是死亡重生位置），請隨場景調整。
 - **重新開始**：重新開始遊戲請呼叫 `GameManager.Instance.ResetRun()`，再重新載入場景。
 
@@ -105,20 +105,13 @@ $process.ExitCode
 Select-String -Path Logs/progression.log -SimpleMatch '[Progression]'
 ```
 
-結束碼 0 且記錄出現 `[Progression] PASS` 表示通過。測試會載入六個場景，呼叫遊戲內的傳送點、教學及結算按鈕，並透過程式給礦、加錢、觸發中毒。挖礦操作、碰撞、商店操作、中文字形和 VR 顯示仍需手動驗收。
+結束碼 0 且記錄出現 `[Progression] PASS` 表示通過。測試會載入六個場景，呼叫遊戲內的傳送點、教學及結算按鈕，並透過程式給礦、加錢、觸發中毒。挖礦操作、碰撞、商店操作和中文字形仍需手動驗收。
 
 測試也會驗證裝備倍率、圖鑑價格、採礦進度、四個礦坑出口和毒氣倒數，並用 Unity 虛擬手把操作暫停、設定和返回遊戲。批次模式不讀寫玩家的設定。實機驗收時請另外確認重開後偏好仍保留、各解析度的文字可讀，以及手把按鍵與方向提示符合預期。
 
-## 第六批 VR 驗收
+## 第七批驗收
 
-`MineXR` 在啟動後建立一次，使用手動初始化的 Standalone OpenXR Loader。`PlayerController` 在 VR 模式使用 `MineRig`，以角色膠囊作為追蹤原點。無須逐關另放 XR Rig 或第二台相機。手部工具使用鎬頭前端的球形掃掠偵測，依裝備倍率套用傷害與冷卻，並停用原本的視線採礦路徑。
-
-`ProgressionCheck.Run` 會檢查 XR 設定、Unity 的 Standalone 驗證規則、平面手把相容性，並注入模擬姿態測試握放、換手、轉向和鎬頭對 Minable 的物理命中。它不會啟動實體頭盔，也不驗證雙眼渲染或控制器韌體。
-
-實機測試請記錄頭盔、控制器、OpenXR 執行環境、測試日期及結果。
-
-- [ ] F8 後雙眼顯示正確，旋轉與位移追蹤正常，主選單、商店、教學和結算的文字可讀、按鈕可選。
-- [ ] 兩手分別握放，校對握把方向、鎬頭接觸點和震動。緩慢移動、瞬轉、換手及持續貼牆不應連續扣血。
-- [ ] 走動、轉向、跳階梯、返回起點及跨場景時，確認眼高、碰撞和移動舒適度。
-- [ ] 完成挖礦、賣礦、升級、繳金、關閥與還債。中途測試控制器斷線、頭盔暫停和恢復追蹤。
-- [ ] 重新啟動且不按 F8，用鍵鼠與一般手把各測一次。
+- 執行時由 `Minable.BuryMinerals` 依場景內現有礦石物件重新分配位置。隧道生成器每區塊為 8×8，普通石塊要有至少兩層。編輯器中原始礦石的位置不代表進入 Play 後的位置。
+- 四關依序有 8、138、237、500 顆礦石，其中金礦 1、13、15、40 顆。測試會檢查各關起始沒有裸露礦石，破壞一格覆岩能露出下方金礦。若重建場景改了數量，應同步調整測試基準。
+- 手動檢查黃點、實際挖掘和拾取、H 和手把十字鍵上、結算三頁文字。暫停與商店不計入遊玩時間。成就存在本機偏好 `MineVR.Achievements.v1`，批次驗收不寫入玩家偏好。
+- 存檔第 2 版新增本輪統計、事件進度與剩餘效果。讀取舊版時先以原始債務 $10,000 減去剩餘債務，再把已還金額從 $4,500 中扣除，最低為零。

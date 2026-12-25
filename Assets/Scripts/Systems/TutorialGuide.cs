@@ -57,9 +57,7 @@ public class TutorialGuide : MonoBehaviour
         else if (!manager.TutorialMoved && manager.TotalOreCollected == 0)
             CurrentHint = "教學 1/3　用左搖桿（WASD）移動，右搖桿（滑鼠）轉視角";
         else if (manager.TotalOreCollected < GameManager.TutorialOreRequired)
-            CurrentHint = MineXR.Running
-                ? $"教學 2/3　握住側鍵，揮動礦鎬擊中礦石（{manager.TotalOreCollected}/{GameManager.TutorialOreRequired}）"
-                : $"教學 2/3　瞄準有礦紋的方塊挖掘，撿起礦物（{manager.TotalOreCollected}/{GameManager.TutorialOreRequired}）";
+            CurrentHint = $"教學 2/3　依探礦提示先挖表層石頭，再挖下方礦物（{manager.TotalOreCollected}/{GameManager.TutorialOreRequired}）";
         else
             CurrentHint = "教學 3/3　從紫色傳送點回交易大廳，在販賣機賣出礦物";
     }

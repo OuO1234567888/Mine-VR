@@ -16,6 +16,7 @@ public partial class GameManager
         public int[] completed;
         public string[] valves;
         public List<OreStack> inventory;
+        public Journal journal;
     }
 
     [Serializable]
@@ -61,7 +62,7 @@ public partial class GameManager
 
         var data = new SaveData
         {
-            version = 1, scene = scene, lastMine = LastMineScene, highest = HighestLevelReached,
+            version = 2, journal = journal, scene = scene, lastMine = LastMineScene, highest = HighestLevelReached,
             money = Money, debt = Debt, equipment = EquipmentLevel, collected = TotalOreCollected,
             sales = SellCount, moved = TutorialMoved, notice = TutorialNoticePending,
             pending = pendingLevel, upgrade = upgradeTarget, delivery = deliveryTarget,
@@ -100,7 +101,8 @@ public partial class GameManager
             try
             {
                 var data = JsonUtility.FromJson<SaveData>(File.ReadAllText(path));
-                if (data == null || data.version != 1 || data.completed == null ||
+                if (data == null || (data.version != 1 && data.version != 2) ||
+                    (data.version == 2 && data.journal == null) || data.completed == null ||
                     data.inventory == null || data.valves == null || !IsMine(data.lastMine) ||
                     (!IsMine(data.scene) && data.scene != "Lobby") || data.money < 0 ||
                     data.debt < 0 || data.equipment < 1 || data.highest < 1 || data.highest > 4 ||
@@ -134,7 +136,8 @@ public partial class GameManager
 
         ResetRun();
         Money = data.money;
-        Debt = data.debt;
+        // Version 1 started at $10,000. Credit payments already made.
+        Debt = data.version == 1 ? Mathf.Clamp(startingDebt - (10000 - data.debt), 0, startingDebt) : data.debt;
         EquipmentLevel = data.equipment;
         TotalOreCollected = data.collected;
         SellCount = data.sales;
@@ -151,6 +154,7 @@ public partial class GameManager
         deliveredOre[3] = data.goldDelivered;
         if (data.finalLevel > 0) finalDebtLevelIndex = data.finalLevel;
         foreach (var stack in data.inventory) Inventory.Add(ores[stack.ore], stack.count);
+        RestoreJournal(data.version == 1 ? null : data.journal);
         scene = data.scene;
         runActive = true;
         RaiseStatsChanged();

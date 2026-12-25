@@ -1,0 +1,179 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+public partial class GameManager
+{
+    // Append new goals at the end. Existing bit positions are part of the save format.
+    private static readonly string[] Goals =
+    {
+        "第一桶金", "整裝出發", "黃金快遞", "礦坑奇遇",
+        "資深礦工", "全線封閉", "頂級裝備", "重獲自由"
+    };
+    private static readonly string[] Requirements =
+    {
+        "首次賣出礦物", "裝備達到 Lv.3", "繳交 5 顆金礦", "遇到一次隨機事件",
+        "單輪採集 50 顆礦", "關閉 3 個毒氣閥門", "裝備達到 Lv.5", "清償債務並通關"
+    };
+    private const string ProfileKey = "MineVR.Achievements.v1";
+
+    [Serializable]
+    private sealed class Journal
+    {
+        public int goals, revenue, knockouts, lost, bonuses, rushes, breezes;
+        public int untilEvent, nextEvent;
+        public float seconds, rush, breeze;
+        public bool partialHistory;
+    }
+
+    private Journal journal = new Journal();
+    private readonly Queue<string> announcements = new Queue<string>();
+    private int profile;
+    private float noticeTime;
+    public int SalesRevenue => journal.revenue;
+    public int Knockouts => journal.knockouts;
+    public int OreLost => journal.lost;
+    public int BonusMoney => journal.bonuses * 80;
+    public int EventCount => journal.bonuses + journal.rushes + journal.breezes;
+    public int OreUntilEvent => journal.untilEvent;
+    public float ActiveSeconds => journal.seconds;
+    public float RushSeconds => journal.rush;
+    public float BreezeSeconds => journal.breeze;
+    public int GoalCount => Goals.Length;
+    public int UnlockedCount => CountBits(profile);
+    public int RunGoalCount => CountBits(journal.goals);
+    public string CurrentNotice { get; private set; }
+
+    private static int CountBits(int bits)
+    {
+        int n = 0;
+        for (int i = 0; i < Goals.Length; i++) n += (bits >> i) & 1;
+        return n;
+    }
+
+    private void ResetJournal()
+    {
+        if (!Application.isBatchMode) profile = PlayerPrefs.GetInt(ProfileKey, 0);
+        journal = new Journal();
+        announcements.Clear();
+        CurrentNotice = null;
+        noticeTime = 0;
+        RollEvent();
+    }
+
+    private void RollEvent()
+    {
+        journal.untilEvent = UnityEngine.Random.Range(4, 8);
+        journal.nextEvent = UnityEngine.Random.Range(0, 3);
+    }
+
+    private void RestoreJournal(Journal saved)
+    {
+        if (saved != null)
+        {
+            journal = saved;
+            if (journal.untilEvent < 1 || journal.untilEvent > 7 || journal.nextEvent < 0 || journal.nextEvent > 2)
+                RollEvent();
+        }
+        else journal.partialHistory = true;
+        CheckGoals(false);
+    }
+
+    private void CheckGoals(bool notify = true)
+    {
+        int bits = journal.goals;
+        if (SellCount > 0) bits |= 1;
+        if (EquipmentLevel >= 3) bits |= 2;
+        if (DeliveredCount(3) >= 5) bits |= 4;
+        if (EventCount > 0) bits |= 8;
+        if (TotalOreCollected >= 50) bits |= 16;
+        if (sealedValves.Count >= 3) bits |= 32;
+        if (EquipmentLevel >= 5) bits |= 64;
+        if (Debt == 0 && State == GameState.Victory) bits |= 128;
+        journal.goals = bits;
+        int added = bits & ~profile;
+        if (added == 0) return;
+        profile |= added;
+        if (!Application.isBatchMode)
+        {
+            PlayerPrefs.SetInt(ProfileKey, profile);
+            PlayerPrefs.Save();
+        }
+        if (notify)
+            for (int i = 0; i < Goals.Length; i++)
+                if ((added & (1 << i)) != 0) announcements.Enqueue("解鎖成就　" + Goals[i]);
+    }
+
+    public string GoalLine(int i)
+    {
+        int bit = 1 << i;
+        string mark = (journal.goals & bit) != 0 ? "本輪達成" : (profile & bit) != 0 ? "已解鎖" : "未解鎖";
+        return $"{mark}　{Goals[i]}　{Requirements[i]}";
+    }
+
+    private bool InWorkingMine => CurrentLevel != null && CurrentLevel.LevelIndex >= 2 && CurrentLevel.LevelIndex <= 4;
+
+    private void RecordPickup(int amount)
+    {
+        if (!InWorkingMine || State != GameState.Playing) return;
+        while (amount >= journal.untilEvent)
+        {
+            amount -= journal.untilEvent;
+            int kind = journal.nextEvent;
+            RollEvent();
+            switch (kind)
+            {
+                case 0:
+                    journal.bonuses++;
+                    AddMoney(80);
+                    announcements.Enqueue("意外之財　拾獲 $80");
+                    break;
+                case 1:
+                    journal.rushes++;
+                    journal.rush += 20;
+                    announcements.Enqueue("順手好鎬　採礦速度提高 50%，持續 20 秒");
+                    break;
+                default:
+                    journal.breezes++;
+                    journal.breeze += 20;
+                    announcements.Enqueue("通風井　毒氣累積減半，持續 20 秒");
+                    break;
+            }
+        }
+        journal.untilEvent -= amount;
+    }
+
+    private void TickJournal()
+    {
+        if (!runActive || State != GameState.Playing) return;
+        float dt = Time.deltaTime;
+        journal.seconds += dt;
+        if (InWorkingMine)
+        {
+            journal.rush = Mathf.Max(0, journal.rush - dt);
+            journal.breeze = Mathf.Max(0, journal.breeze - dt);
+        }
+        noticeTime -= dt;
+        if (noticeTime > 0) return;
+        CurrentNotice = announcements.Count > 0 ? announcements.Dequeue() : null;
+        if (CurrentNotice != null) noticeTime = 2.8f;
+    }
+
+    public string ResultsPage(int page)
+    {
+        int elapsed = Mathf.FloorToInt(journal.seconds);
+        string note = journal.partialHistory ? "（部分統計自更新起）" : "";
+        if (page == 0)
+            return $"還款 ${startingDebt - Debt:N0}　餘額 ${Money:N0}　裝備 Lv.{EquipmentLevel}\n" +
+                $"遊玩 {elapsed / 60:00}:{elapsed % 60:00}　採集 {TotalOreCollected} 顆　繳金 {DeliveredCount(3)} 顆\n" +
+                $"販售 {SellCount} 次　營收 ${SalesRevenue:N0}　獎金 ${BonusMoney:N0}{note}";
+        if (page == 1)
+            return $"關閉閥門 {sealedValves.Count}/3　中毒 {Knockouts} 次　遺失 {OreLost} 顆\n" +
+                $"隨機事件 {EventCount} 次　獎金 {journal.bonuses}　加速 {journal.rushes}　通風 {journal.breezes}\n" +
+                $"本輪成就 {RunGoalCount}/{GoalCount}　累計解鎖 {UnlockedCount}/{GoalCount}{note}";
+        var earned = new List<string>();
+        for (int i = 0; i < Goals.Length; i++)
+            if ((journal.goals & (1 << i)) != 0) earned.Add(Goals[i]);
+        return earned.Count == 0 ? "本輪尚未獲得成就" : string.Join("　", earned);
+    }
+}

@@ -30,14 +30,14 @@ public static class MineVRSetupTool
 
     private static readonly OreInfo[] Ores =
     {
-        new OreInfo { key = "Coal",    displayName = "煤炭",   price = 10,  cubePath = "Assets/3D Models/Cube/Coal Ore Cube.prefab",         fallbackColor = new Color(0.15f, 0.15f, 0.15f) },
-        new OreInfo { key = "Copper",  displayName = "銅礦",   price = 25,  cubePath = "Assets/3D Models/Cube/Copper Ore Cube.prefab",       fallbackColor = new Color(0.85f, 0.45f, 0.25f) },
-        new OreInfo { key = "Iron",    displayName = "鐵礦",   price = 45,  cubePath = "Assets/3D Models/Cube/Iron Ore Cube.prefab",         fallbackColor = new Color(0.75f, 0.7f, 0.65f) },
-        new OreInfo { key = "Lapis",   displayName = "青金石", price = 70,  cubePath = "Assets/3D Models/Cube/Lapis Lazuli Ore Cube.prefab", fallbackColor = new Color(0.2f, 0.3f, 0.85f) },
-        new OreInfo { key = "Redstone",displayName = "紅石",   price = 70,  cubePath = "Assets/3D Models/Cube/Redstone Ore Cube.prefab",     fallbackColor = new Color(0.85f, 0.1f, 0.1f) },
-        new OreInfo { key = "Gold",    displayName = "金礦",   price = 110, cubePath = "Assets/3D Models/Cube/Gold Ore Cube.prefab",         fallbackColor = new Color(0.95f, 0.8f, 0.2f) },
-        new OreInfo { key = "Emerald", displayName = "綠寶石", price = 180, cubePath = "Assets/3D Models/Cube/Emerald Ore Cube.prefab",      fallbackColor = new Color(0.1f, 0.8f, 0.4f) },
-        new OreInfo { key = "Diamond", displayName = "鑽石",   price = 300, cubePath = "Assets/3D Models/Cube/Diamond Ore Cube.prefab",      fallbackColor = new Color(0.4f, 0.9f, 0.95f) },
+        new OreInfo { key = "Coal",    displayName = "煤炭",   price = 30,  cubePath = "Assets/3D Models/Cube/Coal Ore Cube.prefab",         fallbackColor = new Color(0.15f, 0.15f, 0.15f) },
+        new OreInfo { key = "Copper",  displayName = "銅礦",   price = 45,  cubePath = "Assets/3D Models/Cube/Copper Ore Cube.prefab",       fallbackColor = new Color(0.85f, 0.45f, 0.25f) },
+        new OreInfo { key = "Iron",    displayName = "鐵礦",   price = 65,  cubePath = "Assets/3D Models/Cube/Iron Ore Cube.prefab",         fallbackColor = new Color(0.75f, 0.7f, 0.65f) },
+        new OreInfo { key = "Lapis",   displayName = "青金石", price = 85,  cubePath = "Assets/3D Models/Cube/Lapis Lazuli Ore Cube.prefab", fallbackColor = new Color(0.2f, 0.3f, 0.85f) },
+        new OreInfo { key = "Redstone",displayName = "紅石",   price = 95,  cubePath = "Assets/3D Models/Cube/Redstone Ore Cube.prefab",     fallbackColor = new Color(0.85f, 0.1f, 0.1f) },
+        new OreInfo { key = "Gold",    displayName = "金礦",   price = 140, cubePath = "Assets/3D Models/Cube/Gold Ore Cube.prefab",         fallbackColor = new Color(0.95f, 0.8f, 0.2f) },
+        new OreInfo { key = "Emerald", displayName = "綠寶石", price = 200, cubePath = "Assets/3D Models/Cube/Emerald Ore Cube.prefab",      fallbackColor = new Color(0.1f, 0.8f, 0.4f) },
+        new OreInfo { key = "Diamond", displayName = "鑽石",   price = 260, cubePath = "Assets/3D Models/Cube/Diamond Ore Cube.prefab",      fallbackColor = new Color(0.4f, 0.9f, 0.95f) },
     };
 
     // 場景裡各區的物件名稱（隊友已經建好）
@@ -684,10 +684,10 @@ public static class MineVRSetupTool
         // 升到 Lv.2 ~ Lv.5 需要的材料
         string[][][] recipes =
         {
-            new[] { new[] { "Coal", "5" }, new[] { "Copper", "3" } },
-            new[] { new[] { "Copper", "5" }, new[] { "Iron", "4" } },
-            new[] { new[] { "Iron", "6" }, new[] { "Lapis", "3" }, new[] { "Redstone", "3" } },
-            new[] { new[] { "Gold", "5" }, new[] { "Emerald", "3" }, new[] { "Diamond", "2" } },
+            new[] { new[] { "Coal", "3" }, new[] { "Copper", "1" } },
+            new[] { new[] { "Copper", "4" }, new[] { "Iron", "3" } },
+            new[] { new[] { "Iron", "5" }, new[] { "Lapis", "2" }, new[] { "Redstone", "2" } },
+            new[] { new[] { "Gold", "4" }, new[] { "Emerald", "2" }, new[] { "Diamond", "1" } },
         };
 
         SerializedObject so = new SerializedObject(machine);

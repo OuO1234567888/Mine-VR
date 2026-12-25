@@ -200,7 +200,7 @@ public class MainMenuUI : MonoBehaviour
 
     public void StartGame()
     {
-        if (isLoading || MineXR.Starting)
+        if (isLoading)
             return;
 
         if (!Application.CanStreamedLevelBeLoaded(GameplayScene))

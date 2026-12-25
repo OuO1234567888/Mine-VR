@@ -20,19 +20,6 @@ public static class ProgressionCheck
     public static void Run()
     {
         if (!Application.isBatchMode) throw new InvalidOperationException("Batch mode only");
-        var settings = UnityEditor.XR.Management.XRGeneralSettingsPerBuildTarget
-            .XRGeneralSettingsForBuildTarget(BuildTargetGroup.Standalone);
-        var xr = UnityEngine.XR.OpenXR.OpenXRSettings.GetSettingsForBuildTargetGroup(BuildTargetGroup.Standalone);
-        Check(settings != null && !settings.InitManagerOnStart &&
-              settings.Manager.activeLoaders.OfType<UnityEngine.XR.OpenXR.OpenXRLoader>().Any() &&
-              xr.GetFeature<UnityEngine.XR.OpenXR.Features.Interactions.OculusTouchControllerProfile>().enabled &&
-              xr.GetFeature<UnityEngine.XR.OpenXR.Features.Interactions.ValveIndexControllerProfile>().enabled,
-              "Desktop OpenXR loader and Touch/Index profiles");
-        var issues = new System.Collections.Generic.List<UnityEngine.XR.OpenXR.Features.OpenXRFeature.ValidationRule>();
-        UnityEditor.XR.OpenXR.OpenXRProjectValidation.GetCurrentValidationIssues(issues, BuildTargetGroup.Standalone);
-        foreach (var issue in issues)
-            Debug.Log("[XR validation] " + (issue.error ? "Error: " : "Note: ") + issue.message);
-        Check(!issues.Any(issue => issue.error || issue.errorEnteringPlaymode), "OpenXR Standalone project validation");
         EditorSceneManager.OpenScene("Assets/Scenes/MainMenu.unity");
         SessionState.SetBool(Key, true);
         EditorApplication.delayCall += () => EditorApplication.EnterPlaymode();
@@ -87,57 +74,23 @@ public static class ProgressionCheck
     static bool Ready(string name) => SceneManager.GetActiveScene().name == name &&
         SceneManager.GetSceneByName("MainMenu").isLoaded;
 
-    static void CheckRig(GameManager game)
+    static void CheckBurial(int count, OreData gold, int goldCount)
     {
-        var root = new GameObject("VR test origin", typeof(CharacterController));
-        root.transform.position = Vector3.up * 500;
-        var camera = new GameObject("Test eyes").transform;
-        camera.SetParent(root.transform, false);
-        var rig = new MineRig(root.transform, camera, root.GetComponent<CharacterController>());
-        var ore = new GameObject("Strike test", typeof(BoxCollider), typeof(Minable));
-        try
-        {
-            var head = new Pose(Vector3.up * 1.7f, Quaternion.Euler(0, 20, 0));
-            var hand = new MineXR.Hand { tracked = true, grip = true,
-                pose = new Pose(new Vector3(.35f, 1, .45f), Quaternion.identity) };
-            rig.Track(head, true, default, hand, true);
-            Check(rig.Holding && Mathf.Approximately(camera.localPosition.y, 1.7f) &&
-                  Quaternion.Angle(head.rotation, camera.localRotation) < .1f, "Tracked head and right grip");
-            ore.transform.localScale = Vector3.one * .12f;
-            ore.transform.position = rig.Tip + Vector3.forward * .24f;
-            Physics.SyncTransforms();
-            Check(rig.Swing(.02f, game, false) == null, "No strike on grip");
-            hand.pose.position.z += .02f;
-            rig.Track(head, true, default, hand, true);
-            Check(rig.Swing(.04f, game, false) == null, "Slow motion rejected");
-            hand.pose.position.z += .28f;
-            rig.Track(head, true, default, hand, true);
-            var block = ore.GetComponent<Minable>();
-            Check(rig.Swing(.04f, game, false) == block && Mathf.Approximately(block.MiningProgress, .2f),
-                "Fast swept strike damages real ore once");
-            Check(rig.Swing(.02f, game, false) == null && Mathf.Approximately(block.MiningProgress, .2f),
-                "Stationary tool cannot hit twice");
-            rig.Track(head, true, hand, default, true);
-            Check(rig.Holding && rig.Swing(.02f, game, false) == null, "Switch to left hand without phantom strike");
-            rig.Turn(1);
-            rig.Turn(1);
-            Check(Mathf.Abs(root.transform.eulerAngles.y - 30) < .1f, "Snap turn requires stick reset");
-            hand.grip = false;
-            rig.Track(head, true, hand, default, true);
-            Check(!rig.Holding, "Grip release");
-            hand.grip = true;
-            rig.Track(head, true, hand, default, true);
-            rig.Track(head, true, default, default, true);
-            Check(!rig.Holding, "Tracking loss releases tool");
-            rig.Track(head, true, hand, default, false);
-            Check(!rig.Holding, "Paused mining blocked");
-        }
-        finally
-        {
-            rig.Dispose();
-            UnityEngine.Object.Destroy(ore);
-            UnityEngine.Object.Destroy(root);
-        }
+        var parts = UnityEngine.Object.FindObjectsByType<Minable>();
+        int hidden = parts.Sum(p => p.BuriedCount);
+        Check(hidden == count && !parts.Any(p => p.Mineral != null), $"Covered deposits {hidden}/{count}");
+        var inactive = UnityEngine.Object.FindObjectsByType<Minable>(FindObjectsInactive.Include);
+        Check(inactive.Count(p => p.Mineral == gold && !p.gameObject.activeSelf) == goldCount, "Hidden gold " + goldCount);
+        var point = Vector3.zero;
+        float best = float.PositiveInfinity;
+        Minable chunk = null;
+        foreach (var part in parts)
+            if (part.ClosestCover(Vector3.zero, gold, ref best, ref point)) chunk = part;
+        Check(chunk != null, "Prospector finds gold");
+        chunk.Hit(5, point, Vector3.up);
+        var revealed = UnityEngine.Object.FindObjectsByType<Minable>().Single(p => p.Mineral == gold);
+        Check(revealed.transform.position.y < point.y && parts.Sum(p => p.BuriedCount) == count - 1,
+            "Breaking cover reveals exactly one ore below");
     }
 
     static IEnumerator Play()
@@ -147,6 +100,8 @@ public static class ProgressionCheck
         while (!Ready("Tutorial")) yield return null;
         var game = GameManager.Instance;
         var gold = AssetDatabase.LoadAssetAtPath<OreData>("Assets/DataAsset/gold.asset");
+        Check(game.Debt == 4500 && game.NextUpgradeCost == 180 && gold.SellPrice == 140, "Economy defaults");
+        CheckBurial(8, gold, 1);
         var player = UnityEngine.Object.FindAnyObjectByType<PlayerController>();
         PlaySettings.Apply(-10, 10, 290, false);
         Check(PlaySettings.Volume == 0 && PlaySettings.Mouse == 25 && PlaySettings.Stick == 250 &&
@@ -161,9 +116,37 @@ public static class ProgressionCheck
         block.Hit(2, Vector3.zero);
         Check(Mathf.Approximately(block.MiningProgress, .4f), "Mining progress after hit");
         UnityEngine.Object.Destroy(sample);
+        var hud = game.GetComponent<GameHUD>();
+        // Send synthetic keys to the Play Mode buffer. Without a focused
+        // Game view the Editor consumes queued keyboard events on its own.
+        var keyboard = InputSystem.AddDevice<Keyboard>();
+        bool pressH = true;
+        void ApplyKeyboard()
+        {
+            if (InputState.currentUpdateType != InputUpdateType.Dynamic) return;
+            var state = pressH ? new KeyboardState(UnityEngine.InputSystem.Key.H) : new KeyboardState();
+            InputState.Change(keyboard, state);
+            keyboard.MakeCurrent();
+        }
+        InputSystem.onAfterUpdate += ApplyKeyboard;
+        try
+        {
+            yield return null;
+            Check(hud.ShowingGoals, "Keyboard opens achievements");
+            pressH = false;
+            yield return null;
+        }
+        finally
+        {
+            InputSystem.onAfterUpdate -= ApplyKeyboard;
+            InputSystem.RemoveDevice(keyboard);
+        }
         var pad = InputSystem.AddDevice<Gamepad>();
         try
         {
+            InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.DpadUp));
+            yield return null;
+            Check(!hud.ShowingGoals, "Gamepad toggles achievements");
             InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.Start));
             yield return null;
             Check(game.State == GameState.Paused, "Gamepad pauses");
@@ -184,8 +167,6 @@ public static class ProgressionCheck
             InputSystem.RemoveDevice(pad);
             PlaySettings.Defaults();
         }
-        Check(!MineXR.Running, "Desktop input stays active without VR");
-        CheckRig(game);
         var ores = Resources.Load<OreCatalog>("OreCatalog").ores;
         Check(ores.Length == 8 && ores.Distinct().Count() == 8 &&
               ores.All(ore => ore != null && ore.SellPrice > 0) && ores.Contains(gold), "Eight priced ores");
@@ -202,6 +183,7 @@ public static class ProgressionCheck
         yield return null;
         Check(Vector3.Distance(player.transform.position, start) < 3, "Fall rescue");
         game.CollectOre(gold, 3);
+        Check(game.EventCount == 0 && game.OreUntilEvent >= 4, "No events in tutorial");
         game.Pause();
         player.ReturnToSpawn();
         game.Resume();
@@ -209,14 +191,31 @@ public static class ProgressionCheck
         Check(Portal("Lobby").IsLobbyExit, "Tutorial exit guidance");
         Portal("Lobby").Interact();
         while (!Ready("Lobby")) yield return null;
+        var recipes = UnityEngine.Object.FindObjectsByType<Machine>()
+            .Select(m => new SerializedObject(m).FindProperty("recipes")).Single(r => r.arraySize > 0);
+        int[] prices = { 180, 420, 800, 1400 };
+        for (int i = 0; i < 4; i++)
+        {
+            var costs = recipes.GetArrayElementAtIndex(i).FindPropertyRelative("ores");
+            int value = 0;
+            for (int j = 0; j < costs.arraySize; j++)
+            {
+                var cost = costs.GetArrayElementAtIndex(j);
+                var ore = (OreData)cost.FindPropertyRelative("ore").objectReferenceValue;
+                value += ore.SellPrice * cost.FindPropertyRelative("amount").intValue;
+            }
+            Check(value > 0 && value < prices[i], $"Craft Lv.{i + 2} saves ${prices[i] - value}");
+        }
         Check(Portal("Level1").Prompt.Contains("尚未解鎖"), "Level1 locked before sale");
         Check(game.SellAllOre() == gold.SellPrice * 3, "Guide price matches sale");
         yield return null;
+        Check(game.RunGoalCount == 1 && game.SalesRevenue == 420, "First sale achievement and revenue");
         Check(game.TutorialCompleted && game.State == GameState.Paused, "Tutorial results");
         UnityEngine.Object.FindAnyObjectByType<TutorialCompleteUI>().ContinueGame();
         Check(Portal("@last").Prompt.Contains("已封閉"), "Tutorial return sealed");
         Portal("Level1").Interact();
         while (!Ready("Level1")) yield return null;
+        CheckBurial(138, gold, 13);
         Check(Portal("Lobby").IsLobbyExit, "Level1 exit guidance");
         Portal("Lobby").Interact();
         while (!Ready("Lobby")) yield return null;
@@ -232,6 +231,7 @@ public static class ProgressionCheck
         Check(game.HasCompletedLevel(2) && game.State == GameState.Playing, "Lobby upgrade");
         Portal("Level2").Interact();
         while (!Ready("Level2")) yield return null;
+        CheckBurial(237, gold, 15);
         Check(Portal("Lobby").IsLobbyExit, "Level2 exit guidance");
         game.CollectOre(gold, 2);
         Portal("Lobby").Interact();
@@ -245,6 +245,7 @@ public static class ProgressionCheck
         Check(game.HasCompletedLevel(3) && game.Inventory.Count(gold) == 1, "Delivery keeps surplus");
         Portal("Level3").Interact();
         while (!Ready("Level3")) yield return null;
+        CheckBurial(500, gold, 40);
         Check(Portal("Lobby").IsLobbyExit, "Level3 exit guidance");
         game.ReportPlayerDeath();
         Check(game.State == GameState.GasKnockout && game.Inventory.TotalCount == 0, "Gas knockout");
@@ -265,6 +266,14 @@ public static class ProgressionCheck
         Check(GasSource.ActiveCount == 2, "Valve remains sealed after lobby visit");
         game.CollectOre(gold, 7);
         int savedMoney = game.Money;
+        int events = game.EventCount;
+        int nextEvent = game.OreUntilEvent;
+        Check(events >= 1 && game.Knockouts == 1 && game.OreLost == 1, "Random event and casualty totals");
+        game.Pause();
+        float elapsed = game.ActiveSeconds;
+        yield return null;
+        Check(game.ActiveSeconds == elapsed, "Pause excludes play time");
+        game.Resume();
         Check(game.SaveRun() && GameManager.HasSave, "Write save");
         game.ResetRun();
         SceneManager.LoadScene("MainMenu");
@@ -279,6 +288,8 @@ public static class ProgressionCheck
         Check(game.Money == savedMoney && game.Inventory.Count(gold) == 7 && game.DeliveredCount(3) == 5 &&
               game.EquipmentLevel == 3 && game.HasCompletedLevel(3) && GasSource.ActiveCount == 2,
               "Menu restores inventory, progress and valves");
+        Check(game.EventCount == events && game.OreUntilEvent == nextEvent && game.SalesRevenue == 420 &&
+              game.Knockouts == 1 && game.OreLost == 1, "Journal restored without reroll or payout");
         foreach (var source in UnityEngine.Object.FindObjectsByType<GasSource>())
             source.Seal();
         Check(GasSource.ActiveCount == 0, "Valves sealed");
@@ -298,10 +309,23 @@ public static class ProgressionCheck
         yield return null;
         Check(!GameManager.HasSave, "Finished game no longer offered");
         Check(game.State == GameState.Victory && game.HasCompletedLevel(4) && TutorialCompleteUI.ConsumesInput, "Victory");
-        UnityEngine.Object.FindAnyObjectByType<TutorialCompleteUI>().RetryTutorial();
+        int lifetime = game.UnlockedCount;
+        Check(lifetime == 6 && game.RunGoalCount == 6 && game.ResultsPage(2).Contains("重獲自由"),
+            "Victory awards and results");
+        var results = UnityEngine.Object.FindAnyObjectByType<TutorialCompleteUI>();
+        var summary = (TMPro.TMP_Text)new SerializedObject(results).FindProperty("summary").objectReferenceValue;
+        for (int page = 0; page < 3; page++)
+        {
+            Check(summary.text == game.ResultsPage(page), "Results page " + page);
+            results.ContinueGame();
+            yield return null;
+        }
+        results.RetryTutorial();
         while (!Ready("Tutorial")) yield return null;
         Check(game.HighestLevelReached == 1 && game.DeliveredCount(3) == 0 && game.Debt > 0 &&
               !game.TutorialCompleted && game.EquipmentLevel == 1, "New run");
+        Check(game.UnlockedCount == lifetime && game.RunGoalCount == 0 && game.EventCount == 0 &&
+            game.SalesRevenue == 0 && game.Knockouts == 0, "New run retains profile only");
         game.CollectOre(gold, 2);
         Check(game.SaveRun(), "Save before overwrite");
         game.ResetRun();
@@ -316,5 +340,37 @@ public static class ProgressionCheck
         game.ResetRun();
         Check(game.TryContinue(out string savedScene) && savedScene == "Tutorial" &&
               game.TotalOreCollected == 0 && game.Inventory.TotalCount == 0, "Confirm overwrite");
+        // Isolated batch save, never the player profile.
+        string path = (string)typeof(GameManager).GetProperty("SavePath",
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).GetValue(null);
+        System.IO.File.WriteAllText(path, @"{""version"":1,""scene"":""Tutorial"",""lastMine"":""Tutorial"",""money"":75,""debt"":8500,""equipment"":1,""highest"":1,""completed"":[],""valves"":[],""inventory"":[]}");
+        Check(game.TryContinue(out _) && game.Debt == 3000 && game.Money == 75 && game.EventCount == 0,
+            "Old save credits $1500 already repaid");
+
+        // Exercise each persisted event deterministically, including the exact
+        // pickup threshold. These fixtures are only written to the batch slot.
+        for (int kind = 0; kind < 3; kind++)
+        {
+            string fixture = @"{""version"":2,""scene"":""Level1"",""lastMine"":""Level1"",""debt"":4500,
+                ""equipment"":5,""collected"":49,""highest"":2,""completed"":[1,2],""valves"":[],""inventory"":[],
+                ""journal"":{""untilEvent"":2,""nextEvent"":EVENT}}";
+            System.IO.File.WriteAllText(path, fixture.Replace("EVENT", kind.ToString()));
+            Check(game.TryContinue(out string mine), "Event fixture " + kind);
+            SceneManager.LoadScene(mine);
+            yield return null;
+            while (!Ready("Level1")) yield return null;
+            var mineGas = game.CurrentLevel.Gas;
+            float normalRate = mineGas.CurrentRate;
+            float normalSpeed = game.MiningSpeed;
+            game.CollectOre(gold, 1);
+            Check(game.EventCount == 0 && game.OreUntilEvent == 1, "Event waits for threshold");
+            game.CollectOre(gold, 1);
+            Check(game.EventCount == 1 && game.OreUntilEvent >= 4 && game.OreUntilEvent <= 7 &&
+                  game.Money == (kind == 0 ? 80 : 0) &&
+                  Mathf.Approximately(game.MiningSpeed, normalSpeed * (kind == 1 ? 1.5f : 1f)) &&
+                  Mathf.Approximately(mineGas.CurrentRate, normalRate * (kind == 2 ? .5f : 1f)),
+                  "Event effect " + kind);
+            Check(game.UnlockedCount == 8, "All eight achievements reachable");
+        }
     }
 }

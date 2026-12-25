@@ -31,7 +31,16 @@ public class GasSystem : MonoBehaviour
         get { return maxGas <= 0f ? 0f : gas / maxGas; }
     }
 
-    public float SecondsRemaining => Mathf.Max(0f, maxGas - gas) / Mathf.Max(.001f, CurrentRate);
+    public float SecondsRemaining
+    {
+        get
+        {
+            float seconds = Mathf.Max(0f, maxGas - gas) / Mathf.Max(.001f, CurrentRate);
+            float breeze = GameManager.Instance.BreezeSeconds;
+            // After ventilation ends, exposure resumes at twice the reduced rate.
+            return breeze > 0 && seconds > breeze ? breeze + (seconds - breeze) * .5f : seconds;
+        }
+    }
 
     public int RequiredEquipmentLevel
     {
@@ -46,7 +55,7 @@ public class GasSystem : MonoBehaviour
             int equipment = GameManager.Instance.EquipmentLevel;
             int diff = Mathf.Clamp(requiredEquipmentLevel - equipment, -3, 3);
             float rate = baseRate * Mathf.Pow(rateFactorPerLevel, diff);
-            return rate * (1f + GasSource.TotalExtraRate);
+            return rate * (1f + GasSource.TotalExtraRate) * (GameManager.Instance.BreezeSeconds > 0 ? .5f : 1f);
         }
     }
 
