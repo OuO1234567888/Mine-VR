@@ -33,6 +33,7 @@ public class PlayerController : MonoBehaviour
     private Minable currentMiningTarget;
     private Minable aimedTarget;
     public bool IsAimingAtOre => aimedTarget != null;
+    public float MiningProgress => IsMining ? currentMiningTarget.MiningProgress : 0f;
     public bool IsMining => currentMiningTarget != null;
     private readonly RaycastHit[] miningHits = new RaycastHit[32];
 
@@ -173,8 +174,8 @@ public class PlayerController : MonoBehaviour
         bool isPointerInput = lookAction.activeControl != null &&
             lookAction.activeControl.device is Pointer;
         float lookScale = isPointerInput
-            ? mouseLookSensitivity
-            : gamepadLookSensitivity * Time.deltaTime;
+            ? mouseLookSensitivity * (PlaySettings.Mouse / 100f)
+            : gamepadLookSensitivity * (PlaySettings.Stick / 100f) * Time.deltaTime;
 
         yaw += lookInput.x * lookScale;
         pitch = Mathf.Clamp(pitch - lookInput.y * lookScale, -85f, 85f);

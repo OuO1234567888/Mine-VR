@@ -52,6 +52,17 @@ public class Minable : MonoBehaviour
     private static readonly int ProgressId =
         Shader.PropertyToID("_Progress");
 
+    public float MiningProgress
+    {
+        get
+        {
+            int remaining = health;
+            if (voxelChunkMode && (!hasActiveCrackVoxel || !voxelHealth.TryGetValue(activeCrackVoxel, out remaining)))
+                return 0f;
+            return Mathf.Clamp01(1f - (float)remaining / maxHealth);
+        }
+    }
+
     public bool IsVoxelChunk
     {
         get { return voxelChunkMode; }

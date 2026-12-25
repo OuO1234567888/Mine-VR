@@ -31,6 +31,8 @@ public class GasSystem : MonoBehaviour
         get { return maxGas <= 0f ? 0f : gas / maxGas; }
     }
 
+    public float SecondsRemaining => Mathf.Max(0f, maxGas - gas) / Mathf.Max(.001f, CurrentRate);
+
     public int RequiredEquipmentLevel
     {
         get { return requiredEquipmentLevel; }

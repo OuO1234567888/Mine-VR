@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 /// 這裡只負責中間的訊息、暫停與通關畫面；沒有的話才用 OnGUI 畫完整的測試畫面。
 /// 注意：OnGUI 在 VR 頭盔裡看不到，只能在電腦視窗測試用。
 /// </summary>
-public class GameHUD : MonoBehaviour
+public partial class GameHUD : MonoBehaviour
 {
     private const float MinMessageDuration = 3f;
     private const string MainMenuSceneName = "MainMenu";
@@ -51,6 +51,7 @@ public class GameHUD : MonoBehaviour
     {
         if (SceneManager.GetActiveScene().name == MainMenuSceneName || TutorialCompleteUI.ConsumesInput) return;
         GameManager manager = GameManager.Instance;
+        if (settingsOpen && manager.State != GameState.Paused) CloseSettings();
 
         GameplayHUD hud = FindTeamHud();
         if (hud != null)
@@ -81,6 +82,18 @@ public class GameHUD : MonoBehaviour
         bool pausePressed =
             (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) ||
             (Gamepad.current != null && Gamepad.current.startButton.wasPressedThisFrame);
+
+        if (settingsOpen)
+        {
+            SettingsInput(pausePressed);
+            return;
+        }
+        if (manager.State == GameState.Paused && !ShopUI.ConsumesInput &&
+            (Keyboard.current?.sKey.wasPressedThisFrame == true || Gamepad.current?.buttonNorth.wasPressedThisFrame == true))
+        {
+            OpenSettings();
+            return;
+        }
 
         // 商店面板開著時，Esc 是用來關商店的（商店是靠暫停實作的，但不該跳出暫停選單）
         if (pausePressed && !ShopUI.ConsumesInput)
@@ -220,7 +233,7 @@ public class GameHUD : MonoBehaviour
             return;
 
         Font source = TMPro.TMP_Settings.defaultFontAsset?.sourceFontFile;
-        buttonStyle = new GUIStyle(GUI.skin.button) { font = source };
+        buttonStyle = new GUIStyle(GUI.skin.button) { font = source, fontSize = 16 };
         labelStyle = new GUIStyle(GUI.skin.label) { font = source, fontSize = 16, wordWrap = true };
         rightStyle = new GUIStyle(labelStyle) { alignment = TextAnchor.UpperRight };
         centerStyle = new GUIStyle(labelStyle) { alignment = TextAnchor.UpperCenter };
@@ -282,6 +295,9 @@ public class GameHUD : MonoBehaviour
             }
         }
 
+        if (settingsOpen) { DrawSettings(); return; }
+        if (!showBackpack && manager.State == GameState.Playing)
+            DrawMineInfo(manager.CurrentLevel);
         if (showBackpack && manager.State == GameState.Playing)
             DrawBackpack(manager);
 
@@ -334,6 +350,9 @@ public class GameHUD : MonoBehaviour
         if (manager.State == GameState.Paused &&
             GUI.Button(new Rect(centerX - 120f, y + 112f, 240f, 44f), "返回起點（手把 X）", buttonStyle))
             Rescue(manager);
+        if (manager.State == GameState.Paused &&
+            GUI.Button(new Rect(centerX - 120f, y + 168f, 240f, 44f), "遊戲設定（S / 手把 Y）", buttonStyle))
+            OpenSettings();
     }
 
     private void DrawStats(GameManager manager)

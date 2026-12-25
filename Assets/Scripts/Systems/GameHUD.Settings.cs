@@ -1,0 +1,145 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+public partial class GameHUD
+{
+    private bool settingsOpen;
+    private int selection;
+    private static readonly string[] OptionNames = { "遊戲音量", "滑鼠靈敏度", "手把靈敏度", "出口指引" };
+    private PlayerController explorer;
+    private Machine exitPortal;
+    private LevelController trackedLevel;
+
+    private void OpenSettings()
+    {
+        selection = 0;
+        settingsOpen = true;
+    }
+
+    private void CloseSettings()
+    {
+        PlaySettings.Save();
+        settingsOpen = false;
+    }
+
+    private void Adjust(int direction)
+    {
+        PlaySettings.Apply(PlaySettings.Volume + (selection == 0 ? direction * 5 : 0),
+            PlaySettings.Mouse + (selection == 1 ? direction * 5 : 0),
+            PlaySettings.Stick + (selection == 2 ? direction * 5 : 0),
+            selection == 3 ? direction > 0 : PlaySettings.Guide);
+    }
+
+    private void SettingsInput(bool pausePressed)
+    {
+        var kb = Keyboard.current;
+        var pad = Gamepad.current;
+        if (pausePressed || kb?.enterKey.wasPressedThisFrame == true ||
+            pad?.buttonEast.wasPressedThisFrame == true || pad?.buttonSouth.wasPressedThisFrame == true)
+        {
+            CloseSettings();
+            return;
+        }
+        if (kb?.upArrowKey.wasPressedThisFrame == true || pad?.dpad.up.wasPressedThisFrame == true)
+            selection = (selection + OptionNames.Length - 1) % OptionNames.Length;
+        if (kb?.downArrowKey.wasPressedThisFrame == true || pad?.dpad.down.wasPressedThisFrame == true)
+            selection = (selection + 1) % OptionNames.Length;
+        if (kb?.leftArrowKey.wasPressedThisFrame == true || pad?.dpad.left.wasPressedThisFrame == true)
+            Adjust(-1);
+        if (kb?.rightArrowKey.wasPressedThisFrame == true || pad?.dpad.right.wasPressedThisFrame == true)
+            Adjust(1);
+        if (kb?.rKey.wasPressedThisFrame == true || pad?.buttonWest.wasPressedThisFrame == true)
+            PlaySettings.Defaults();
+    }
+
+    private void DrawSettings()
+    {
+        Fill(new Rect(0, 0, VW, VH), new Color(0, 0, 0, .72f));
+        float width = Mathf.Min(460, VW - 20);
+        float x = (VW - width) / 2, y = VH / 2 - 174;
+        Fill(new Rect(x, y, width, 348), new Color(.045f,.085f,.13f,.98f));
+        Fill(new Rect(x, y, width, 4), new Color(1f,.76f,.36f));
+        GUI.Label(new Rect(x, y + 10, width, 38), "遊戲設定", bigStyle);
+        for (int i = 0; i < OptionNames.Length; i++)
+        {
+            float top = y + 56 + i * 48;
+            if (selection == i)
+                Fill(new Rect(x + 8, top, width - 16, 42), new Color(.14f,.32f,.36f));
+            GUI.Label(new Rect(x + 20, top + 8, width - 209, 28), OptionNames[i], labelStyle);
+            string value = i switch
+            {
+                0 => PlaySettings.Volume + "%",
+                1 => PlaySettings.Mouse + "%",
+                2 => PlaySettings.Stick + "%",
+                _ => PlaySettings.Guide ? "開啟" : "關閉"
+            };
+            GUI.Label(new Rect(x + width - 151, top + 8, 88, 28), value, centerStyle);
+            if (GUI.Button(new Rect(x + width - 197, top + 4, 44, 34), "-", buttonStyle))
+            {
+                selection = i;
+                Adjust(-1);
+            }
+            if (GUI.Button(new Rect(x + width - 61, top + 4, 44, 34), "+", buttonStyle))
+            {
+                selection = i;
+                Adjust(1);
+            }
+        }
+        GUI.Label(new Rect(x, y + 252, width, 26), "方向鍵上下選擇，左右調整", centerStyle);
+        if (GUI.Button(new Rect(x + 14, y + 288, width / 2 - 20, 42), "恢復預設（R / X）", buttonStyle))
+            PlaySettings.Defaults();
+        if (GUI.Button(new Rect(x + width / 2 + 6, y + 288, width / 2 - 20, 42), "儲存返回（Esc / B）", buttonStyle))
+            CloseSettings();
+    }
+
+    public static string Bearing(float angle)
+    {
+        if (Mathf.Abs(angle) <= 15) return "正前方";
+        if (Mathf.Abs(angle) >= 165) return "正後方";
+        return (angle < 0 ? "左轉 " : "右轉 ") + Mathf.RoundToInt(Mathf.Abs(angle)) + "°";
+    }
+
+    private void DrawMineInfo(LevelController level)
+    {
+        if (level == null) return;
+        if (trackedLevel != level)
+        {
+            trackedLevel = level;
+            explorer = Object.FindAnyObjectByType<PlayerController>();
+            exitPortal = null;
+            foreach (var machine in Object.FindObjectsByType<Machine>())
+                if (machine.IsLobbyExit) { exitPortal = machine; break; }
+        }
+        if (explorer == null) return;
+        float center = VW / 2;
+        if (explorer.IsMining)
+        {
+            Fill(new Rect(center - 72, VH / 2 + 30, 144, 8), Color.black);
+            Fill(new Rect(center - 71, VH / 2 + 31, 142 * explorer.MiningProgress, 6), new Color(1,.76f,.36f));
+        }
+        float y = VH * .30f;
+        void Line(string text, Color accent)
+        {
+            Fill(new Rect(VW - 249, y, 232, 32), new Color(.03f,.06f,.1f,.88f));
+            Fill(new Rect(VW - 249, y, 4, 32), accent);
+            GUI.Label(new Rect(VW - 244, y + 4, 223, 26), text, centerStyle);
+            y += 35;
+        }
+        if (PlaySettings.Guide && exitPortal != null)
+        {
+            Vector3 offset = exitPortal.transform.position - explorer.transform.position;
+            float distance = offset.magnitude;
+            offset.y = 0;
+            float angle = Vector3.SignedAngle(explorer.transform.forward, offset, Vector3.up);
+            string heading = distance < 2 ? "附近" : Bearing(angle);
+            Line($"大廳入口　{heading}　{distance:0} m", new Color(.78f,.56f,1f));
+        }
+        if (level.Gas != null && level.Gas.isActiveAndEnabled)
+        {
+            float seconds = level.Gas.SecondsRemaining;
+            bool safe = SafeZone.PlayerInside;
+            Line(safe ? "安全區　毒氣消退中" : $"距中毒約 {Mathf.CeilToInt(seconds)} 秒",
+                !safe && seconds <= 15 ? new Color(1f,.36f,.22f) : new Color(.35f,.84f,.67f));
+        }
+    }
+}
