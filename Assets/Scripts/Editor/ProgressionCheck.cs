@@ -77,6 +77,11 @@ public static class ProgressionCheck
     static void CheckBurial(int count, OreData gold, int goldCount)
     {
         var parts = UnityEngine.Object.FindObjectsByType<Minable>();
+        var healthField = typeof(Minable).GetField("voxelHealth",
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        int Entries(Minable p) => ((System.Collections.IDictionary)healthField.GetValue(p)).Count;
+        Check(parts.Where(p => p.IsVoxelChunk).All(p => Entries(p) == 0),
+            "Intact mine needs zero individual health records");
         int hidden = parts.Sum(p => p.BuriedCount);
         Check(hidden == count && !parts.Any(p => p.Mineral != null), $"Covered deposits {hidden}/{count}");
         var inactive = UnityEngine.Object.FindObjectsByType<Minable>(FindObjectsInactive.Include);
@@ -87,10 +92,32 @@ public static class ProgressionCheck
         foreach (var part in parts)
             if (part.ClosestCover(Vector3.zero, gold, ref best, ref point)) chunk = part;
         Check(chunk != null, "Prospector finds gold");
-        chunk.Hit(5, point, Vector3.up);
+        chunk.Hit(1, point, Vector3.up);
+        Check(Entries(chunk) == 1 && chunk.MiningProgress > 0 && chunk.MiningProgress < 1, "Partial damage shows progress");
+        chunk.StopMining();
+        chunk.Hit(4, point, Vector3.up);
         var revealed = UnityEngine.Object.FindObjectsByType<Minable>().Single(p => p.Mineral == gold);
-        Check(revealed.transform.position.y < point.y && parts.Sum(p => p.BuriedCount) == count - 1,
+        Check(Entries(chunk) == 0 && revealed.transform.position.y < point.y && parts.Sum(p => p.BuriedCount) == count - 1,
             "Breaking cover reveals exactly one ore below");
+
+        var filter = chunk.GetComponent<MeshFilter>();
+        var collider = chunk.GetComponent<MeshCollider>();
+        var mesh = filter.sharedMesh;
+        int vertices = mesh.vertexCount;
+        // Pick another intact cell from the authored grid in this chunk.
+        var cells = new SerializedObject(chunk).FindProperty("voxelPositions");
+        for (int i = 0; i < cells.arraySize; i++)
+        {
+            var local = (Vector3)cells.GetArrayElementAtIndex(i).vector3IntValue + Vector3.one * .5f;
+            var target = chunk.transform.TransformPoint(local);
+            if ((target - point).sqrMagnitude < 2f) continue;
+            chunk.Hit(5, target);
+            Check(mesh == filter.sharedMesh && mesh == collider.sharedMesh && mesh.vertexCount < vertices,
+                "Second break reuses chunk mesh and updates collider");
+            return;
+        }
+        throw new Exception("No second stone to test");
+
     }
 
     static IEnumerator Play()
@@ -102,6 +129,21 @@ public static class ProgressionCheck
         var gold = AssetDatabase.LoadAssetAtPath<OreData>("Assets/DataAsset/gold.asset");
         Check(game.Debt == 4500 && game.NextUpgradeCost == 180 && gold.SellPrice == 140, "Economy defaults");
         CheckBurial(8, gold, 1);
+        var display = UnityEngine.Object.FindAnyObjectByType<GameplayHUD>();
+        void RefreshCounters()
+        {
+            display.SetMoney(1234);
+            display.SetOreCount(25);
+            display.SetPoisonNormalized(.15f);
+        }
+        RefreshCounters();
+        long allocated = GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 0; i < 1000; i++) RefreshCounters();
+        long bytes = GC.GetAllocatedBytesForCurrentThread() - allocated;
+        Check(bytes == 0, $"1000 unchanged HUD counter updates allocated {bytes} bytes");
+        display.SetMoney(game.Money);
+        display.SetOreCount(game.Inventory.TotalCount);
+        display.SetPoisonNormalized(0f);
         var player = UnityEngine.Object.FindAnyObjectByType<PlayerController>();
         PlaySettings.Apply(-10, 10, 290, false);
         Check(PlaySettings.Volume == 0 && PlaySettings.Mouse == 25 && PlaySettings.Stick == 250 &&

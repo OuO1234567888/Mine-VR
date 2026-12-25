@@ -4,6 +4,30 @@ Unity 3D 虛擬實境應用 課程專題｜第五組
 
 一款支援鍵鼠和一般手把的第一人稱挖礦遊戲：玩家是向「金脈集團」借錢創業失敗的欠債者，被迫進入自動化礦坑，挖掘礦石、把礦物換成錢，一步步還清債務。
 
+## 第八批｜採礦效能、回歸測試與 Windows 打包
+
+- 完整石塊共用預設耐久，受損才建立個別紀錄，擊破就移除。同一區塊重複採掘會沿用執行期網格並重新指定碰撞體。探礦時每個區塊只讀一次座標轉換矩陣。
+- 金錢、背包數量與毒氣百分比只在顯示值改變時產生新字串。毒氣條仍按實際比例更新。
+- 玩家請完整解壓縮 ZIP，保留所有檔案及資料夾，開啟 `Mine-VR.exe`。使用鍵鼠或一般手把。
+
+### 重新驗證與打包
+
+關閉同一專案的 Unity 編輯器，在專案根目錄使用 Windows PowerShell 或 PowerShell 7。每個步驟失敗時先查看對應紀錄。建置和解壓縮測試放在 Git 忽略的 Builds 目錄。
+
+```powershell
+$unity = 'C:\Program Files\Unity\Hub\Editor\6000.4.2f1\Editor\Unity.exe'
+$out = "$PWD\Builds\Win64-$(Get-Date -Format yyyyMMdd-HHmmss)"
+New-Item -ItemType Directory -Path $out | Out-Null
+$argsBase = "-batchmode -nographics -projectPath `"$PWD`""
+$test = Start-Process $unity -ArgumentList "$argsBase -executeMethod ProgressionCheck.Run -logFile `"$PWD\Builds\play.log`"" -Wait -PassThru
+if ($test.ExitCode -ne 0 -or !(Select-String Builds/play.log -SimpleMatch '[Progression] PASS' -Quiet)) { throw 'Play Mode failed' }
+$build = Start-Process $unity -ArgumentList "$argsBase -quit -buildTarget Win64 -buildWindows64Player `"$out\Mine-VR.exe`" -logFile `"$PWD\Builds\build.log`"" -Wait -PassThru
+if ($build.ExitCode -ne 0) { throw 'Build failed' }
+.\Tools\CheckPackage.ps1 -BuildDirectory $out
+```
+
+編輯器測試涵蓋六場景流程、虛擬按鍵與手把、採掘、交易、毒氣、存讀檔、成就、事件與結算。打包工具排除 Unity 除錯備份，從 ZIP 解壓後以 `-batchmode -mineCheck` 啟動，從主選單進入教學，再直接載入大廳和三座礦坑，檢查四個採礦場景的覆岩破壞。測試使用獨立存檔。交付前仍建議用實體手把與鍵鼠確認操作、畫面和音效。
+
 ## 第七批｜尋礦、成就與結算
 
 - 每次進入礦坑，原有礦種與數量保持不變，位置會重新抽選。依右側探礦提示走近，瞄準黃點挖開表面石塊，再挖露出的礦石。Level2 在繳交量加背包金礦未達 5 顆前，探礦器會優先找金礦。

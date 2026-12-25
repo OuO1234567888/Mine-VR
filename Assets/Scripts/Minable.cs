@@ -213,7 +213,10 @@ public partial class Minable : MonoBehaviour
 
         activeCrackVoxel = voxel;
         hasActiveCrackVoxel = true;
-        int currentHealth = voxelHealth[voxel] - damage;
+        // Intact cells use maxHealth implicitly. Only damaged stone needs an entry.
+        if (!voxelHealth.TryGetValue(voxel, out int currentHealth))
+            currentHealth = maxHealth;
+        currentHealth -= damage;
         voxelHealth[voxel] = currentHealth;
 
         PlayMiningEffect(hitPoint);
@@ -308,9 +311,6 @@ public partial class Minable : MonoBehaviour
         voxelHealth = new Dictionary<Vector3Int, int>();
         voxelCracks = new Dictionary<Vector3Int, GameObject>();
 
-        foreach (Vector3Int voxel in remainingVoxels)
-            voxelHealth.Add(voxel, maxHealth);
-
         if (voxelMeshFilter == null)
             voxelMeshFilter = GetComponent<MeshFilter>();
         if (voxelMeshRenderer == null)
@@ -348,21 +348,23 @@ public partial class Minable : MonoBehaviour
             index++;
         }
 
-        Mesh mesh = new Mesh();
-        mesh.name = "MineableStoneChunk";
-        mesh.indexFormat = IndexFormat.UInt32;
-        mesh.CombineMeshes(combines, true, true);
-
-        Mesh previousRuntimeMesh = runtimeGeneratedMesh;
+        // Detach before modifying physics geometry. Never clear the authored asset.
         voxelMeshCollider.sharedMesh = null;
+        Mesh mesh = Application.isPlaying ? runtimeGeneratedMesh : null;
+        if (mesh == null)
+        {
+            mesh = new Mesh { name = "MineableStoneChunk", indexFormat = IndexFormat.UInt32 };
+            if (Application.isPlaying) runtimeGeneratedMesh = mesh;
+        }
+        else
+        {
+            mesh.Clear();
+        }
+        mesh.CombineMeshes(combines, true, true);
         voxelMeshFilter.sharedMesh = mesh;
         voxelMeshCollider.sharedMesh = mesh;
         voxelMeshRenderer.enabled = true;
         voxelMeshCollider.enabled = true;
-        runtimeGeneratedMesh = mesh;
-
-        if (Application.isPlaying && previousRuntimeMesh != null)
-            Destroy(previousRuntimeMesh);
     }
 
     private void SetVoxelCrack(Vector3Int voxel, float progress)

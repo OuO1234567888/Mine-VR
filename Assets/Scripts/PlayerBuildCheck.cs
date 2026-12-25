@@ -1,0 +1,73 @@
+using System;
+using System.Collections;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+// Opt-in standalone smoke test. Batch mode isolates saves from the real player.
+public sealed class PlayerBuildCheck : MonoBehaviour
+{
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+    private bool failed;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void Boot()
+    {
+        if (!Application.isBatchMode ||
+            Array.IndexOf(Environment.GetCommandLineArgs(), "-mineCheck") < 0) return;
+        var runner = new GameObject(nameof(PlayerBuildCheck));
+        DontDestroyOnLoad(runner);
+        runner.AddComponent<PlayerBuildCheck>();
+    }
+
+    private void Awake()
+    {
+        Application.logMessageReceived += Record;
+        Invoke(nameof(Timeout), 90f);
+    }
+
+    private void Record(string message, string stack, LogType type)
+    {
+        if (type is LogType.Error or LogType.Exception or LogType.Assert) failed = true;
+    }
+
+    private void Timeout() => Application.Quit(1);
+
+    private IEnumerator Start()
+    {
+        yield return null;
+        if (SceneManager.GetActiveScene().name != "MainMenu")
+        {
+            Application.Quit(1);
+            yield break;
+        }
+        FindAnyObjectByType<MainMenuUI>().StartGame();
+        foreach (string scene in new[] { "Tutorial", "Lobby", "Level1", "Level2", "Level3" })
+        {
+            if (scene != "Tutorial") yield return SceneManager.LoadSceneAsync(scene);
+            while (SceneManager.GetActiveScene().name != scene ||
+                   !SceneManager.GetSceneByName("MainMenu").isLoaded) yield return null;
+            yield return null;
+            if (scene != "Lobby")
+            {
+                float best = float.PositiveInfinity;
+                Vector3 point = default;
+                Minable stone = null;
+                foreach (var part in FindObjectsByType<Minable>())
+                    if (part.ClosestCover(Vector3.zero, null, ref best, ref point)) stone = part;
+                if (stone == null) failed = true;
+                else
+                {
+                    int before = stone.BuriedCount;
+                    stone.Hit(5, point, Vector3.up);
+                    if (stone.BuriedCount != before - 1 || stone.GetComponent<MeshCollider>().sharedMesh == null)
+                        failed = true;
+                }
+            }
+            yield return null;
+            Debug.Log("[PlayerCheck] Loaded " + scene);
+        }
+        Debug.Log(failed ? "[PlayerCheck] FAIL" : "[PlayerCheck] PASS");
+        Application.Quit(failed ? 1 : 0);
+    }
+#endif
+}

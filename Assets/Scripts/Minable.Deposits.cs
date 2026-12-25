@@ -47,7 +47,6 @@ public partial class Minable
                 Vector3Int cell = Vector3Int.FloorToInt(ore.transform.localPosition);
                 var key = new Vector2Int(Mathf.FloorToInt(cell.x / 8f), Mathf.FloorToInt(cell.z / 8f));
                 if (!chunks.TryGetValue(key, out var stone) || !stone.remainingVoxels.Add(cell)) continue;
-                stone.voxelHealth[cell] = stone.maxHealth;
                 changed.Add(stone);
             }
         }
@@ -97,10 +96,12 @@ public partial class Minable
     public bool ClosestCover(Vector3 origin, OreData wanted, ref float best, ref Vector3 point)
     {
         bool found = false;
+        if (buried.Count == 0) return false;
+        var toWorld = transform.localToWorldMatrix;
         foreach (var pair in buried)
         {
             if (wanted != null && pair.Value.Mineral != wanted) continue;
-            Vector3 cover = CenterOf(pair.Key + Vector3Int.up);
+            Vector3 cover = toWorld.MultiplyPoint3x4(((Vector3)pair.Key + new Vector3(.5f, 1.5f, .5f)) * voxelSize);
             float distance = (cover - origin).sqrMagnitude;
             if (distance >= best) continue;
             point = cover;

@@ -24,6 +24,9 @@ public sealed class GameplayHUD : MonoBehaviour
     [SerializeField] private PoisonVeil poisonVeil;
     private float blackoutStarted = -1f;
     private float exposureFraction;
+    private int displayedPoison = -1;
+    private int? displayedMoney;
+    private int? displayedOre;
     public bool InBlackout => blackoutStarted >= 0f;
     public bool ReadyForDeathPanel => InBlackout && Time.unscaledTime - blackoutStarted >= 0.65f;
 
@@ -108,16 +111,33 @@ public sealed class GameplayHUD : MonoBehaviour
     public void SetPoisonNormalized(float exposure)
     {
         float fraction = Mathf.Clamp01(exposure);
+        if (displayedPoison >= 0 && fraction == exposureFraction) return;
         exposureFraction = fraction;
         poisonFill.anchorMax = new Vector2(fraction, 1f);
-        poisonPercent.text = Mathf.RoundToInt(fraction * 100f) + "%";
+        int percent = Mathf.RoundToInt(fraction * 100f);
+        if (percent != displayedPoison)
+        {
+            displayedPoison = percent;
+            poisonPercent.text = percent + "%";
+        }
         poisonColor.color = fraction >= 0.8f ? HighExposure :
             fraction >= 0.5f ? ElevatedExposure : LowExposure;
     }
 
     public void SetObjective(string description) => objective.text = description;
-    public void SetMoney(int balance) => money.text = balance.ToString("N0");
-    public void SetOreCount(int carried) => oreCount.text = carried.ToString("N0");
+    public void SetMoney(int balance)
+    {
+        if (displayedMoney == balance) return;
+        displayedMoney = balance;
+        money.text = balance.ToString("N0");
+    }
+
+    public void SetOreCount(int carried)
+    {
+        if (displayedOre == carried) return;
+        displayedOre = carried;
+        oreCount.text = carried.ToString("N0");
+    }
 
     // Pass an empty string when leaving an interactable to clear its prompt.
     public void SetInteractionHint(string message) => interactionHint = message;
