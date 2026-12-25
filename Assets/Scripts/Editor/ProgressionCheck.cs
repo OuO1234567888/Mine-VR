@@ -138,18 +138,58 @@ public static class ProgressionCheck
         Portal("@last").Interact();
         while (!Ready("Level3")) yield return null;
         Check(GasSource.ActiveCount == 2, "Valve remains sealed after lobby visit");
+        game.CollectOre(gold, 7);
+        int savedMoney = game.Money;
+        Check(game.SaveRun() && GameManager.HasSave, "Write save");
+        game.ResetRun();
+        SceneManager.LoadScene("MainMenu");
+        while (!Ready("MainMenu")) yield return null;
+        var menu = UnityEngine.Object.FindAnyObjectByType<MainMenuUI>();
+        menu.StartGame();
+        menu.QuitGame();
+        menu.StartGame();
+        Check(GameManager.HasSave && game.Inventory.TotalCount == 0, "Cancel overwrite");
+        menu.StartGame();
+        while (!Ready("Level3")) yield return null;
+        Check(game.Money == savedMoney && game.Inventory.Count(gold) == 7 && game.DeliveredCount(3) == 5 &&
+              game.EquipmentLevel == 3 && game.HasCompletedLevel(3) && GasSource.ActiveCount == 2,
+              "Menu restores inventory, progress and valves");
         foreach (var source in UnityEngine.Object.FindObjectsByType<GasSource>())
             source.Seal();
         Check(GasSource.ActiveCount == 0, "Valves sealed");
         Portal("Lobby").Interact();
         while (!Ready("Lobby")) yield return null;
+        Check(game.SaveRun(), "Save in lobby");
+        game.ResetRun();
+        SceneManager.LoadScene("MainMenu");
+        while (!Ready("MainMenu")) yield return null;
+        menu = UnityEngine.Object.FindAnyObjectByType<MainMenuUI>();
+        menu.StartGame();
+        menu.StartGame();
+        while (!Ready("Lobby")) yield return null;
+        Check(game.LastMineScene == "Level3" && game.HasCompletedLevel(3), "Restore lobby");
         game.AddMoney(game.Debt);
         game.RepayDebt(0);
         yield return null;
+        Check(!GameManager.HasSave, "Finished game no longer offered");
         Check(game.State == GameState.Victory && game.HasCompletedLevel(4) && TutorialCompleteUI.ConsumesInput, "Victory");
         UnityEngine.Object.FindAnyObjectByType<TutorialCompleteUI>().RetryTutorial();
         while (!Ready("Tutorial")) yield return null;
         Check(game.HighestLevelReached == 1 && game.DeliveredCount(3) == 0 && game.Debt > 0 &&
               !game.TutorialCompleted && game.EquipmentLevel == 1, "New run");
+        game.CollectOre(gold, 2);
+        Check(game.SaveRun(), "Save before overwrite");
+        game.ResetRun();
+        SceneManager.LoadScene("MainMenu");
+        while (!Ready("MainMenu")) yield return null;
+        menu = UnityEngine.Object.FindAnyObjectByType<MainMenuUI>();
+        menu.StartGame();
+        menu.QuitGame();
+        menu.QuitGame();
+        while (!Ready("Tutorial")) yield return null;
+        yield return null;
+        game.ResetRun();
+        Check(game.TryContinue(out string savedScene) && savedScene == "Tutorial" &&
+              game.TotalOreCollected == 0 && game.Inventory.TotalCount == 0, "Confirm overwrite");
     }
 }

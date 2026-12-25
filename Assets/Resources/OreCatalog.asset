@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c0316d503be4376b96b8c11d93b8a8e, type: 3}
+  m_Name: OreCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::OreCatalog
+  ores:
+  - {fileID: 11400000, guid: a0969c489e21b744680389991b90e2d7, type: 2}
+  - {fileID: 11400000, guid: e47f17db0277bf043b394c69b4ab7d25, type: 2}
+  - {fileID: 11400000, guid: b17c8cc31a440424f817eeadfc8403ec, type: 2}
+  - {fileID: 11400000, guid: 52eccb9326c03ef419d5cd45e57464ba, type: 2}
+  - {fileID: 11400000, guid: ce6e1bbb2e5da0044b1162ed5871118e, type: 2}
+  - {fileID: 11400000, guid: 48630c5ed53a4924d97089badb00ea69, type: 2}
+  - {fileID: 11400000, guid: 187e397c16e079a47809fc5194aca5ef, type: 2}
+  - {fileID: 11400000, guid: e095838ace2140a4cbc9907b5376131c, type: 2}

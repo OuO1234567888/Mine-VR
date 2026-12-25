@@ -16,7 +16,7 @@ public enum GameState
 /// 不需要手動放進場景：第一次有人用到 GameManager.Instance 時會自動建立。
 /// 想調整數值（債務、升級價格）的話，可在場景放一個空物件並掛上此腳本。
 /// </summary>
-public class GameManager : MonoBehaviour
+public partial class GameManager : MonoBehaviour
 {
     private static GameManager instance;
     private static bool quitting;
@@ -174,6 +174,7 @@ public class GameManager : MonoBehaviour
 
     private void OnApplicationQuit()
     {
+        SaveRun();
         quitting = true;
     }
 
@@ -186,6 +187,9 @@ public class GameManager : MonoBehaviour
     /// <summary>重新開始整場遊戲（回到主選單重玩時呼叫）。</summary>
     public void ResetRun()
     {
+        runActive = false;
+        previousJson = null;
+        nextSave = 0f;
         finalDebtLevelIndex = null;
         pendingLevel = upgradeTarget = deliveryTarget = 0;
         sealedValves.Clear();
@@ -247,6 +251,7 @@ public class GameManager : MonoBehaviour
 
     public void BeginLevel(LevelController level)
     {
+        runActive = true;
         CurrentLevel = level;
         if (level != null && !HasCompletedLevel(level.LevelIndex) &&
             (level.UpgradeTarget > 0 || level.DeliveryTarget > 0))
@@ -278,6 +283,7 @@ public class GameManager : MonoBehaviour
         if (State != GameState.Victory)
             PlayFeedback(completionSound);
         SetState(GameState.Victory);
+        SaveRun();
     }
 
     public void Pause()

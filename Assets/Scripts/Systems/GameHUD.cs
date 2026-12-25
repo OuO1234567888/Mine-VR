@@ -48,7 +48,7 @@ public class GameHUD : MonoBehaviour
 
     private void Update()
     {
-        if (TutorialCompleteUI.ConsumesInput) return;
+        if (SceneManager.GetActiveScene().name == MainMenuSceneName || TutorialCompleteUI.ConsumesInput) return;
         GameManager manager = GameManager.Instance;
 
         GameplayHUD hud = FindTeamHud();
@@ -179,7 +179,11 @@ public class GameHUD : MonoBehaviour
 
     private void BackToMenu(GameManager manager)
     {
-        Time.timeScale = 1f;
+        if (!manager.SaveRun())
+        {
+            manager.Pause();
+            return;
+        }
         manager.ResetRun();
         SceneManager.LoadScene(MainMenuSceneName);
     }
@@ -229,7 +233,7 @@ public class GameHUD : MonoBehaviour
 
     private void OnGUI()
     {
-        if (TutorialCompleteUI.ConsumesInput) return;
+        if (SceneManager.GetActiveScene().name == MainMenuSceneName || TutorialCompleteUI.ConsumesInput) return;
         if (!Application.isPlaying)
             return;
 

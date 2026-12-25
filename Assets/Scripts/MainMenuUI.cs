@@ -20,6 +20,30 @@ public class MainMenuUI : MonoBehaviour
 
     private AudioSource audioSource;
     private bool isLoading;
+    private enum MenuPage { Home, Save, Confirm }
+    private MenuPage page;
+    private string destination = GameplayScene;
+
+    private void SetPage(MenuPage next)
+    {
+        page = next;
+        var first = startButton.GetComponentInChildren<TMPro.TMP_Text>(true);
+        var second = menuPresentation.transform.Find("QuitButton");
+        if (second == null)
+        {
+            foreach (var button in menuPresentation.GetComponentsInChildren<Button>(true))
+                if (button.name == "QuitButton") second = button.transform;
+        }
+        if (second == null || first == null)
+        {
+            Debug.LogError("找不到主選單按鈕", this);
+            return;
+        }
+        var other = second.GetComponentInChildren<TMPro.TMP_Text>(true);
+        first.text = next == MenuPage.Home ? "開始遊戲" : next == MenuPage.Save ? "繼續遊戲" : "取消";
+        other.text = next == MenuPage.Home ? "離開遊戲" : next == MenuPage.Save ? "重新開始" : "確認覆蓋存檔";
+        startButton.Select();
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetSessionState()
@@ -154,6 +178,11 @@ public class MainMenuUI : MonoBehaviour
 
     private void Update()
     {
+        if (!isLoading && menuPresentation.activeInHierarchy && page != MenuPage.Home &&
+            ((UnityEngine.InputSystem.Keyboard.current?.escapeKey.wasPressedThisFrame ?? false) ||
+             (UnityEngine.InputSystem.Gamepad.current?.buttonEast.wasPressedThisFrame ?? false)))
+            SetPage(page == MenuPage.Confirm ? MenuPage.Save : MenuPage.Home);
+
         if (!isLoading &&
             EventSystem.current != null &&
             EventSystem.current.currentSelectedGameObject == null &&
@@ -182,6 +211,21 @@ public class MainMenuUI : MonoBehaviour
             return;
         }
 
+        if (page == MenuPage.Confirm)
+        {
+            SetPage(MenuPage.Save);
+            return;
+        }
+        if (page == MenuPage.Home && GameManager.HasSave)
+        {
+            SetPage(MenuPage.Save);
+            return;
+        }
+        if (page == MenuPage.Save && !GameManager.Instance.TryContinue(out destination))
+        {
+            startButton.GetComponentInChildren<TMPro.TMP_Text>(true).text = "讀檔失敗";
+            return;
+        }
         StartCoroutine(ConfirmChoice(true));
     }
 
@@ -194,8 +238,9 @@ public class MainMenuUI : MonoBehaviour
             return false;
         }
 
-        gameSessionStarted = replay;
         GameManager manager = GameManager.Instance;
+        if (!replay && manager.State != GameState.Victory && !manager.SaveRun()) return false;
+        gameSessionStarted = replay;
         manager.Resume();
         manager.ResetRun();
         SceneManager.LoadSceneAsync(destination, LoadSceneMode.Single);
@@ -204,8 +249,20 @@ public class MainMenuUI : MonoBehaviour
 
     public void QuitGame()
     {
-        if (!isLoading)
-            StartCoroutine(ConfirmChoice(false));
+        if (isLoading) return;
+        if (page == MenuPage.Save)
+        {
+            SetPage(MenuPage.Confirm);
+            return;
+        }
+        if (page == MenuPage.Confirm)
+        {
+            GameManager.Instance.ResetRun();
+            destination = GameplayScene;
+            StartCoroutine(ConfirmChoice(true));
+            return;
+        }
+        StartCoroutine(ConfirmChoice(false));
     }
 
     private IEnumerator ConfirmChoice(bool start)
@@ -222,7 +279,7 @@ public class MainMenuUI : MonoBehaviour
         {
             gameSessionStarted = true;
             Time.timeScale = 1f;
-            yield return SceneManager.LoadSceneAsync(GameplayScene);
+            yield return SceneManager.LoadSceneAsync(destination);
         }
         else
         {

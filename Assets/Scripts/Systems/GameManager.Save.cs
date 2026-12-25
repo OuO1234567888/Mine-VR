@@ -1,0 +1,159 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+public partial class GameManager
+{
+    [Serializable]
+    private class SaveData
+    {
+        public int version, money, debt, equipment, collected, sales, highest;
+        public int pending, upgrade, delivery, goldDelivered, finalLevel;
+        public string scene, lastMine;
+        public bool moved, notice, victory;
+        public int[] completed;
+        public string[] valves;
+        public List<OreStack> inventory;
+    }
+
+    [Serializable]
+    private struct OreStack
+    {
+        public string ore;
+        public int count;
+    }
+
+    // Batch tests must never open the player's save.
+    private static readonly string TestId = Guid.NewGuid().ToString("N");
+    private static string SavePath => Application.isBatchMode
+        ? Path.Combine(Application.temporaryCachePath, "mine-test-" + TestId + ".json")
+        : Path.Combine(Application.persistentDataPath, "mine-run.json");
+
+    private bool runActive;
+    private float nextSave;
+    private string previousJson;
+    private static bool IsMine(string name) => name is "Tutorial" or "Level1" or "Level2" or "Level3";
+
+    private void LateUpdate()
+    {
+        if (!runActive || Time.unscaledTime < nextSave) return;
+        nextSave = Time.unscaledTime + 10f;
+        SaveRun();
+    }
+
+    private void OnApplicationFocus(bool focused)
+    {
+        if (!focused) SaveRun();
+    }
+
+    private void OnApplicationPause(bool paused)
+    {
+        if (paused) SaveRun();
+    }
+
+    public bool SaveRun()
+    {
+        if (!runActive || State == GameState.LevelComplete) return false;
+        string scene = SceneManager.GetActiveScene().name;
+        if (!IsMine(scene) && scene != "Lobby") return false;
+
+        var data = new SaveData
+        {
+            version = 1, scene = scene, lastMine = LastMineScene, highest = HighestLevelReached,
+            money = Money, debt = Debt, equipment = EquipmentLevel, collected = TotalOreCollected,
+            sales = SellCount, moved = TutorialMoved, notice = TutorialNoticePending,
+            pending = pendingLevel, upgrade = upgradeTarget, delivery = deliveryTarget,
+            goldDelivered = DeliveredCount(3), finalLevel = finalDebtLevelIndex ?? 0,
+            completed = new List<int>(completedLevels).ToArray(),
+            valves = new List<string>(sealedValves).ToArray(),
+            inventory = new List<OreStack>(), victory = State == GameState.Victory
+        };
+        foreach (var pair in Inventory.Items)
+            data.inventory.Add(new OreStack { ore = pair.Key.name, count = pair.Value });
+
+        string json = JsonUtility.ToJson(data);
+        if (json == previousJson && File.Exists(SavePath)) return true;
+        try
+        {
+            string path = SavePath;
+            File.WriteAllText(path + ".tmp", json);
+            if (File.Exists(path)) File.Replace(path + ".tmp", path, path + ".bak");
+            else File.Move(path + ".tmp", path);
+            previousJson = json;
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+        {
+            Debug.LogWarning("無法儲存進度：" + ex.Message);
+            ShowMessage("存檔失敗，請檢查磁碟空間與權限");
+            return false;
+        }
+    }
+
+    private static SaveData ReadSave()
+    {
+        foreach (string path in new[] { SavePath, SavePath + ".bak" })
+        {
+            if (!File.Exists(path)) continue;
+            try
+            {
+                var data = JsonUtility.FromJson<SaveData>(File.ReadAllText(path));
+                if (data == null || data.version != 1 || data.completed == null ||
+                    data.inventory == null || data.valves == null || !IsMine(data.lastMine) ||
+                    (!IsMine(data.scene) && data.scene != "Lobby") || data.money < 0 ||
+                    data.debt < 0 || data.equipment < 1 || data.highest < 1 || data.highest > 4 ||
+                    data.goldDelivered < 0 || data.inventory.Exists(x => x.count <= 0 || string.IsNullOrEmpty(x.ore)))
+                    continue;
+                return data;
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException)
+            {
+                Debug.LogWarning("存檔讀取失敗：" + ex.Message);
+            }
+        }
+        return null;
+    }
+
+    public static bool HasSave => ReadSave() is { victory: false };
+
+    public bool TryContinue(out string scene)
+    {
+        scene = null;
+        var data = ReadSave();
+        if (data == null || data.victory || data.equipment > MaxEquipmentLevel ||
+            !Application.CanStreamedLevelBeLoaded(data.scene)) return false;
+
+        var catalog = Resources.Load<OreCatalog>("OreCatalog");
+        if (catalog == null || catalog.ores == null) return false;
+        var ores = new Dictionary<string, OreData>();
+        foreach (var ore in catalog.ores)
+            if (ore != null) ores[ore.name] = ore;
+        if (data.inventory.Exists(x => !ores.ContainsKey(x.ore))) return false;
+
+        ResetRun();
+        Money = data.money;
+        Debt = data.debt;
+        EquipmentLevel = data.equipment;
+        TotalOreCollected = data.collected;
+        SellCount = data.sales;
+        HighestLevelReached = data.highest;
+        LastMineScene = data.lastMine;
+        TutorialMoved = data.moved;
+        completedLevels.UnionWith(data.completed);
+        TutorialCompleted = HasCompletedLevel(1);
+        TutorialNoticePending = data.notice;
+        sealedValves.UnionWith(data.valves);
+        pendingLevel = data.pending;
+        upgradeTarget = data.upgrade;
+        deliveryTarget = data.delivery;
+        deliveredOre[3] = data.goldDelivered;
+        if (data.finalLevel > 0) finalDebtLevelIndex = data.finalLevel;
+        foreach (var stack in data.inventory) Inventory.Add(ores[stack.ore], stack.count);
+        scene = data.scene;
+        runActive = true;
+        RaiseStatsChanged();
+        return true;
+    }
+}
