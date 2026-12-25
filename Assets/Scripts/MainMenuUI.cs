@@ -279,7 +279,7 @@ public class MainMenuUI : MonoBehaviour
         {
             gameSessionStarted = true;
             Time.timeScale = 1f;
-            if (page != MenuPage.Save && OpeningCinematic.ShouldPlay)
+            if (page != MenuPage.Save && OpeningCinematic.ShouldPlay(replay: page == MenuPage.Confirm))
             {
                 audioSource.Stop();
                 var label = startButton.GetComponentInChildren<TMPro.TMP_Text>(true);
