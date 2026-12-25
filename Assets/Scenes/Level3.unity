@@ -82863,8 +82863,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 30, y: 8, z: 30}
-  m_Center: {x: 0, y: 4, z: 0}
+  m_Size: {x: 10, y: 8, z: 10}
+  m_Center: {x: 2.5, y: 2, z: 0}
 --- !u!23 &2139547625 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 4930682489532586144, guid: 7c67f3e06d38df34ba99e40fe56026a4, type: 3}

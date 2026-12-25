@@ -14141,7 +14141,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 6, y: 3, z: 6}
+  m_Size: {x: 6, y: 5, z: 6}
   m_Center: {x: 0, y: 1.2, z: 0}
 --- !u!1001 &619651575
 PrefabInstance:
@@ -24607,7 +24607,7 @@ MonoBehaviour:
   levelTitle: "\u4E2D\u7926\u5751"
   objective: 2
   isStartLevel: 1
-  openingMessage: "\u4E2D\u7926\u5751\u6709\u5206\u5C94\u7926\u9053\uFF0C\u8ACB\u7559\u610F\u6BD2\u6C23\u8207\u56DE\u7A0B\u6642\u9593\u3002"
+  openingMessage: "\u5DF2\u9032\u5165\u4E2D\u7926\u5751\u3002\u8ACB\u7559\u610F\u6BD2\u6C23\u8207\u56DE\u7A0B\u6642\u9593\u3002"
   entryPoint: {fileID: 272664641}
   gas: {fileID: 1576560463}
   transition: 1
@@ -28017,8 +28017,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 30, y: 8, z: 30}
-  m_Center: {x: 0, y: 4, z: 0}
+  m_Size: {x: 10, y: 10, z: 10}
+  m_Center: {x: 2.5, y: 3, z: 0}
 --- !u!1001 &1291110767
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -104,6 +104,10 @@ public class Machine : MonoBehaviour
 
                 case MachineType.Teleport:
                     string label = string.IsNullOrEmpty(targetLabel) ? targetScene : targetLabel;
+                    if (SceneManager.GetActiveScene().name == "Tutorial" && targetScene == "Lobby" && manager.TotalOreCollected < GameManager.TutorialOreRequired)
+                    {
+                        return $"先收集礦物再回大廳（{manager.TotalOreCollected}/{GameManager.TutorialOreRequired}）";
+                    }
                     if (IsSealedTutorial(manager, ResolveScene(manager)))
                         return label + "（教學礦坑已封閉）";
                     return manager.HighestLevelReached < requiredLevel
@@ -216,6 +220,13 @@ public class Machine : MonoBehaviour
         if (string.IsNullOrEmpty(scene))
         {
             Debug.LogWarning("Machine（Teleport）還沒指定 Target Scene。", this);
+            return;
+        }
+
+        if (SceneManager.GetActiveScene().name == "Tutorial" && scene == "Lobby" && manager.TotalOreCollected < GameManager.TutorialOreRequired)
+        {
+            manager.ShowMessage(
+                $"先收集礦物再回大廳（{manager.TotalOreCollected}/{GameManager.TutorialOreRequired}）");
             return;
         }
 

@@ -49,7 +49,9 @@ public class TutorialGuide : MonoBehaviour
             startPosition = player.position;
         }
 
-        if (!manager.TutorialMoved && Vector3.Distance(player.position, startPosition) >= moveDistance)
+        Vector3 moved = player.position - startPosition;
+        moved.y = 0f;
+        if (!manager.TutorialMoved && moved.magnitude >= moveDistance)
             manager.MarkTutorialMoved();
 
         if (manager.TutorialCompleted)
@@ -57,8 +59,8 @@ public class TutorialGuide : MonoBehaviour
         else if (!manager.TutorialMoved && manager.TotalOreCollected == 0)
             CurrentHint = "教學 1/3　用左搖桿（WASD）移動，右搖桿（滑鼠）轉視角";
         else if (manager.TotalOreCollected < GameManager.TutorialOreRequired)
-            CurrentHint = $"教學 2/3　依探礦提示先挖表層石頭，再挖下方礦物（{manager.TotalOreCollected}/{GameManager.TutorialOreRequired}）";
+            CurrentHint = $"教學 2/3　根據位置提示尋找礦物。接近時會出現橘色小點提示位置，按住滑鼠左鍵（手把 X）挖掘（{manager.TotalOreCollected}/{GameManager.TutorialOreRequired}）";
         else
-            CurrentHint = "教學 3/3　從紫色傳送點回交易大廳，在販賣機賣出礦物";
+            CurrentHint = "教學 3/3　靠近紫色傳送點回交易大廳，在販賣機賣出礦物";
     }
 }
