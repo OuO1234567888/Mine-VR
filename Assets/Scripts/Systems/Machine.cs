@@ -92,7 +92,7 @@ public class Machine : MonoBehaviour
                         : "按 E（手把 Y）開啟商店，升級至 Lv." + (manager.EquipmentLevel + 1) + "（$" + cost + "）";
 
                 case MachineType.RepayDebt:
-                    return manager.Debt <= 0 ? "債務已還清" : "按 E（手把 Y）還債（剩餘 $" + manager.Debt + "）";
+                    return manager.Debt <= 0 ? "債務已還清，繼續完成礦坑任務" : "按 E（手把 Y）還債（剩餘 $" + manager.Debt + "）";
 
                 case MachineType.CraftEquipment:
                     return GetCraftPrompt(manager);
