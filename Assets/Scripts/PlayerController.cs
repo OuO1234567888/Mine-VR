@@ -261,8 +261,9 @@ public class PlayerController : MonoBehaviour
         if (Time.time < nextMiningTime)
             return;
 
-        nextMiningTime = Time.time + miningInterval;
-        target.Hit(1, hit.point, hit.normal);
+        var manager = GameManager.Instance;
+        nextMiningTime = Time.time + miningInterval / manager.MiningSpeed;
+        target.Hit(manager.MiningDamage, hit.point, hit.normal);
     }
 
     private void StopCurrentMining()

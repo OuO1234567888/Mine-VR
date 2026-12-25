@@ -123,6 +123,20 @@ public partial class GameManager : MonoBehaviour
     public void AcknowledgeTutorialNotice() => TutorialNoticePending = false;
     public bool TutorialCompleted { get; private set; }
 
+    // 共用同一套倍率，保留各工具在 Inspector 設定的基礎傷害與間隔。
+    public static int DamageAt(int level) => level >= 5 ? 3 : level >= 3 ? 2 : 1;
+    public static float SpeedAt(int level) => level switch
+    {
+        >= 5 => 1.6f,
+        4 => 1.5f,
+        3 => 1.3f,
+        2 => 1.2f,
+        _ => 1f
+    };
+
+    public int MiningDamage => DamageAt(EquipmentLevel);
+    public float MiningSpeed => SpeedAt(EquipmentLevel);
+
     public int MaxEquipmentLevel
     {
         get { return upgradeCosts.Length + 1; }

@@ -80,6 +80,17 @@ public static class ProgressionCheck
         var game = GameManager.Instance;
         var gold = AssetDatabase.LoadAssetAtPath<OreData>("Assets/DataAsset/gold.asset");
         var player = UnityEngine.Object.FindAnyObjectByType<PlayerController>();
+        var ores = Resources.Load<OreCatalog>("OreCatalog").ores;
+        Check(ores.Length == 8 && ores.Distinct().Count() == 8 &&
+              ores.All(ore => ore != null && ore.SellPrice > 0) && ores.Contains(gold), "Eight priced ores");
+        int[] expectedHits = { 5, 5, 3, 3, 2 };
+        float[] speeds = { 1f, 1.2f, 1.3f, 1.5f, 1.6f };
+        for (int level = 1; level <= 5; level++)
+        {
+            int hits = Mathf.CeilToInt(5f / GameManager.DamageAt(level));
+            Check(hits == expectedHits[level - 1] && Mathf.Approximately(GameManager.SpeedAt(level), speeds[level - 1]),
+                "Mining curve Lv." + level);
+        }
         var start = player.transform.position;
         PlayerUtil.Teleport(player.transform, start + Vector3.down * 50);
         yield return null;
@@ -92,7 +103,7 @@ public static class ProgressionCheck
         Portal("Lobby").Interact();
         while (!Ready("Lobby")) yield return null;
         Check(Portal("Level1").Prompt.Contains("尚未解鎖"), "Level1 locked before sale");
-        game.SellAllOre();
+        Check(game.SellAllOre() == gold.SellPrice * 3, "Guide price matches sale");
         yield return null;
         Check(game.TutorialCompleted && game.State == GameState.Paused, "Tutorial results");
         UnityEngine.Object.FindAnyObjectByType<TutorialCompleteUI>().ContinueGame();
@@ -109,6 +120,7 @@ public static class ProgressionCheck
         Check(game.TryUpgradeEquipment(), "Buy Lv.3");
         game.Resume();
         yield return null;
+        Check(game.MiningDamage == 2 && Mathf.Approximately(game.MiningSpeed, 1.3f), "Upgrade applies mining stats");
         Check(game.HasCompletedLevel(2) && game.State == GameState.Playing, "Lobby upgrade");
         Portal("Level2").Interact();
         while (!Ready("Level2")) yield return null;

@@ -89,7 +89,7 @@
 
 ## 給其他組員的接口
 
-- **VR 互動（黃彥臻）**：VR 按鈕直接呼叫 `Machine.Interact()`；撿礦可改成手碰到 `OrePickup`，呼叫 `GameManager.Instance.CollectOre(ore, amount)`。想讓裝備等級影響挖礦力：`PickaxeHead` 的 damage 可改成 `GameManager.Instance.EquipmentLevel`。
+- **VR 互動（黃彥臻）**：VR 按鈕直接呼叫 `Machine.Interact()`；撿礦可改成手碰到 `OrePickup`，呼叫 `GameManager.Instance.CollectOre(ore, amount)`。`PlayerController` 和 `PickaxeHead` 已共用 `GameManager` 的採礦倍率，接入揮擊後請避免同時觸發兩條採礦路徑。
 - **UI**：訂閱 `GameManager.StatsChanged / MessageRaised / StateChanged`，毒氣條用 `GasSystem.GasChanged`，教學提示讀 `TutorialGuide.CurrentHint`；`GameHUD` 只是測試用，正式 UI 做好後可以拿掉。
 - **場景**：每個區域的「入口」是 `LevelController` 的 `Entry Point`（也是死亡重生位置），請隨場景調整。
 - **重新開始**：重新開始遊戲請呼叫 `GameManager.Instance.ResetRun()`，再重新載入場景。

@@ -21,6 +21,7 @@ public class GameHUD : MonoBehaviour
     private GameState lastState = GameState.Playing;
     private GameplayHUD teamHud;
     private bool showBackpack;
+    private readonly List<OreData> guide = new List<OreData>();
     private float nextHudSearch;
     private GUIStyle labelStyle;
     private GUIStyle bigStyle;
@@ -59,8 +60,22 @@ public class GameHUD : MonoBehaviour
         bool backpackPressed =
             (Keyboard.current != null && Keyboard.current.tabKey.wasPressedThisFrame) ||
             (Gamepad.current != null && Gamepad.current.selectButton.wasPressedThisFrame);
-        if (backpackPressed)
+        if (backpackPressed && manager.State == GameState.Playing)
+        {
             showBackpack = !showBackpack;
+            if (showBackpack)
+            {
+                guide.Clear();
+                var catalog = Resources.Load<OreCatalog>("OreCatalog");
+                if (catalog != null)
+                    foreach (var ore in catalog.ores)
+                        if (ore != null && !guide.Contains(ore)) guide.Add(ore);
+                foreach (var pair in manager.Inventory.Items)
+                    if (!guide.Contains(pair.Key)) guide.Add(pair.Key);
+                guide.Sort((a, b) => a.SellPrice.CompareTo(b.SellPrice));
+            }
+        }
+        if (manager.State != GameState.Playing) showBackpack = false;
 
         // 暫停：Esc 或手把 Start（PlayerController 也用這兩個鍵解鎖滑鼠，剛好一起生效）
         bool pausePressed =
@@ -339,35 +354,45 @@ public class GameHUD : MonoBehaviour
         GUI.Label(new Rect(x, y, 320f, Mathf.Max(24f, rightStyle.CalcHeight(new GUIContent(packText), 320f))), packText, rightStyle);
     }
 
-    /// <summary>背包面板：每種礦物的數量與小計，最下面是全部賣掉的總價值。</summary>
+    private static void Fill(Rect rect, Color tint)
+    {
+        Color old = GUI.color;
+        GUI.color = tint;
+        GUI.DrawTexture(rect, Texture2D.whiteTexture);
+        GUI.color = old;
+    }
+
     private void DrawBackpack(GameManager manager)
     {
-        List<KeyValuePair<OreData, int>> items = new List<KeyValuePair<OreData, int>>(manager.Inventory.Items);
-        items.Sort((a, b) => b.Key.SellPrice.CompareTo(a.Key.SellPrice));
-
-        float x = 16f;
-        float y = VH * 0.3f;
-        float width = 320f;
-        float height = 64f + Mathf.Max(1, items.Count) * 24f;
-        GUI.Box(new Rect(x - 8f, y - 8f, width + 16f, height), "");
-
-        GUI.Label(new Rect(x, y, width, 24f), "背包（Tab 關閉）　共 " + manager.Inventory.TotalCount + " 個", labelStyle);
-        y += 28f;
-
-        if (items.Count == 0)
+        float width = Mathf.Min(408f, VW - 32f);
+        float row = Mathf.Min(30f, (VH - 166f) / Mathf.Max(1, guide.Count));
+        float height = 150f + row * guide.Count;
+        float x = 24f, y = Mathf.Max(12f, (VH - height) / 2f);
+        Fill(new Rect(x - 10, y - 8, width + 12, height), new Color(.04f,.08f,.12f,.96f));
+        Fill(new Rect(x - 10, y - 8, width + 12, 3), new Color(1f,.76f,.36f));
+        GUI.Label(new Rect(x, y, width, 26), $"礦物圖鑑　背包共 {manager.Inventory.TotalCount} 個", labelStyle);
+        y += 28;
+        GUI.Label(new Rect(x, y, width, 26),
+            $"裝備 Lv.{manager.EquipmentLevel}　每擊 {manager.MiningDamage} 點　速度 {manager.MiningSpeed:0%}", labelStyle);
+        y += 32;
+        void DrawRow(string name, string price, string count, string sum)
         {
-            GUI.Label(new Rect(x, y, width, 24f), "空的，去挖點礦吧", labelStyle);
-            y += 24f;
+            GUI.Label(new Rect(x, y, width * .31f, row), name, labelStyle);
+            GUI.Label(new Rect(x + width * .31f, y, width * .19f, row), price, rightStyle);
+            GUI.Label(new Rect(x + width * .51f, y, width * .16f, row), count, rightStyle);
+            GUI.Label(new Rect(x + width * .68f, y, width * .29f, row), sum, rightStyle);
+            y += row;
         }
-
-        foreach (KeyValuePair<OreData, int> pair in items)
+        DrawRow("礦物", "單價", "持有", "小計");
+        foreach (var ore in guide)
         {
-            GUI.Label(new Rect(x, y, width, 24f),
-                pair.Key.DisplayName + " x" + pair.Value + "　$" + pair.Key.SellPrice * pair.Value, labelStyle);
-            y += 24f;
+            int count = manager.Inventory.Count(ore);
+            if (count > 0) Fill(new Rect(x, y, width - 8, row), new Color(.12f,.43f,.4f,.42f));
+            DrawRow(ore.DisplayName, $"${ore.SellPrice}", count.ToString(), $"${ore.SellPrice * count:N0}");
         }
-
-        GUI.Label(new Rect(x, y + 4f, width, 24f), "全部賣出可得 $" + manager.Inventory.GetTotalValue(), labelStyle);
+        y += 6;
+        GUI.Label(new Rect(x, y, width, 26), $"出售總額　${manager.Inventory.GetTotalValue():N0}", labelStyle);
+        GUI.Label(new Rect(x, y + 24, width, 24), "Tab / Select 關閉　遊戲仍在進行", labelStyle);
     }
 
     private void DrawObjective(GameManager manager)

@@ -15,7 +15,7 @@ public class PickaxeHead : MonoBehaviour
 
     void Update()
     {
-        speed = (transform.position - lastPos).magnitude / Time.deltaTime;
+        speed = Time.deltaTime > 0f ? (transform.position - lastPos).magnitude / Time.deltaTime : 0f;
         lastPos = transform.position;
     }
 
@@ -34,11 +34,12 @@ public class PickaxeHead : MonoBehaviour
     void TryHit(Minable minable, Vector3 hitPoint)
     {
         if (speed < minSwingSpeed) return;                  // 只有快速揮動才算挖
-        if (Time.time - lastHitTime < hitCooldown) return;  // 避免一下重複計算
-
         if (minable == null) return;
+        var manager = GameManager.Instance;
+        if (manager.State != GameState.Playing || Time.time - lastHitTime < hitCooldown / manager.MiningSpeed)
+            return;
 
         lastHitTime = Time.time;
-        minable.Hit(damage, hitPoint);
+        minable.Hit(damage * manager.MiningDamage, hitPoint);
     }
 }

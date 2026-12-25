@@ -66,7 +66,8 @@ public sealed class ShopUI : MonoBehaviour
         if (price < 0) return "這身裝備已經升到頂了，我這裡沒有更高階的零件啦。";
         if (manager.Money < price)
             return $"還差 ${price - manager.Money:N0}。有礦材就放上櫃檯，看看能換多少。";
-        return $"這次整備要 ${price:N0}。升一級，下礦時毒氣就會累積得慢一些。";
+        int next = manager.EquipmentLevel + 1;
+        return $"升級後每擊 {GameManager.DamageAt(next)} 點，採礦速度 {GameManager.SpeedAt(next):0%}，毒氣累積更慢。";
     }
 
     private void Refresh()
