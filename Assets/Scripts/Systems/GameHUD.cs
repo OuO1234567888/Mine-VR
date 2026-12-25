@@ -137,7 +137,9 @@ public class GameHUD : MonoBehaviour
         else
         {
             // 不在關卡裡（例如交易大廳）
-            hud.SetObjective("交易大廳：賣礦、升級裝備，再選一個礦坑出發");
+            hud.SetObjective(manager.TutorialCompleted
+                ? "交易大廳：賣礦、升級裝備，再選一個礦坑出發"
+                : $"收集礦物 {Mathf.Min(manager.TotalOreCollected, GameManager.TutorialOreRequired)}/{GameManager.TutorialOreRequired}　賣出礦物 {Mathf.Min(1, manager.SellCount)}/1");
             hud.SetPoisonNormalized(0f);
         }
 

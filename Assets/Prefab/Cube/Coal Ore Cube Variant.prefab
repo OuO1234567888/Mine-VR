@@ -187,10 +187,6 @@ PrefabInstance:
       value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 900000000000000001, guid: 912828922e90f75428188d109654fcdf, type: 3}
-      propertyPath: dropPrefab
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 900000000000000001, guid: 912828922e90f75428188d109654fcdf, type: 3}
       propertyPath: breakParticlePrefab
       value: 
       objectReference: {fileID: 6609916595892474085, guid: 5c84bec5366e14b4cb299cf0c2e660f9, type: 3}

@@ -237,6 +237,9 @@ public class Machine : MonoBehaviour
             return;
         }
 
+        if (scene == "Lobby" && manager.CurrentLevel != null)
+            manager.CurrentLevel.DepositDeliveryOre(manager);
+
         manager.ShowMessage("傳送到" + label);
         SceneManager.LoadScene(scene);
     }

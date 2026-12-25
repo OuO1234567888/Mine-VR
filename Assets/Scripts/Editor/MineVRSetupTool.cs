@@ -40,15 +40,6 @@ public static class MineVRSetupTool
         new OreInfo { key = "Diamond", displayName = "鑽石",   price = 300, cubePath = "Assets/3D Models/Cube/Diamond Ore Cube.prefab",      fallbackColor = new Color(0.4f, 0.9f, 0.95f) },
     };
 
-    // 各區會掉哪些礦（越深越值錢）。順序：教學區、第 2 關、第 3 關、第 4 關
-    private static readonly string[][] OreTables =
-    {
-        new[] { "Coal", "Coal", "Copper" },
-        new[] { "Coal", "Copper", "Copper", "Iron" },
-        new[] { "Iron", "Iron", "Lapis", "Redstone", "Gold" },
-        new[] { "Gold", "Gold", "Emerald", "Diamond" },
-    };
-
     // 場景裡各區的物件名稱（隊友已經建好）
     private static readonly string[] AreaObjectNames = { "LevelTutorial", "Level1", "Level2", "Level3" };
     private static readonly string[] RoadObjectNames = { "RoadToLevelTutorial", "RoadToLevel1", "RoadToLevel2", "RoadToLevel3" };
@@ -106,7 +97,7 @@ public static class MineVRSetupTool
             }
 
             BuildLevelScene(i, ores);
-            totalDrops += AssignDrops(drops, i);
+            totalDrops += AssignDrops(drops);
             EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene());
             done += SceneNames[i] + " ";
         }
@@ -173,12 +164,12 @@ public static class MineVRSetupTool
         if (levelIndex >= 0)
         {
             BuildLevelScene(levelIndex, ores);
-            assigned = AssignDrops(drops, levelIndex);
+            assigned = AssignDrops(drops);
         }
         else
         {
             BuildSceneObjects(ores);
-            assigned = AssignDrops(drops, -1);
+            assigned = AssignDrops(drops);
         }
 
         EditorUtility.DisplayDialog("MineVR",
@@ -287,10 +278,9 @@ public static class MineVRSetupTool
     [MenuItem("MineVR/只把掉落物指定給目前場景的石塊")]
     public static void AssignDropsOnly()
     {
-        int levelIndex = System.Array.IndexOf(SceneNames, EditorSceneManager.GetActiveScene().name);
         Dictionary<string, OreData> ores = CreateOreAssets();
         Dictionary<string, GameObject> drops = CreateDropPrefabs(ores);
-        int assigned = AssignDrops(drops, levelIndex);
+        int assigned = AssignDrops(drops);
         EditorUtility.DisplayDialog("MineVR", "已指定 " + assigned + " 個石塊的掉落物，請按 Ctrl+S 存檔。", "好");
     }
 
@@ -868,67 +858,39 @@ public static class MineVRSetupTool
         forward = Vector3.right; // yaw = 90
     }
 
-    /// <summary>
-    /// 把掉落物指定給還沒設定的 Minable。forcedZone >= 0：整個場景都用該關的礦石表（一個關卡一個場景）；
-    /// -1：依石塊離哪一區最近決定（舊的單一場景做法）。
-    /// </summary>
-    private static int AssignDrops(Dictionary<string, GameObject> drops, int forcedZone)
+    private static int AssignDrops(Dictionary<string, GameObject> drops)
     {
-        // 各區的中心點，石塊離哪一區最近就用那一區的礦石表
-        PlayerController playerController = Object.FindFirstObjectByType<PlayerController>();
-        Vector3[] centers = new Vector3[4];
-        centers[0] = playerController != null ? playerController.transform.position : Vector3.zero;
-        for (int i = 1; i < 4; i++)
+        var byMaterial = new Dictionary<Material, GameObject>();
+        foreach (OreInfo info in Ores)
         {
-            GameObject area = GameObject.Find(AreaObjectNames[i]);
-            centers[i] = area != null ? area.transform.position : centers[0];
+            var cube = AssetDatabase.LoadAssetAtPath<GameObject>(info.cubePath);
+            var renderer = cube != null ? cube.GetComponent<MeshRenderer>() : null;
+            if (renderer != null && renderer.sharedMaterial != null)
+                byMaterial[renderer.sharedMaterial] = drops[info.key];
         }
 
-        Minable[] minables = Object.FindObjectsByType<Minable>(FindObjectsSortMode.None);
-        System.Random random = new System.Random(20260101); // 固定種子：每次執行結果一樣
+        var stone = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Mineral/Stone.mat");
+        if (stone != null)
+            byMaterial[stone] = null;
+
         int assigned = 0;
-
-        foreach (Minable minable in minables)
+        foreach (var block in Object.FindObjectsByType<Minable>(FindObjectsSortMode.None))
         {
-            SerializedObject so = new SerializedObject(minable);
-            SerializedProperty drop = so.FindProperty("dropPrefab");
-            if (drop == null)
+            var renderer = block.GetComponent<MeshRenderer>();
+            if (renderer == null || renderer.sharedMaterial == null ||
+                !byMaterial.TryGetValue(renderer.sharedMaterial, out GameObject expected))
                 continue;
 
-            // 已經指定了「可以撿的掉落物」就不動；指定的是沒有 OrePickup 的（例如只有外觀的）就換掉
-            GameObject currentDrop = drop.objectReferenceValue as GameObject;
-            if (currentDrop != null && currentDrop.GetComponentInChildren<OrePickup>(true) != null)
-                continue;
-
-            int zone = 0;
-            float best = float.MaxValue;
-            for (int i = 0; forcedZone < 0 && i < centers.Length; i++)
-            {
-                float distance = (minable.transform.position - centers[i]).sqrMagnitude;
-                if (distance < best)
-                {
-                    best = distance;
-                    zone = i;
-                }
-            }
-
-            if (forcedZone >= 0)
-                zone = Mathf.Clamp(forcedZone, 0, OreTables.Length - 1);
-
-            string[] table = OreTables[zone];
-            string key = table[random.Next(table.Length)];
-            GameObject prefab;
-            if (!drops.TryGetValue(key, out prefab))
-                continue;
-
-            drop.objectReferenceValue = prefab;
-            so.ApplyModifiedProperties();
+            var serialized = new SerializedObject(block);
+            var drop = serialized.FindProperty("dropPrefab");
+            if (drop.objectReferenceValue == expected) continue;
+            drop.objectReferenceValue = expected;
+            serialized.ApplyModifiedProperties();
             assigned++;
         }
 
         if (assigned > 0)
             EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
-
         return assigned;
     }
 

@@ -34,7 +34,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Minable
   maxHealth: 5
   mineParticlePrefab: {fileID: 6609916595892474085, guid: 175391cbb487e8c4cb1249f8f17ff3e1, type: 3}
-  dropPrefab: {fileID: 0}
+  dropPrefab: {fileID: 900767346896852519, guid: 14eac5ed1baaa7646aeef0364ba1b8ad, type: 3}
   crackRenderer: {fileID: 0}
   voxelChunkMode: 0
   voxelPositions: []

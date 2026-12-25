@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public enum GameState
@@ -71,6 +72,29 @@ public class GameManager : MonoBehaviour
     public LevelController CurrentLevel { get; private set; }
     public GameState State { get; private set; }
 
+    private readonly HashSet<int> completedLevels = new HashSet<int>();
+    private readonly Dictionary<int, int> deliveredOre = new Dictionary<int, int>();
+    public bool TutorialMoved { get; private set; }
+    public void MarkTutorialMoved() => TutorialMoved = true;
+    public bool HasCompletedLevel(int level) => completedLevels.Contains(level);
+
+    public int DeliveredCount(int level)
+    {
+        return deliveredOre.TryGetValue(level, out int count) ? count : 0;
+    }
+
+    public void DepositOre(int level, OreData ore, int required)
+    {
+        if (ore == null || HasCompletedLevel(level)) return;
+        int previous = DeliveredCount(level);
+        int deposit = Mathf.Min(required - previous, Inventory.Count(ore));
+        if (deposit > 0 && Inventory.TryRemove(ore, deposit))
+        {
+            deliveredOre[level] = previous + deposit;
+            ShowMessage($"已繳交{ore.DisplayName} {previous + deposit}/{required}");
+        }
+    }
+
     public int Money { get; private set; }
     public int Debt { get; private set; }
     public int EquipmentLevel { get; private set; }
@@ -85,7 +109,7 @@ public class GameManager : MonoBehaviour
     /// <summary>賣出幾顆礦才算教學的「收集」部分完成。</summary>
     public const int TutorialOreRequired = 3;
 
-    /// <summary>教學關是否已完成。完成後通往教學關的傳送會被封起來，三個正式礦坑解鎖。</summary>
+    /// <summary>收集與販售條件均成立時，通知跨場景的教學結算面板。</summary>
     public bool TutorialNoticePending { get; private set; }
     public void AcknowledgeTutorialNotice() => TutorialNoticePending = false;
     public bool TutorialCompleted { get; private set; }
@@ -153,6 +177,10 @@ public class GameManager : MonoBehaviour
     /// <summary>重新開始整場遊戲（回到主選單重玩時呼叫）。</summary>
     public void ResetRun()
     {
+        completedLevels.Clear();
+        deliveredOre.Clear();
+        TutorialMoved = false;
+        CurrentLevel = null;
         Money = startingMoney;
         Debt = startingDebt;
         EquipmentLevel = 1;
@@ -179,6 +207,8 @@ public class GameManager : MonoBehaviour
             TotalOreCollected >= TutorialOreRequired && SellCount >= 1)
         {
             TutorialCompleted = true;
+            completedLevels.Add(1);
+            if (LastMineScene == "Tutorial") LastMineScene = "Level1";
             if (HighestLevelReached < 2)
                 HighestLevelReached = 2;
             TutorialNoticePending = true;
@@ -200,6 +230,7 @@ public class GameManager : MonoBehaviour
 
     public void CompleteLevel(int levelIndex)
     {
+        completedLevels.Add(levelIndex);
         SetState(GameState.LevelComplete);
         if (LevelCompleted != null)
             LevelCompleted(levelIndex);
