@@ -22,7 +22,7 @@ public sealed class PoisonVeil : MaskableGraphic
 
         Rect rect = rectTransform.rect;
         float amount = density / 255f;
-        float innerRadius = Mathf.Lerp(1.15f, -0.45f, amount);
+        float innerRadius = Mathf.Lerp(1.15f, 0.62f, amount);
         for (int y = 0; y <= Cells; y++)
         {
             for (int x = 0; x <= Cells; x++)

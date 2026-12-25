@@ -116,6 +116,58 @@ public class PlayerController : MonoBehaviour
 
     private Vector3 spawnPosition;
     private float lastGroundHeight;
+    private Vector3 safePosition;
+    private readonly Collider[] obstacles = new Collider[16];
+    private float nextClearanceCheck;
+    public float Pitch => pitch;
+
+    // Inset the probe to tolerate normal floor contact and controller skin width.
+    private bool Blocked(Vector3 feet)
+    {
+        int count = Physics.OverlapCapsuleNonAlloc(feet + Vector3.up * .34f,
+            feet + Vector3.up * 1.46f, .21f, obstacles, Physics.DefaultRaycastLayers,
+            QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < count; i++)
+        {
+            var other = obstacles[i];
+            if (!other.transform.IsChildOf(transform) && other.GetComponentInParent<OrePickup>() == null &&
+                !Physics.GetIgnoreLayerCollision(gameObject.layer, other.gameObject.layer)) return true;
+        }
+        return false;
+    }
+
+    public void RestorePose(Vector3 feet, float heading, float tilt)
+    {
+        if (!float.IsFinite(feet.sqrMagnitude) || !float.IsFinite(heading) || !float.IsFinite(tilt) ||
+            feet.y < spawnPosition.y - 30f || Blocked(feet))
+        {
+            ReturnToSpawn();
+            return;
+        }
+        yaw = heading;
+        pitch = Mathf.Clamp(tilt, -85f, 85f);
+        verticalVelocity = 0;
+        lastGroundHeight = feet.y;
+        PlayerUtil.Teleport(transform, feet);
+        ApplyLookRotation();
+    }
+
+    private void CheckClearance()
+    {
+        if (Time.time < nextClearanceCheck) return;
+        nextClearanceCheck = Time.time + .2f;
+        if (!Blocked(transform.position))
+        {
+            if (characterController.isGrounded) safePosition = transform.position;
+            return;
+        }
+        if (Blocked(safePosition)) { ReturnToSpawn(); return; }
+        StopCurrentMining();
+        verticalVelocity = 0;
+        lastGroundHeight = safePosition.y;
+        PlayerUtil.Teleport(transform, safePosition);
+        GameManager.Instance.ShowMessage("已脫困，返回最近安全位置");
+    }
 
     public void ReturnToSpawn()
     {
@@ -130,7 +182,7 @@ public class PlayerController : MonoBehaviour
     private void Start()
     {
         SpawnNearGeneratedMine();
-        spawnPosition = transform.position;
+        safePosition = spawnPosition = transform.position;
         lastGroundHeight = spawnPosition.y;
         LockCursor();
     }
@@ -145,6 +197,7 @@ public class PlayerController : MonoBehaviour
             ReturnToSpawn();
             return;
         }
+        CheckClearance();
         if (characterController.isGrounded) lastGroundHeight = transform.position.y;
         if (cursorAction.WasPressedThisFrame())
         {

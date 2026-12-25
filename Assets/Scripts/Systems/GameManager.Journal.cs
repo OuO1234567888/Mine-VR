@@ -164,7 +164,7 @@ public partial class GameManager
         int elapsed = Mathf.FloorToInt(journal.seconds);
         string note = journal.partialHistory ? "（部分統計自更新起）" : "";
         if (page == 0)
-            return $"還款 ${startingDebt - Debt:N0}　餘額 ${Money:N0}　裝備 Lv.{EquipmentLevel}\n" +
+            return $"還款 ${originalDebt - Debt:N0}　餘額 ${Money:N0}　裝備 Lv.{EquipmentLevel}\n" +
                 $"遊玩 {elapsed / 60:00}:{elapsed % 60:00}　採集 {TotalOreCollected} 顆　繳金 {DeliveredCount(3)} 顆\n" +
                 $"販售 {SellCount} 次　營收 ${SalesRevenue:N0}　獎金 ${BonusMoney:N0}{note}";
         if (page == 1)

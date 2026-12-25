@@ -169,6 +169,7 @@ public partial class Minable : MonoBehaviour
 
         ScheduleMiningStop();
         health -= damage;
+        if (visit != null) visit.RecordOre(oreIndex, health);
         PlayMiningEffect(hitPoint);
         SetCrack(1f - (float)health / maxHealth);
 
@@ -218,6 +219,7 @@ public partial class Minable : MonoBehaviour
             currentHealth = maxHealth;
         currentHealth -= damage;
         voxelHealth[voxel] = currentHealth;
+        visit?.RecordStone(voxel, currentHealth);
 
         PlayMiningEffect(hitPoint);
         SetVoxelCrack(
@@ -476,7 +478,7 @@ public partial class Minable : MonoBehaviour
         if (breakParticlePrefab != null)
             Instantiate(breakParticlePrefab, transform.position, Quaternion.identity);
         if (dropPrefab != null)
-            Instantiate(dropPrefab, transform.position + Vector3.up * 0.6f, Quaternion.identity);
+            SpawnDrop(transform.position + Vector3.up * 0.6f);
 
         Destroy(gameObject);
     }

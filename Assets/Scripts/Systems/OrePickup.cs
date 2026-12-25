@@ -18,6 +18,13 @@ public class OrePickup : MonoBehaviour
     [Tooltip("以玩家腳下往上多高的位置為撿取中心（VR 站姿大約手胸高度）")]
     [SerializeField] private float targetHeight = 1.0f;
 
+    private Minable.OreEdit savedDrop;
+    public void Track(Minable.OreEdit edit) => savedDrop = edit;
+    private void OnDestroy()
+    {
+        if (savedDrop != null) savedDrop.dropped = false;
+    }
+
     public OreData Ore => ore;
     private float spawnTime;
     private bool collected;
@@ -64,12 +71,14 @@ public class OrePickup : MonoBehaviour
 
             transform.position = Vector3.MoveTowards(
                 transform.position, target, magnetSpeed * Time.deltaTime);
+            if (savedDrop != null) savedDrop.position = transform.position;
         }
     }
 
     private void Collect()
     {
         collected = true;
+        if (savedDrop != null) savedDrop.dropped = false;
         GameManager.Instance.CollectOre(ore, amount);
         Destroy(gameObject);
     }

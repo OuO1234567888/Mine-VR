@@ -3,10 +3,10 @@ using UnityEngine;
 
 /// <summary>
 /// 毒氣系統。每個有毒氣的關卡場景放一個（第 1 關教學可以不放）。
-/// 玩家離開安全區後毒氣會累積，滿了就會被毒暈；回到安全區會慢慢消退。
+/// 玩家進入貼地毒霧後毒氣會累積，滿了就會被毒暈；回到安全區會慢慢消退。
 /// 裝備等級低於礦坑需求時，累積速度會變快。
 /// </summary>
-public class GasSystem : MonoBehaviour
+public partial class GasSystem : MonoBehaviour
 {
     [SerializeField] private float maxGas = 100f;
     [Tooltip("裝備剛好達標時，每秒累積的毒氣量（100 / 90 ≈ 90 秒毒暈）")]
@@ -65,10 +65,14 @@ public class GasSystem : MonoBehaviour
         if (manager.State != GameState.Playing || dead)
             return;
 
+        SpreadSeconds += Time.deltaTime;
+        RefreshFront();
+        var player = PlayerUtil.GetPlayer();
+        InMist = player != null && !SafeZone.PlayerInside && ContainsMist(player.position);
         float previous = gas;
         if (SafeZone.PlayerInside)
             gas -= recoverRate * Time.deltaTime;
-        else
+        else if (InMist)
             gas += CurrentRate * Time.deltaTime;
 
         gas = Mathf.Clamp(gas, 0f, maxGas);

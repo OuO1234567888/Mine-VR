@@ -17,6 +17,10 @@ public partial class GameManager
         public string[] valves;
         public List<OreStack> inventory;
         public Journal journal;
+        public int originalDebt;
+        public Minable.Visit visit;
+        public Vector3 position;
+        public float yaw, pitch, gas, spread;
     }
 
     [Serializable]
@@ -32,6 +36,11 @@ public partial class GameManager
         ? Path.Combine(Application.temporaryCachePath, "mine-test-" + TestId + ".json")
         : Path.Combine(Application.persistentDataPath, "mine-run.json");
 
+    private SaveData pendingRestore;
+    public Minable.Visit VisitFor(string scene) =>
+        pendingRestore?.scene == scene && pendingRestore.visit != null
+            ? pendingRestore.visit : new Minable.Visit { seed = UnityEngine.Random.Range(1, int.MaxValue) };
+
     private bool runActive;
     private float nextSave;
     private string previousJson;
@@ -39,6 +48,24 @@ public partial class GameManager
 
     private void LateUpdate()
     {
+        // Both PlayerController.Start and LevelController.Start must finish first.
+        if (pendingRestore != null)
+        {
+            var data = pendingRestore;
+            if (SceneManager.GetActiveScene().name != data.scene) return;
+            var player = PlayerUtil.GetPlayer()?.GetComponent<PlayerController>();
+            if (player == null || (IsMine(data.scene) && CurrentLevel == null)) return;
+            pendingRestore = null;
+            Physics.SyncTransforms();
+            player.RestorePose(data.position, data.yaw, data.pitch);
+            if (CurrentLevel != null && CurrentLevel.Gas != null)
+            {
+                CurrentLevel.Gas.ResetGas();
+                CurrentLevel.Gas.AddGas(data.gas);
+                CurrentLevel.Gas.RestoreSpread(data.spread);
+            }
+            nextSave = Time.unscaledTime + 10f;
+        }
         if (!runActive || Time.unscaledTime < nextSave) return;
         nextSave = Time.unscaledTime + 10f;
         SaveRun();
@@ -56,13 +83,20 @@ public partial class GameManager
 
     public bool SaveRun()
     {
-        if (!runActive || State == GameState.LevelComplete) return false;
+        if (!runActive || pendingRestore != null || State == GameState.LevelComplete) return false;
         string scene = SceneManager.GetActiveScene().name;
         if (!IsMine(scene) && scene != "Lobby") return false;
 
+        var player = PlayerUtil.GetPlayer()?.GetComponent<PlayerController>();
+        if (player == null || (IsMine(scene) && (CurrentLevel == null || CurrentLevel.Visit == null))) return false;
         var data = new SaveData
         {
-            version = 2, journal = journal, scene = scene, lastMine = LastMineScene, highest = HighestLevelReached,
+            version = 3, originalDebt = originalDebt,
+            position = player.transform.position, yaw = player.transform.eulerAngles.y, pitch = player.Pitch,
+            visit = CurrentLevel != null ? CurrentLevel.Visit : null,
+            spread = CurrentLevel != null && CurrentLevel.Gas != null ? CurrentLevel.Gas.SpreadSeconds : 0f,
+            gas = CurrentLevel != null && CurrentLevel.Gas != null ? CurrentLevel.Gas.Normalized : 0f,
+            journal = journal, scene = scene, lastMine = LastMineScene, highest = HighestLevelReached,
             money = Money, debt = Debt, equipment = EquipmentLevel, collected = TotalOreCollected,
             sales = SellCount, moved = TutorialMoved, notice = TutorialNoticePending,
             pending = pendingLevel, upgrade = upgradeTarget, delivery = deliveryTarget,
@@ -101,10 +135,13 @@ public partial class GameManager
             try
             {
                 var data = JsonUtility.FromJson<SaveData>(File.ReadAllText(path));
-                if (data == null || (data.version != 1 && data.version != 2) ||
-                    (data.version == 2 && data.journal == null) || data.completed == null ||
+                if (data == null || (data.version < 1 || data.version > 3) ||
+                    (data.version >= 2 && data.journal == null) || data.completed == null ||
                     data.inventory == null || data.valves == null || !IsMine(data.lastMine) ||
                     (!IsMine(data.scene) && data.scene != "Lobby") || data.money < 0 ||
+                    (data.version == 3 && (data.originalDebt <= 0 || data.gas < 0 || data.gas > 1 ||
+                     (IsMine(data.scene) && (data.visit?.stones == null || data.visit.ores == null ||
+                        data.visit.stones.Contains(null) || data.visit.ores.Contains(null))))) ||
                     data.debt < 0 || data.equipment < 1 || data.highest < 1 || data.highest > 4 ||
                     data.goldDelivered < 0 || data.inventory.Exists(x => x.count <= 0 || string.IsNullOrEmpty(x.ore)))
                     continue;
@@ -137,7 +174,9 @@ public partial class GameManager
         ResetRun();
         Money = data.money;
         // Version 1 started at $10,000. Credit payments already made.
-        Debt = data.version == 1 ? Mathf.Clamp(startingDebt - (10000 - data.debt), 0, startingDebt) : data.debt;
+        originalDebt = data.version < 3 ? 4500 : data.originalDebt;
+        Debt = data.version == 1 ? Mathf.Clamp(originalDebt - (10000 - data.debt), 0, originalDebt) : data.debt;
+        pendingRestore = data.version == 3 ? data : null;
         EquipmentLevel = data.equipment;
         TotalOreCollected = data.collected;
         SellCount = data.sales;

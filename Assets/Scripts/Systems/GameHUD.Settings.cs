@@ -145,8 +145,9 @@ public partial class GameHUD
         {
             float seconds = level.Gas.SecondsRemaining;
             bool safe = SafeZone.PlayerInside;
-            Line(safe ? "安全區　毒氣消退中" : $"距中毒約 {Mathf.CeilToInt(seconds)} 秒",
-                !safe && seconds <= 15 ? new Color(1f,.36f,.22f) : new Color(.35f,.84f,.67f));
+            Line(safe ? "安全區　毒氣消退中" : !level.Gas.InMist ? "霧外　留意綠霧邊界" :
+                $"霧中　距中毒約 {Mathf.CeilToInt(seconds)} 秒",
+                level.Gas.InMist && seconds <= 15 ? new Color(1f,.36f,.22f) : new Color(.35f,.84f,.67f));
         }
     }
 }

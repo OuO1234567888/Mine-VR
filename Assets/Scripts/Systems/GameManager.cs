@@ -39,7 +39,7 @@ public partial class GameManager : MonoBehaviour
     }
 
     [Header("初始數值")]
-    [SerializeField] private int startingDebt = 4500;
+    [SerializeField] private int startingDebt = 6000;
     [SerializeField] private int startingMoney = 0;
 
     [Header("裝備升級")]
@@ -86,6 +86,12 @@ public partial class GameManager : MonoBehaviour
     }
 
     private int? finalDebtLevelIndex;
+    public const int RequiredValves = 2;
+    public int SealedCount => sealedValves.Count;
+    public bool FinalGoalMet => finalDebtLevelIndex == 4 && HasCompletedLevel(3) &&
+        Debt == 0 && SealedCount >= RequiredValves;
+    public string DebtPaidHint => $"已還清，請完成大礦坑閥門任務（{SealedCount}/{RequiredValves}）";
+    private int originalDebt;
     private int pendingLevel;
     private int upgradeTarget;
     private int deliveryTarget;
@@ -218,7 +224,8 @@ public partial class GameManager : MonoBehaviour
         TutorialMoved = false;
         CurrentLevel = null;
         Money = startingMoney;
-        Debt = startingDebt;
+        originalDebt = Debt = startingDebt;
+        pendingRestore = null;
         EquipmentLevel = 1;
         TotalOreCollected = 0;
         HighestLevelReached = 1;
@@ -400,7 +407,7 @@ public partial class GameManager : MonoBehaviour
     {
         if (Debt <= 0)
         {
-            ShowMessage("債務已經還清了！");
+            ShowMessage(DebtPaidHint);
             return 0;
         }
 
@@ -416,7 +423,7 @@ public partial class GameManager : MonoBehaviour
         Debt -= pay;
         RaiseStatsChanged();
 
-        if (Debt == 0 && finalDebtLevelIndex.HasValue)
+        if (FinalGoalMet)
         {
             // The mine controller is unloaded while the player is in the trading lobby.
             if (CurrentLevel != null && CurrentLevel.IsFinalDebtLevel)
@@ -430,7 +437,7 @@ public partial class GameManager : MonoBehaviour
         else
         {
             PlayFeedback(tradeSound);
-            ShowMessage(Debt == 0 ? "債務已還清，繼續完成礦坑任務即可通關。" :
+            ShowMessage(Debt == 0 ? DebtPaidHint :
                 "還款 $" + pay + "，剩餘債務 $" + Debt);
         }
         return pay;

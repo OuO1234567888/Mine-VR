@@ -1355,7 +1355,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 62c9d1e9ab5645af9c0ad24ee10eca79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
-  startingDebt: 4500
+  startingDebt: 6000
   startingMoney: 0
   upgradeCosts: b4000000a40100002003000078050000
   loseOreOnDeath: 1

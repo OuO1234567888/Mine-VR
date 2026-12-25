@@ -49,6 +49,12 @@ public sealed class PlayerBuildCheck : MonoBehaviour
             yield return null;
             if (scene != "Lobby")
             {
+                if (scene != "Tutorial")
+                {
+                    var gas = FindAnyObjectByType<GasSystem>();
+                    var shader = Resources.Load<Shader>("MineMist");
+                    if (!gas || !gas.HasSurface || !shader || !shader.isSupported) failed = true;
+                }
                 float best = float.PositiveInfinity;
                 Vector3 point = default;
                 Minable stone = null;

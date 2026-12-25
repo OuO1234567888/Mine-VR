@@ -111,8 +111,11 @@ public class LevelController : MonoBehaviour
         GameManager.Instance.DeliveredCount(levelIndex) + GameManager.Instance.Inventory.Count(deliverOre) < deliverAmount
         ? deliverOre : null;
 
+    public Minable.Visit Visit { get; private set; }
+
     private void Start()
     {
+        Visit = GameManager.Instance.VisitFor(gameObject.scene.name);
         Minable.BuryMinerals(this);
         if (isStartLevel)
         {
@@ -209,7 +212,7 @@ public class LevelController : MonoBehaviour
                 return deliverOre != null && manager.DeliveredCount(levelIndex) >= deliverAmount;
 
             case LevelObjectiveType.PayOffDebt:
-                return manager.Debt <= 0;
+                return manager.FinalGoalMet;
         }
 
         return false;
@@ -352,7 +355,8 @@ public class LevelController : MonoBehaviour
                 break;
 
             case LevelObjectiveType.PayOffDebt:
-                builder.Append("清償全部債務（剩餘 $").Append(manager.Debt).Append("）");
+                builder.Append("債務 $").Append(manager.Debt).Append("　關閉閥門 ")
+                    .Append(manager.SealedCount).Append("/3（至少 2）");
                 break;
         }
 

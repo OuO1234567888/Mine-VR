@@ -20,6 +20,8 @@ public partial class Minable
     public static void BuryMinerals(LevelController level)
     {
         var all = Object.FindObjectsByType<Minable>();
+        var visit = level.Visit;
+        var random = new System.Random(visit.seed);
         var chunks = new Dictionary<Vector2Int, Minable>();
         var ores = new List<Minable>();
         Transform tunnel = null;
@@ -67,15 +69,43 @@ public partial class Minable
         }
         foreach (var stone in changed) stone.RebuildVoxelMesh();
 
+        // Unity object discovery and hash iteration order can change across launches.
+        sites.Sort((a,b) => CompareCell(a.cell, b.cell));
+        ores.Sort((a,b) => a.transform.GetSiblingIndex().CompareTo(b.transform.GetSiblingIndex()));
         for (int i = 0; i < ores.Count; i++)
         {
-            int pick = Random.Range(i, sites.Count);
+            int pick = random.Next(i, sites.Count);
             (sites[i], sites[pick]) = (sites[pick], sites[i]);
             var (stone, cell) = sites[i];
             var ore = ores[i];
             ore.gameObject.SetActive(false);
             ore.transform.position = stone.CenterOf(cell);
             stone.buried.Add(cell, ore);
+            ore.oreIndex = i;
+            ore.visit = visit;
+        }
+        foreach (var stone in chunks.Values) stone.visit = visit;
+        RestoreVisit(visit, chunks, ores);
+    }
+
+    public void AppendMist(List<Vector3> vertices, List<int> indices)
+    {
+        var matrix = transform.localToWorldMatrix;
+        foreach (var cell in remainingVoxels)
+        {
+            if (remainingVoxels.Contains(cell + Vector3Int.up)) continue;
+            var origin = (Vector3)cell + Vector3.up;
+            for (int layer = 0; layer < 2; layer++)
+            {
+                var corner = origin + Vector3.up * (.10f + .19f * layer);
+                int i = vertices.Count;
+                vertices.Add(matrix.MultiplyPoint3x4(corner * voxelSize));
+                vertices.Add(matrix.MultiplyPoint3x4((corner + Vector3.forward) * voxelSize));
+                vertices.Add(matrix.MultiplyPoint3x4((corner + Vector3.forward + Vector3.right) * voxelSize));
+                vertices.Add(matrix.MultiplyPoint3x4((corner + Vector3.right) * voxelSize));
+                indices.Add(i); indices.Add(i + 1); indices.Add(i + 2);
+                indices.Add(i); indices.Add(i + 2); indices.Add(i + 3);
+            }
         }
     }
 

@@ -127,7 +127,7 @@ public static class ProgressionCheck
         while (!Ready("Tutorial")) yield return null;
         var game = GameManager.Instance;
         var gold = AssetDatabase.LoadAssetAtPath<OreData>("Assets/DataAsset/gold.asset");
-        Check(game.Debt == 4500 && game.NextUpgradeCost == 180 && gold.SellPrice == 140, "Economy defaults");
+        Check(game.Debt == 6000 && game.NextUpgradeCost == 180 && gold.SellPrice == 140, "Economy defaults");
         CheckBurial(8, gold, 1);
         var display = UnityEngine.Object.FindAnyObjectByType<GameplayHUD>();
         void RefreshCounters()
@@ -224,6 +224,16 @@ public static class ProgressionCheck
         PlayerUtil.Teleport(player.transform, start + Vector3.down * 50);
         yield return null;
         Check(Vector3.Distance(player.transform.position, start) < 3, "Fall rescue");
+        var obstruction = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        obstruction.transform.position = start + new Vector3(0, 6, 0);
+        Physics.SyncTransforms();
+        player.RestorePose(start + Vector3.up * 5, 0, 0);
+        Check(Vector3.Distance(player.transform.position, start) < 3, "Unsafe saved pose falls back to spawn");
+        PlayerUtil.Teleport(player.transform, start + Vector3.up * 5);
+        float until = Time.time + .35f;
+        while (Time.time < until) yield return null;
+        Check(Vector3.Distance(player.transform.position, start) < 3, "Embedded player rescued automatically");
+        UnityEngine.Object.Destroy(obstruction);
         game.CollectOre(gold, 3);
         Check(game.EventCount == 0 && game.OreUntilEvent >= 4, "No events in tutorial");
         game.Pause();
@@ -258,6 +268,18 @@ public static class ProgressionCheck
         Portal("Level1").Interact();
         while (!Ready("Level1")) yield return null;
         CheckBurial(138, gold, 13);
+        var fog = game.CurrentLevel.Gas;
+        var zone = UnityEngine.Object.FindAnyObjectByType<SafeZone>().GetComponent<Collider>().bounds;
+        var fringe = zone.center + Vector3.right * (zone.extents.x + 6);
+        fog.RestoreSpread(0);
+        Check(fog.HasSurface && !fog.ContainsMist(zone.center) && !fog.ContainsMist(fringe) &&
+              fog.ContainsMist(fringe + Vector3.right * 8), "Ground fog starts outside refuge with a clear margin");
+        fog.RestoreSpread(20);
+        Check(fog.ContainsMist(fringe) && !fog.ContainsMist(zone.center), "Fog advances but never enters refuge");
+        game.Pause();
+        yield return null;
+        Check(fog.SpreadSeconds == 20, "Pause freezes fog");
+        game.Resume();
         Check(Portal("Lobby").IsLobbyExit, "Level1 exit guidance");
         Portal("Lobby").Interact();
         while (!Ready("Lobby")) yield return null;
@@ -316,6 +338,18 @@ public static class ProgressionCheck
         yield return null;
         Check(game.ActiveSeconds == elapsed, "Pause excludes play time");
         game.Resume();
+        CheckBurial(500, gold, 40);
+        var exposed = UnityEngine.Object.FindObjectsByType<Minable>().Single(p => p.Mineral == gold);
+        exposed.Hit(50, exposed.transform.position);
+        var visit = game.CurrentLevel.Visit;
+        int seed = visit.seed;
+        int remaining = UnityEngine.Object.FindObjectsByType<Minable>().Sum(p => p.BuriedCount);
+        var miner = UnityEngine.Object.FindAnyObjectByType<PlayerController>();
+        var pose = miner.transform.position + Vector3.up * .4f;
+        miner.RestorePose(pose, 133f, 19f);
+        game.CurrentLevel.Gas.AddGas(.55f);
+        game.CurrentLevel.Gas.RestoreSpread(17);
+        Check(visit.ores.Count == 1 && visit.ores[0].dropped && visit.stones.Count == 2, "Terrain and loose ore captured");
         Check(game.SaveRun() && GameManager.HasSave, "Write save");
         game.ResetRun();
         SceneManager.LoadScene("MainMenu");
@@ -327,6 +361,17 @@ public static class ProgressionCheck
         Check(GameManager.HasSave && game.Inventory.TotalCount == 0, "Cancel overwrite");
         menu.StartGame();
         while (!Ready("Level3")) yield return null;
+        Check(game.CurrentLevel.Gas.SpreadSeconds >= 17 && game.CurrentLevel.Gas.SpreadSeconds < 22,
+              "Reload retains fog front");
+        var loadedMiner = UnityEngine.Object.FindAnyObjectByType<PlayerController>();
+        Check(Vector3.Distance(loadedMiner.transform.position, pose) < 1f &&
+              Mathf.Abs(loadedMiner.Pitch - 19f) < .1f && game.CurrentLevel.Gas.Normalized > .3f,
+              "Restore position, look and gas");
+        Check(game.CurrentLevel.Visit.seed == seed &&
+              UnityEngine.Object.FindObjectsByType<Minable>().Sum(p => p.BuriedCount) == remaining &&
+              !UnityEngine.Object.FindObjectsByType<Minable>().Any(p => p.Mineral == gold) &&
+              UnityEngine.Object.FindObjectsByType<OrePickup>().Count(p => p.Ore == gold) == 1,
+              "Seed, broken stone, depleted ore and single loose pickup survive reload");
         Check(game.Money == savedMoney && game.Inventory.Count(gold) == 7 && game.DeliveredCount(3) == 5 &&
               game.EquipmentLevel == 3 && game.HasCompletedLevel(3) && GasSource.ActiveCount == 2,
               "Menu restores inventory, progress and valves");
@@ -414,5 +459,22 @@ public static class ProgressionCheck
                   "Event effect " + kind);
             Check(game.UnlockedCount == 8, "All eight achievements reachable");
         }
+
+        string early = @"{""version"":2,""scene"":""Level3"",""lastMine"":""Level3"",""money"":4500,""debt"":4500,
+            ""equipment"":3,""highest"":4,""completed"":[1,2,3],""valves"":[],""inventory"":[],""journal"":{}}";
+        System.IO.File.WriteAllText(path + ".bak", early);
+        System.IO.File.WriteAllText(path, "{}");
+        Check(game.TryContinue(out _) && game.Debt == 4500, "Fallback to v2 backup without raising debt");
+        game.RepayDebt(0);
+        SceneManager.LoadScene("Level3");
+        while (!Ready("Level3")) yield return null;
+        yield return null;
+        Check(game.State == GameState.Playing && game.Debt == 0, "Early repayment cannot skip final mine");
+        UnityEngine.Object.FindAnyObjectByType<GasSource>().Seal();
+        yield return null;
+        Check(game.State == GameState.Playing && !game.FinalGoalMet, "One valve is insufficient");
+        UnityEngine.Object.FindAnyObjectByType<GasSource>().Seal();
+        yield return null;
+        Check(game.State == GameState.Victory && game.SealedCount == 2, "Two valves plus early repayment wins");
     }
 }
