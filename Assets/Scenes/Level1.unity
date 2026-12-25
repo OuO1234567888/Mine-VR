@@ -1473,7 +1473,7 @@ MonoBehaviour:
   levelTitle: "\u5C0F\u7926\u5751"
   objective: 1
   isStartLevel: 1
-  openingMessage: 
+  openingMessage: "\u6BD2\u6C23\u6703\u5728\u5B89\u5168\u5340\u5916\u7D2F\u7A4D\uFF0C\u56DE\u7D2B\u8272\u50B3\u9001\u9EDE\u9644\u8FD1\u53EF\u6D88\u9000\u3002\u4E2D\u6BD2\u8EAB\u4EA1\u6703\u5931\u53BB\u8EAB\u4E0A\u7684\u7926\u7269\u3002"
   entryPoint: {fileID: 1118520049}
   gas: {fileID: 1025936623}
   transition: 1
