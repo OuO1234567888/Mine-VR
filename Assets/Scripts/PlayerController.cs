@@ -113,15 +113,38 @@ public class PlayerController : MonoBehaviour
             cursorAction.Enable();
     }
 
+    private Vector3 spawnPosition;
+    private float lastGroundHeight;
+
+    public void ReturnToSpawn()
+    {
+        StopCurrentMining();
+        aimedTarget = null;
+        verticalVelocity = 0f;
+        lastGroundHeight = spawnPosition.y;
+        PlayerUtil.Teleport(transform, spawnPosition);
+        GameManager.Instance.ShowMessage("已返回本區起點");
+    }
+
     private void Start()
     {
         SpawnNearGeneratedMine();
+        spawnPosition = transform.position;
+        lastGroundHeight = spawnPosition.y;
         LockCursor();
     }
 
     private void Update()
     {
         if (ShopUI.ConsumesInput || TutorialCompleteUI.ConsumesInput) { StopCurrentMining(); return; }
+        if (GameManager.Instance.State != GameState.Playing) { StopCurrentMining(); return; }
+        // 以最後站穩的高度為準，往下走階梯不會誤判為掉出地圖。
+        if (transform.position.y < lastGroundHeight - 30f)
+        {
+            ReturnToSpawn();
+            return;
+        }
+        if (characterController.isGrounded) lastGroundHeight = transform.position.y;
         if (cursorAction.WasPressedThisFrame())
         {
             StopCurrentMining();

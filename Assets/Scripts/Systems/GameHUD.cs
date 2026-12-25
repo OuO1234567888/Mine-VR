@@ -96,7 +96,9 @@ public class GameHUD : MonoBehaviour
             Gamepad pad = Gamepad.current;
             if (pad != null)
             {
-                if (pad.buttonSouth.wasPressedThisFrame)
+                if (state == GameState.Paused && pad.buttonWest.wasPressedThisFrame)
+                    Rescue(manager);
+                else if (pad.buttonSouth.wasPressedThisFrame)
                     PrimaryAction(manager);
                 else if (pad.buttonEast.wasPressedThisFrame)
                     BackToMenu(manager);
@@ -145,6 +147,14 @@ public class GameHUD : MonoBehaviour
 
         string hint = Machine.Nearby != null ? Machine.Nearby.Prompt : TutorialGuide.CurrentHint;
         hud.SetInteractionHint(hint ?? "");
+    }
+
+    private static void Rescue(GameManager manager)
+    {
+        var player = Object.FindAnyObjectByType<PlayerController>();
+        if (player == null) return;
+        player.ReturnToSpawn();
+        manager.Resume();
     }
 
     private void PrimaryAction(GameManager manager)
@@ -301,6 +311,10 @@ public class GameHUD : MonoBehaviour
 
         if (GUI.Button(new Rect(centerX - 120f, y + 56f, 240f, 44f), "回主選單（手把 B）", buttonStyle))
             BackToMenu(manager);
+
+        if (manager.State == GameState.Paused &&
+            GUI.Button(new Rect(centerX - 120f, y + 112f, 240f, 44f), "返回起點（手把 X）", buttonStyle))
+            Rescue(manager);
     }
 
     private void DrawStats(GameManager manager)

@@ -79,7 +79,16 @@ public static class ProgressionCheck
         while (!Ready("Tutorial")) yield return null;
         var game = GameManager.Instance;
         var gold = AssetDatabase.LoadAssetAtPath<OreData>("Assets/DataAsset/gold.asset");
+        var player = UnityEngine.Object.FindAnyObjectByType<PlayerController>();
+        var start = player.transform.position;
+        PlayerUtil.Teleport(player.transform, start + Vector3.down * 50);
+        yield return null;
+        Check(Vector3.Distance(player.transform.position, start) < 3, "Fall rescue");
         game.CollectOre(gold, 3);
+        game.Pause();
+        player.ReturnToSpawn();
+        game.Resume();
+        Check(game.Inventory.Count(gold) == 3, "Rescue keeps inventory");
         Portal("Lobby").Interact();
         while (!Ready("Lobby")) yield return null;
         Check(Portal("Level1").Prompt.Contains("尚未解鎖"), "Level1 locked before sale");
@@ -123,6 +132,12 @@ public static class ProgressionCheck
         UnityEngine.Object.FindAnyObjectByType<TutorialCompleteUI>().RetryTutorial();
         Check(game.State == GameState.Playing && Time.timeScale == 1f, "Resume after gas");
         Check(GasSource.ActiveCount == 3, "Three gas sources");
+        UnityEngine.Object.FindAnyObjectByType<GasSource>().Seal();
+        Portal("Lobby").Interact();
+        while (!Ready("Lobby")) yield return null;
+        Portal("@last").Interact();
+        while (!Ready("Level3")) yield return null;
+        Check(GasSource.ActiveCount == 2, "Valve remains sealed after lobby visit");
         foreach (var source in UnityEngine.Object.FindObjectsByType<GasSource>())
             source.Seal();
         Check(GasSource.ActiveCount == 0, "Valves sealed");

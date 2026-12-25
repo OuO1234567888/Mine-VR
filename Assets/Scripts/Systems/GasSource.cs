@@ -30,8 +30,16 @@ public class GasSource : MonoBehaviour
         get { return active.Count; }
     }
 
+    // 現有場景的三個閥門各有唯一名稱，重新載入時沿用同一識別碼。
+    private string ValveId => gameObject.scene.name + "/" + gameObject.name;
+
     private void OnEnable()
     {
+        if (GameManager.Instance.IsValveSealed(ValveId))
+        {
+            gameObject.SetActive(false);
+            return;
+        }
         active.Add(this);
     }
 
@@ -45,6 +53,7 @@ public class GasSource : MonoBehaviour
         if (!active.Contains(this))
             return;
 
+        GameManager.Instance.MarkValveSealed(ValveId);
         active.Remove(this);
         if (sealedEffect != null)
             Instantiate(sealedEffect, transform.position, Quaternion.identity);

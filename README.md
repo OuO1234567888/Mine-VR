@@ -64,3 +64,7 @@ Assets/
 | 資材整合與 UI 系統 | 素材匯入、Animator、UI 介面、音效、專案打包 |
 
 協作規範請看 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
+## 脫困與閥門
+
+按 Esc 或 Start 暫停，選「返回起點」或按手把 X。玩家返回目前區域出生點，背包及毒氣累積值保留。連續下墜超過 30 個 Unity 單位時自動救援。Level3 的三個閥門在同一輪遊戲中保持關閉，重新開始才會重設。

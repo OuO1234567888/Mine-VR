@@ -78,6 +78,10 @@ public class GameManager : MonoBehaviour
     public void MarkTutorialMoved() => TutorialMoved = true;
     public bool HasCompletedLevel(int level) => completedLevels.Contains(level);
 
+    private readonly HashSet<string> sealedValves = new HashSet<string>();
+    public bool IsValveSealed(string id) => sealedValves.Contains(id);
+    public void MarkValveSealed(string id) => sealedValves.Add(id);
+
     private int? finalDebtLevelIndex;
     private int pendingLevel;
     private int upgradeTarget;
@@ -184,6 +188,7 @@ public class GameManager : MonoBehaviour
     {
         finalDebtLevelIndex = null;
         pendingLevel = upgradeTarget = deliveryTarget = 0;
+        sealedValves.Clear();
         completedLevels.Clear();
         deliveredOre.Clear();
         TutorialMoved = false;
