@@ -279,7 +279,16 @@ public class MainMenuUI : MonoBehaviour
         {
             gameSessionStarted = true;
             Time.timeScale = 1f;
-            yield return SceneManager.LoadSceneAsync(destination);
+            if (page != MenuPage.Save && OpeningCinematic.ShouldPlay)
+            {
+                audioSource.Stop();
+                var label = startButton.GetComponentInChildren<TMPro.TMP_Text>(true);
+                OpeningCinematic.PlayBeforeLoading(destination, label != null ? label.font : null);
+            }
+            else
+            {
+                yield return SceneManager.LoadSceneAsync(destination);
+            }
         }
         else
         {
