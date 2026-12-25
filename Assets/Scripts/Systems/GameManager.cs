@@ -78,6 +78,8 @@ public class GameManager : MonoBehaviour
     public void MarkTutorialMoved() => TutorialMoved = true;
     public bool HasCompletedLevel(int level) => completedLevels.Contains(level);
 
+    private int? finalDebtLevelIndex;
+
     public int DeliveredCount(int level)
     {
         return deliveredOre.TryGetValue(level, out int count) ? count : 0;
@@ -177,6 +179,7 @@ public class GameManager : MonoBehaviour
     /// <summary>重新開始整場遊戲（回到主選單重玩時呼叫）。</summary>
     public void ResetRun()
     {
+        finalDebtLevelIndex = null;
         completedLevels.Clear();
         deliveredOre.Clear();
         TutorialMoved = false;
@@ -221,6 +224,8 @@ public class GameManager : MonoBehaviour
     public void BeginLevel(LevelController level)
     {
         CurrentLevel = level;
+        if (level != null && level.IsFinalDebtLevel)
+            finalDebtLevelIndex = level.LevelIndex;
         if (level != null && level.LevelIndex > HighestLevelReached)
             HighestLevelReached = level.LevelIndex;
         if (level != null && !string.IsNullOrEmpty(level.gameObject.scene.name))
@@ -345,9 +350,25 @@ public class GameManager : MonoBehaviour
 
         Money -= pay;
         Debt -= pay;
-        PlayFeedback(tradeSound);
-        ShowMessage("還款 $" + pay + "，剩餘債務 $" + Debt);
         RaiseStatsChanged();
+
+        if (Debt == 0 && finalDebtLevelIndex.HasValue)
+        {
+            // The mine controller is unloaded while the player is in the trading lobby.
+            if (CurrentLevel != null && CurrentLevel.IsFinalDebtLevel)
+                CurrentLevel.ForceComplete();
+            else
+            {
+                CompleteLevel(finalDebtLevelIndex.Value);
+                Win();
+            }
+        }
+        else
+        {
+            PlayFeedback(tradeSound);
+            ShowMessage(Debt == 0 ? "債務已還清，繼續完成礦坑任務即可通關。" :
+                "還款 $" + pay + "，剩餘債務 $" + Debt);
+        }
         return pay;
     }
 

@@ -75,6 +75,8 @@ public class LevelController : MonoBehaviour
     private bool subscribed;
     private Vector3 startPosition;
 
+    public bool IsFinalDebtLevel => isFinalLevel && objective == LevelObjectiveType.PayOffDebt;
+
     public int LevelIndex
     {
         get { return levelIndex; }
