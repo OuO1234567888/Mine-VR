@@ -43,6 +43,7 @@ public partial class GameManager
 
     private bool runActive;
     private float nextSave;
+    private Scene savedScene;
     private string previousJson;
     private bool recoveredFromBackup;
     private static bool IsMine(string name) => name is "Tutorial" or "Level1" or "Level2" or "Level3";
@@ -65,9 +66,20 @@ public partial class GameManager
                 CurrentLevel.Gas.AddGas(data.gas);
                 CurrentLevel.Gas.RestoreSpread(data.spread);
             }
+            savedScene = SceneManager.GetActiveScene();
             nextSave = Time.unscaledTime + 10f;
         }
-        if (!runActive || Time.unscaledTime < nextSave) return;
+        if (!runActive) return;
+        // Checkpoint even on a quick round trip (including another visit to
+        // the same mine). Wait until the destination has a live player.
+        var scene = SceneManager.GetActiveScene();
+        if (scene != savedScene)
+        {
+            if (scene.name == "MainMenu" || PlayerUtil.GetPlayer() == null ||
+                (IsMine(scene.name) && (CurrentLevel == null || CurrentLevel.Visit == null))) return;
+            savedScene = scene;
+        }
+        else if (Time.unscaledTime < nextSave || State != GameState.Playing) return;
         nextSave = Time.unscaledTime + 10f;
         SaveRun();
     }
@@ -98,6 +110,11 @@ public partial class GameManager
     public bool SaveRun()
     {
         bool saved = WriteSave();
+        if (saved)
+        {
+            savedScene = SceneManager.GetActiveScene();
+            nextSave = Time.unscaledTime + 10f;
+        }
         SaveStatus = saved ? "已儲存　" + DateTime.Now.ToString("HH:mm:ss") :
             "尚未儲存，請確認磁碟空間並重試";
         return saved;
@@ -152,6 +169,26 @@ public partial class GameManager
         }
     }
 
+    private static bool ValidProgress(SaveData data)
+    {
+        static bool ValidTimer(float seconds) => float.IsFinite(seconds) && seconds >= 0;
+        if (data.collected < 0 || data.sales < 0 || data.goldDelivered < 0 ||
+            data.version >= 3 && (data.debt > data.originalDebt || !float.IsFinite(data.gas) ||
+                !ValidTimer(data.spread) || !float.IsFinite(data.position.sqrMagnitude) ||
+                !float.IsFinite(data.yaw) || !float.IsFinite(data.pitch))) return false;
+        var j = data.journal;
+        if (j != null && (!ValidTimer(j.seconds) || !ValidTimer(j.oxygen) || !ValidTimer(j.scanner) ||
+            !ValidTimer(j.rush) || !ValidTimer(j.breeze) || j.spent < 0 || j.revenue < 0 || j.knockouts < 0))
+            return false;
+        long total = 0;
+        foreach (var stack in data.inventory)
+            if ((total += stack.count) > int.MaxValue) return false;
+        var ids = new HashSet<string>();
+        foreach (string id in data.valves)
+            if (string.IsNullOrWhiteSpace(id) || !ids.Add(id)) return false;
+        return true;
+    }
+
     private static SaveData ReadSave() => ReadSave(out _, out _);
 
     private static SaveData ReadSave(out Dictionary<string, OreData> ores, out bool backup)
@@ -178,7 +215,7 @@ public partial class GameManager
                         data.visit.stones.Contains(null) || data.visit.ores.Contains(null))))) ||
                     data.debt < 0 || data.equipment < 1 || data.highest < 1 || data.highest > 4 ||
                     data.equipment > Instance.MaxEquipmentLevel || !Application.CanStreamedLevelBeLoaded(data.scene) ||
-                    data.goldDelivered < 0 || data.inventory.Exists(x => x.count <= 0 ||
+                    !ValidProgress(data) || data.inventory.Exists(x => x.count <= 0 ||
                         string.IsNullOrEmpty(x.ore) || !byName.ContainsKey(x.ore)))
                     continue;
                 if (data.version < 4) ConvertLegacyEconomy(data);

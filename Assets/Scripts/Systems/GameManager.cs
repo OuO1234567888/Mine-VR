@@ -239,6 +239,7 @@ public partial class GameManager : MonoBehaviour
         previousJson = null;
         SaveStatus = "";
         recoveredFromBackup = false;
+        savedScene = default;
         nextSave = 0f;
         finalDebtLevelIndex = null;
         pendingLevel = upgradeTarget = deliveryTarget = 0;

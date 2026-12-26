@@ -55,7 +55,7 @@ public partial class GameManager
         message = $"已購買{product.name}　－${product.price:N0}";
         PlayFeedback(tradeSound);
         RaiseStatsChanged();
-        SaveRun();
+        if (!SaveRun()) message += "　尚未存檔，請暫停重試";
         return true;
     }
 
@@ -114,7 +114,7 @@ public partial class GameManager
         if (Stock(Supply.Insurance) > 0)
         {
             journal.stock[(int)Supply.Insurance]--;
-            InsuredLastTime = (total + 1) / 2;
+            InsuredLastTime = total / 2 + total % 2;
             journal.protectedOre += InsuredLastTime;
         }
         OreLostOnDeath = total - InsuredLastTime;

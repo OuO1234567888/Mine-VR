@@ -628,7 +628,10 @@ public static class ProgressionCheck
         shop.Close();
         Station(Machine.MachineType.SellOre).Interact();
         Check(salePage.activeInHierarchy && !workshopPage.activeSelf, "Sale machine opens mineral sales only");
+        Check(GameManager.SavePreview().Contains("交易大廳"), "Arrival autosaves the lobby before any purchase");
         shop.Sell(); // The preceding event fixture collected two gold.
+        Check(GameManager.SavePreview().Contains(game.Money.ToString("N0")) && game.Money == 20_000 &&
+            game.Inventory.TotalCount == 0, "Sale saved immediately without waiting for the timer");
         game.TrySpend(game.Money);
         Check(!game.BuySupply(Supply.Insurance, out _) && game.Money == 0, "Insufficient funds do not issue a policy");
         game.AddMoney(150_000);
@@ -684,6 +687,8 @@ public static class ProgressionCheck
         while (!Ready("Lobby")) yield return null;
         float held = game.ScannerSeconds;
         yield return null;
+        Check(GameManager.SavePreview().Contains("交易大廳") &&
+            System.IO.File.ReadAllText(path).Contains(@"""scene"":""Lobby"""), "Emergency return checkpoints the destination");
         Check(held == game.ScannerSeconds && held > 0 && game.SaveRun(), "Lobby freezes clocks and saves stock");
         game.ResetRun();
         Check(game.Stock(Supply.Insurance) == 0 && game.ScannerSeconds == 0, "New run clears supplies");
@@ -740,6 +745,11 @@ public static class ProgressionCheck
               "Invalid equipment falls back in preview and continue");
         System.IO.File.WriteAllText(path, early.Replace(@"""inventory"":[]", @"""inventory"":[{""ore"":""MissingOre"",""count"":1}]"));
         Check(game.TryContinue(out _) && game.Inventory.TotalCount == 0, "Unknown ore falls back to backup");
+        System.IO.File.WriteAllText(path, early.Replace(@"""journal"":{}", @"""journal"":{""oxygen"":-1}").Replace(@"""money"":4500", @"""money"":0"));
+        Check(game.TryContinue(out _) && game.Money == 750_000, "Invalid timer restores the valid backup");
+        System.IO.File.WriteAllText(path, early.Replace(@"""inventory"":[]",
+            @"""inventory"":[{""ore"":""gold"",""count"":2147483647},{""ore"":""coal"",""count"":1}]"));
+        Check(game.TryContinue(out _) && game.Inventory.TotalCount == 0, "Overflowing ore totals fall back safely");
         System.IO.File.WriteAllText(path, "{}");
         Check(game.TryContinue(out _) && game.Debt == 750_000, "Fallback preserves v2 principal and buying power");
         game.RepayDebt(0);
@@ -760,7 +770,11 @@ public static class ProgressionCheck
         Check(game.State == GameState.Victory && game.SealedCount == 2, "Two valves plus early repayment wins");
 
         game.ResetRun();
-        SceneManager.LoadScene("Lobby");
+        System.IO.File.WriteAllText(path, early.Replace(@"""scene"":""Level3""", @"""scene"":""Lobby""")
+            .Replace(@"""money"":4500", @"""money"":0"));
+        System.IO.File.WriteAllText(path, System.IO.File.ReadAllText(path).Replace(@"""equipment"":3", @"""equipment"":1"));
+        Check(game.TryContinue(out string tradeScene) && tradeScene == "Lobby", "Active run for terminal checkpoint tests");
+        SceneManager.LoadScene(tradeScene);
         while (!Ready("Lobby")) yield return null;
         var copper = ores.Single(ore => ore.name == "copper");
         var iron = ores.Single(ore => ore.name == "iron");
@@ -781,6 +795,8 @@ public static class ProgressionCheck
         Check(ShopUI.IsOpen && game.EquipmentLevel == 1 && game.Inventory.TotalCount == 5,
             "Entering the fabricator shows a preview");
         ShopUI.Instance.ConfirmCraft();
+        Check(GameManager.SavePreview().Contains("Lv.2") && System.IO.File.ReadAllText(path).Contains(@"""inventory"":[]"),
+            "Craft saved both the new level and material deduction");
         Check(game.EquipmentLevel == 2 && game.Inventory.TotalCount == 0,
             "Confirmed fabrication consumes the displayed recipe once");
         ShopUI.Instance.Close();
@@ -791,6 +807,18 @@ public static class ProgressionCheck
         game.GetComponent<GameHUD>().CloseCounter();
         Check(advice.text.Contains((game.NextUpgradeCost - game.Money).ToString("N0")),
             "Workshop refreshes remaining cost after supply purchases");
+        game.AddMoney(game.NextUpgradeCost);
+        ShopUI.Instance.Upgrade();
+        Check(game.EquipmentLevel == 3 && GameManager.SavePreview().Contains("Lv.3"), "Cash upgrade saved immediately");
         ShopUI.Instance.Close();
+        Station(Machine.MachineType.RepayDebt).Interact();
+        int partial = game.Money;
+        int remainingDebt = game.Debt - partial;
+        ShopUI.Instance.ConfirmPayment();
+        ShopUI.Instance.Close();
+        game.ResetRun();
+        Check(partial > 0 && game.TryContinue(out _) && game.Debt == remainingDebt && game.Money == 0 &&
+            game.EquipmentLevel == 3 && game.Inventory.TotalCount == 0 && game.Stock(Supply.Antidote) == 1,
+            "Immediate reload retains partial payment, supplies, equipment and used materials");
     }
 }

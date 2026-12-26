@@ -178,12 +178,18 @@ public sealed class ShopUI : MonoBehaviour
         upgrade.interactable = price >= 0 && manager.Money >= price;
     }
 
+    private void CompleteTrade(string summary)
+    {
+        // Confirm only the finished trade. Previewing and failed purchases do not write.
+        receipt.text = manager.SaveRun() ? summary : summary + "　尚未存檔，請暫停重試";
+    }
+
     public void Sell()
     {
         if (browsing || !IsOpen || !salePage.activeInHierarchy || manager.Inventory.TotalCount == 0) return;
         int count = manager.Inventory.TotalCount;
         int earned = manager.SellAllOre();
-        receipt.text = $"已出售 {count} 個礦材　＋${earned:N0}";
+        CompleteTrade($"已出售 {count} 個礦材　＋${earned:N0}");
         dialogue.text = $"這批我收下了，${earned:N0} 付給你。下回挖到好礦，再來找我。";
         Refresh();
         SelectStationAction();
@@ -192,7 +198,7 @@ public sealed class ShopUI : MonoBehaviour
     public void Upgrade()
     {
         if (browsing || !IsOpen || !workshopPage.activeInHierarchy || !manager.TryUpgradeEquipment()) return;
-        receipt.text = $"裝備已升至 Lv.{manager.EquipmentLevel}";
+        CompleteTrade($"裝備已升至 Lv.{manager.EquipmentLevel}");
         dialogue.text = manager.NextUpgradeCost < 0 ? "最後一顆鉚釘也打好了！這是我能做的最高等裝備。" :
             "扣帶收緊、零件也換好了。回礦坑試試，聽到毒氣警報還是要回頭。";
         Refresh();
@@ -203,7 +209,7 @@ public sealed class ShopUI : MonoBehaviour
     {
         if (!craftPage.activeInHierarchy || terminal == null || manager.State != GameState.Paused) return;
         if (terminal.TryCraft(manager))
-            receipt.text = $"製造完成　裝備已升至 Lv.{manager.EquipmentLevel}";
+            CompleteTrade($"製造完成　裝備已升至 Lv.{manager.EquipmentLevel}");
         Refresh();
         SelectStationAction();
     }
@@ -221,7 +227,7 @@ public sealed class ShopUI : MonoBehaviour
             panel.SetActive(false);
             return;
         }
-        receipt.text = $"還款成功　已償還 ${paid:N0}";
+        if (paid > 0) CompleteTrade($"還款成功　已償還 ${paid:N0}");
         Refresh();
         SelectStationAction();
     }
