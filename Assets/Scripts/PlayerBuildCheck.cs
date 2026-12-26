@@ -2,6 +2,8 @@ using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 
 // Opt-in standalone smoke test. Batch mode isolates saves from the real player.
 public sealed class PlayerBuildCheck : MonoBehaviour
@@ -101,6 +103,34 @@ public sealed class PlayerBuildCheck : MonoBehaviour
                 bool grounded = Array.Exists(below, hit => hit.collider.GetComponent<Minable>() != null);
                 Debug.Log($"[PlayerCheck] {scene} camera={view.transform.position}, feet={feet}, grounded={grounded}");
                 if (!grounded || Camera.main != view) failed = true;
+            }
+            if (scene == "Tutorial")
+            {
+                var pad = InputSystem.AddDevice<Gamepad>();
+                var hud = game.GetComponent<GameHUD>();
+                void Press(GamepadButton key) => InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(key));
+                try
+                {
+                    Press(GamepadButton.LeftShoulder);
+                    yield return null;
+                    if (game.State != GameState.Paused || hud.ManualPage != 0) failed = true;
+                    Press(GamepadButton.DpadRight);
+                    yield return null;
+                    if (hud.ManualPage != 1) failed = true;
+                    Press(GamepadButton.East);
+                    yield return null;
+                    if (game.State != GameState.Paused || hud.ManualPage >= 0) failed = true;
+                    Press(GamepadButton.RightShoulder);
+                    yield return null;
+                    if (!GameManager.HasSave || !game.SaveStatus.StartsWith("已儲存") || GameHUD.SuppliesOpen) failed = true;
+                    Press(GamepadButton.South);
+                    yield return null;
+                    if (game.State != GameState.Playing) failed = true;
+                }
+                finally { InputSystem.RemoveDevice(pad); }
+                if (game.State != GameState.Paused || Time.timeScale != 0) failed = true;
+                game.Resume();
+                Debug.Log("[PlayerCheck] Checked virtual gamepad manual, save, resume and disconnect");
             }
             if (scene == "Lobby")
             {

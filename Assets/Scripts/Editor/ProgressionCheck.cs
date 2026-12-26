@@ -258,6 +258,23 @@ public static class ProgressionCheck
         var pad = InputSystem.AddDevice<Gamepad>();
         try
         {
+            void Press(GamepadButton key) => InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(key));
+            Press(GamepadButton.LeftShoulder);
+            yield return null;
+            float manualStart = game.ActiveSeconds;
+            Check(hud.ManualPage == 0 && game.State == GameState.Paused, "LB pauses for the field manual");
+            Press(GamepadButton.DpadLeft);
+            yield return null;
+            Check(hud.ManualPage == 3, "Previous chapter wraps to the final page");
+            Press(GamepadButton.South);
+            yield return null;
+            Check(hud.ManualPage == 0 && game.ActiveSeconds == manualStart, "A turns page without resuming time");
+            Press(GamepadButton.East);
+            yield return null;
+            Check(hud.ManualPage == -1 && game.State == GameState.Paused && Ready("Tutorial"), "B returns to pause, not main menu");
+            Press(GamepadButton.South);
+            yield return null;
+            Check(game.State == GameState.Playing, "Resume after manual");
             InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.DpadUp));
             yield return null;
             Check(hud.ShowingGoals, "Gamepad toggles achievements");

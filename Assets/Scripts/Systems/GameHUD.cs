@@ -59,7 +59,7 @@ public partial class GameHUD : MonoBehaviour
             (pad.leftStick.ReadValue().sqrMagnitude > .04f || pad.rightStick.ReadValue().sqrMagnitude > .04f ||
              pad.dpad.ReadValue().sqrMagnitude > 0 || pad.buttonSouth.isPressed || pad.buttonNorth.isPressed ||
              pad.buttonWest.isPressed || pad.buttonEast.isPressed || pad.startButton.isPressed ||
-             pad.selectButton.isPressed || pad.rightShoulder.isPressed))
+             pad.selectButton.isPressed || pad.leftShoulder.isPressed || pad.rightShoulder.isPressed))
             activePad = pad;
         var mouse = Mouse.current;
         if (Keyboard.current?.anyKey.wasPressedThisFrame == true || mouse?.leftButton.wasPressedThisFrame == true ||
@@ -79,6 +79,7 @@ public partial class GameHUD : MonoBehaviour
         if (SceneManager.GetActiveScene().name == MainMenuSceneName || TutorialCompleteUI.ConsumesInput)
         {
             SuppliesOpen = false;
+            ManualPage = -1;
             return;
         }
         GameManager manager = GameManager.Instance;
@@ -89,7 +90,7 @@ public partial class GameHUD : MonoBehaviour
         if (hud != null)
             PushToTeamHud(manager, hud);
 
-        if (SupplyControls(manager)) return;
+        if (HandleManual(manager) || SupplyControls(manager)) return;
 
         // 背包：Tab 或手把 Select 開關，列出身上每種礦物與總價值
         bool backpackPressed =
@@ -122,7 +123,7 @@ public partial class GameHUD : MonoBehaviour
         }
         if (manager.State != GameState.Playing) showBackpack = false;
 
-        // 暫停：Esc 或手把 Start（PlayerController 也用這兩個鍵解鎖滑鼠，剛好一起生效）
+        // 暫停：Esc 或手把 Start
         bool pausePressed =
             (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) ||
             (Gamepad.current != null && Gamepad.current.startButton.wasPressedThisFrame);
@@ -347,6 +348,7 @@ public partial class GameHUD : MonoBehaviour
             }
         }
 
+        if (ManualPage >= 0) { DrawManual(); return; }
         if (settingsOpen) { DrawSettings(); return; }
         if (!showBackpack && manager.State == GameState.Playing)
         {
@@ -417,7 +419,9 @@ public partial class GameHUD : MonoBehaviour
             OpenSettings();
         if (manager.State == GameState.Paused)
         {
-            if (GUI.Button(new Rect(centerX - 120, y + 224, 240, 40), "立即儲存（F5 / RB）", buttonStyle))
+            if (GUI.Button(new Rect(centerX - 212, y + 224, 207, 40), "礦工手冊（F1 / LB）", buttonStyle))
+                ManualPage = 0;
+            if (GUI.Button(new Rect(centerX + 5, y + 224, 207, 40), "立即儲存（F5 / RB）", buttonStyle))
                 manager.SaveRun();
             GUI.Label(new Rect(centerX - 245, y + 271, 490, 25), manager.SaveStatus, centerStyle);
         }
