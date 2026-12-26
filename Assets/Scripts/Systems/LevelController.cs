@@ -339,6 +339,8 @@ public class LevelController : MonoBehaviour
     public string GetObjectiveText()
     {
         GameManager manager = GameManager.Instance;
+        if (objective == LevelObjectiveType.Tutorial && !manager.TutorialManualOpened)
+            return "開啟礦工手冊　0/1（F1／手把 LB）";
         var progress = objective switch
         {
             LevelObjectiveType.Tutorial => (Mathf.Min(tutorialOreRequired, manager.TotalOreCollected), Mathf.Min(1, manager.SellCount)),

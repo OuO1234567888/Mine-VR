@@ -422,7 +422,7 @@ public partial class GameHUD : MonoBehaviour
         if (manager.State == GameState.Paused)
         {
             if (GUI.Button(new Rect(centerX - 212, y + 224, 207, 40), "礦工手冊（F1 / LB）", buttonStyle))
-                ManualPage = 0;
+                OpenManual(manager);
             if (GUI.Button(new Rect(centerX + 5, y + 224, 207, 40), "立即儲存（F5 / RB）", buttonStyle))
                 manager.SaveRun();
             GUI.Label(new Rect(centerX - 245, y + 271, 490, 25), manager.SaveStatus, centerStyle);

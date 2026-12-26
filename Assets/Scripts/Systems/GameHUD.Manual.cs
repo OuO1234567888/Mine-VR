@@ -37,7 +37,7 @@ public partial class GameHUD
         },
         new (string, string)[]
         {
-            ("教學礦坑", "收集 3 顆礦，走近紫色傳送點回大廳賣礦。"),
+            ("教學礦坑", "開啟手冊，收集 3 顆礦，再從紫色傳送點回大廳賣礦。"),
             ("小礦坑", "先進入小礦坑，再用現金或材料把裝備升到 Lv.3。"),
             ("中礦坑", "累計繳交 5 顆金礦。回安全區或大廳會自動繳交。"),
             ("大礦坑", "靠近橘色手輪，按 E 或手把 Y 關閉至少 2 個，再還清債務。"),
@@ -61,7 +61,7 @@ public partial class GameHUD
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
             showBackpack = ShowingGoals = false;
-            ManualPage = 0;
+            OpenManual(game);
             return true;
         }
         if (toggle || keyboard?.escapeKey.wasPressedThisFrame == true ||
@@ -73,6 +73,12 @@ public partial class GameHUD
             pad?.buttonSouth.wasPressedThisFrame == true || keyboard?.enterKey.wasPressedThisFrame == true)
             TurnPage(1);
         return true;
+    }
+
+    private void OpenManual(GameManager game)
+    {
+        ManualPage = 0;
+        game.MarkTutorialManualOpened();
     }
 
     private void TurnPage(int delta) => ManualPage = (ManualPage + delta + Pages.Length) % Pages.Length;

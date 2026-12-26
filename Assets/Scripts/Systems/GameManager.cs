@@ -75,6 +75,15 @@ public partial class GameManager : MonoBehaviour
     private readonly HashSet<int> completedLevels = new HashSet<int>();
     private readonly Dictionary<int, int> deliveredOre = new Dictionary<int, int>();
     public bool TutorialMoved { get; private set; }
+    public bool TutorialManualOpened { get; private set; }
+
+    public void MarkTutorialManualOpened()
+    {
+        if (TutorialCompleted || TutorialManualOpened) return;
+        TutorialManualOpened = true;
+        SaveRun();
+    }
+
     public void MarkTutorialMoved() => TutorialMoved = true;
     public bool HasCompletedLevel(int level) => completedLevels.Contains(level);
 
@@ -101,6 +110,7 @@ public partial class GameManager : MonoBehaviour
 
     public string LobbyGoal()
     {
+        if (!TutorialCompleted && !TutorialManualOpened) return "開啟礦工手冊　F1／手把 LB";
         (int phase, int value) step = !TutorialCompleted ? (0, Inventory.TotalCount) :
             !HasCompletedLevel(2) ? (LastMineScene == "Level1" ? 2 : 1, EquipmentLevel) :
             !HasCompletedLevel(3) ? (3, DeliveredCount(3)) :
@@ -255,6 +265,7 @@ public partial class GameManager : MonoBehaviour
         completedLevels.Clear();
         deliveredOre.Clear();
         TutorialMoved = false;
+        TutorialManualOpened = false;
         CurrentLevel = null;
         Money = startingMoney;
         originalDebt = Debt = startingDebt;
@@ -281,7 +292,7 @@ public partial class GameManager : MonoBehaviour
     private void Update()
     {
         TickJournal();
-        if (!TutorialCompleted && State == GameState.Playing &&
+        if (!TutorialCompleted && TutorialManualOpened && State == GameState.Playing &&
             TotalOreCollected >= TutorialOreRequired && SellCount >= 1)
         {
             TutorialCompleted = true;

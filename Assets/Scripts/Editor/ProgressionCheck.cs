@@ -284,10 +284,11 @@ public static class ProgressionCheck
         try
         {
             void Press(GamepadButton key) => InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(key));
+            Check(!game.TutorialManualOpened && game.CurrentLevel.GetObjectiveText().Contains("礦工手冊"), "First tutorial objective is the manual");
             Press(GamepadButton.LeftShoulder);
             yield return null;
             float manualStart = game.ActiveSeconds;
-            Check(hud.ManualPage == 0 && game.State == GameState.Paused, "LB pauses for the field manual");
+            Check(game.TutorialManualOpened && hud.ManualPage == 0 && game.State == GameState.Paused, "LB pauses for the field manual");
             Press(GamepadButton.DpadLeft);
             yield return null;
             Check(hud.ManualPage == 3, "Previous chapter wraps to the final page");
@@ -593,7 +594,7 @@ public static class ProgressionCheck
         results.RetryTutorial();
         while (!Ready("Tutorial")) yield return null;
         Check(game.HighestLevelReached == 1 && game.DeliveredCount(3) == 0 && game.Debt > 0 &&
-              !game.TutorialCompleted && game.EquipmentLevel == 1, "New run");
+              !game.TutorialCompleted && !game.TutorialManualOpened && game.EquipmentLevel == 1, "New run");
         Check(game.UnlockedCount == lifetime && game.RunGoalCount == 0 && game.EventCount == 0 &&
             game.Wins == 1 && game.SalesRevenue == 0 && game.Knockouts == 0, "New run retains profile only");
         game.CollectOre(gold, 2);
@@ -887,5 +888,20 @@ public static class ProgressionCheck
         while (!Ready("Level3")) yield return null;
         Check(game.MineNoticePending == 0 && game.State == GameState.Playing,
             "Continue from the mine enters the unlocked mine");
+
+        game.ResetRun();
+        SceneManager.LoadScene("Tutorial");
+        while (!Ready("Tutorial") || game.CurrentLevel == null) yield return null;
+        game.CollectOre(gold, 3);
+        Portal("Lobby").Interact();
+        while (!Ready("Lobby")) yield return null;
+        game.SellAllOre();
+        yield return null;
+        Check(!game.TutorialCompleted && game.LobbyGoal().Contains("礦工手冊"),
+            "Selling without opening the manual keeps the tutorial active");
+        game.MarkTutorialManualOpened();
+        game.ResetRun();
+        Check(game.TryContinue(out var manualScene) && manualScene == "Lobby" && game.TutorialManualOpened,
+            "Opening the manual checkpoints the task before resuming");
     }
 }
