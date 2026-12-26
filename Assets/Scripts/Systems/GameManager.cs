@@ -498,16 +498,11 @@ public partial class GameManager : MonoBehaviour
     public void ReportPlayerDeath()
     {
         if (State != GameState.Playing) return;
-        OreLostOnDeath = loseOreOnDeath ? Inventory.TotalCount : 0;
+        ResolveLoss();
         journal.knockouts++;
         journal.lost += OreLostOnDeath;
         SetState(GameState.GasKnockout);
-        if (loseOreOnDeath)
-            Inventory.Clear();
-
-        ShowMessage(loseOreOnDeath
-            ? "你被毒氣毒暈了！身上的礦物全部遺失"
-            : "你被毒氣毒暈了！");
+        ShowMessage($"毒氣中毒，遺失 {OreLostOnDeath} 顆，保險保留 {InsuredLastTime} 顆");
 
         if (PlayerDied != null)
             PlayerDied();

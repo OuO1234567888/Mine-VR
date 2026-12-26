@@ -147,7 +147,7 @@ public class Machine : MonoBehaviour
 
     private void Update()
     {
-        if (!playerInside || Nearby != this)
+        if (GameHUD.SupplyInput || !playerInside || Nearby != this)
             return;
 
         bool keyboardPressed = Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame;

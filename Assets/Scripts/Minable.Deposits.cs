@@ -138,7 +138,30 @@ public partial class Minable
         ore.gameObject.SetActive(true);
     }
 
-    public bool ClosestCover(Vector3 origin, OreData wanted, ref float best, ref Vector3 point, ref int layers)
+    public static bool Blast(Vector3 origin)
+    {
+        var targets = new List<(Minable stone, Vector3 point, float distance)>();
+        foreach (var stone in Object.FindObjectsByType<Minable>())
+        {
+            foreach (var cell in stone.buried.Keys)
+            {
+                int depth = stone.remainingVoxels.Contains(cell + 2 * Vector3Int.up) ? 2 : 1;
+                var point = stone.CenterOf(cell + depth * Vector3Int.up);
+                float distance = (point - origin).sqrMagnitude;
+                if (distance <= 16) targets.Add((stone, point, distance));
+            }
+        }
+        targets.Sort((a, b) => a.distance.CompareTo(b.distance));
+        for (int i = 0; i < Mathf.Min(3, targets.Count); i++)
+        {
+            var target = targets[i];
+            target.stone.Hit(target.stone.maxHealth, target.point, Vector3.up);
+        }
+        return targets.Count > 0;
+    }
+
+    public bool ClosestCover(Vector3 origin, OreData wanted, ref float best, ref Vector3 point, ref int layers,
+        bool rareOnly = false)
     {
         bool found = false;
         if (buried.Count == 0) return false;
@@ -146,6 +169,7 @@ public partial class Minable
         foreach (var pair in buried)
         {
             if (wanted != null && pair.Value.Mineral != wanted) continue;
+            if (rareOnly && pair.Value.Mineral.SellPrice < 140) continue;
             int depth = remainingVoxels.Contains(pair.Key + 2 * Vector3Int.up) ? 2 : 1;
             Vector3 cover = toWorld.MultiplyPoint3x4(((Vector3)pair.Key + new Vector3(.5f, depth + .5f, .5f)) * voxelSize);
             float distance = (cover - origin).sqrMagnitude;

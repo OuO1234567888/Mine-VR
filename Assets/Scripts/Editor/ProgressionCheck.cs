@@ -214,11 +214,11 @@ public static class ProgressionCheck
         // Send synthetic keys to the Play Mode buffer. Without a focused
         // Game view the Editor consumes queued keyboard events on its own.
         var keyboard = InputSystem.AddDevice<Keyboard>();
-        bool pressH = true;
+        bool pressH = true, pressQ = false;
         void ApplyKeyboard()
         {
             if (InputState.currentUpdateType != InputUpdateType.Dynamic) return;
-            var state = pressH ? new KeyboardState(UnityEngine.InputSystem.Key.H) : new KeyboardState();
+            var state = pressQ ? new KeyboardState(UnityEngine.InputSystem.Key.Q) : pressH ? new KeyboardState(UnityEngine.InputSystem.Key.H) : new KeyboardState();
             InputState.Change(keyboard, state);
             keyboard.MakeCurrent();
         }
@@ -228,6 +228,16 @@ public static class ProgressionCheck
             yield return null;
             Check(hud.ShowingGoals, "Keyboard opens achievements");
             pressH = false;
+            yield return null;
+            pressQ = true;
+            yield return null;
+            Check(GameHUD.SuppliesOpen && !hud.ShowingGoals, "Q opens supplies without overlapping goals");
+            pressQ = false;
+            yield return null;
+            pressQ = true;
+            yield return null;
+            Check(!GameHUD.SuppliesOpen, "Q closes supplies");
+            pressQ = false;
             yield return null;
         }
         finally
@@ -240,7 +250,7 @@ public static class ProgressionCheck
         {
             InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.DpadUp));
             yield return null;
-            Check(!hud.ShowingGoals, "Gamepad toggles achievements");
+            Check(hud.ShowingGoals, "Gamepad toggles achievements");
             InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.Start));
             yield return null;
             Check(game.State == GameState.Paused, "Gamepad pauses");
@@ -511,6 +521,96 @@ public static class ProgressionCheck
                   "Event effect " + kind);
             Check(game.UnlockedCount == 8, "All eight achievements reachable");
         }
+
+        // Exercise the real shop and backpack in an isolated run.
+        Portal("Lobby").Interact();
+        while (!Ready("Lobby")) yield return null;
+        Check(game.Stock(Supply.Insurance) == 0 && !game.BuySupply(Supply.Antidote, out _), "Old save starts empty, purchase requires shop");
+        ShopUI.Instance.Open(false);
+        game.SellAllOre(); // The preceding event fixture collected two gold.
+        game.TrySpend(game.Money);
+        Check(!game.BuySupply(Supply.Insurance, out _) && game.Money == 0, "Insufficient funds do not issue a policy");
+        game.AddMoney(3000);
+        var shopPad = InputSystem.AddDevice<Gamepad>();
+        try
+        {
+            InputSystem.QueueStateEvent(shopPad, new GamepadState().WithButton(GamepadButton.RightShoulder));
+            yield return null;
+            Check(GameHUD.SuppliesOpen && ShopUI.IsOpen && game.State == GameState.Paused, "RB opens shop supplies");
+            InputSystem.QueueStateEvent(shopPad, new GamepadState().WithButton(GamepadButton.South));
+            yield return null;
+            Check(game.Stock(Supply.Antidote) == 1 && game.Money == 2900, "A buys exactly one item");
+            InputSystem.QueueStateEvent(shopPad, new GamepadState().WithButton(GamepadButton.East));
+            yield return null;
+            Check(!GameHUD.SuppliesOpen && ShopUI.IsOpen, "B returns to shop without resuming");
+        }
+        finally { InputSystem.RemoveDevice(shopPad); }
+        foreach (var item in new[] { Supply.Oxygen, Supply.Charge, Supply.Scanner, Supply.Return, Supply.Insurance })
+            Check(game.BuySupply(item, out _), "Buy " + item);
+        Check(game.Money == 1420 && !game.BuySupply(Supply.Insurance, out _) && game.Money == 1420,
+            "Six product prices and duplicate policy protection");
+        for (int n = 1; n < 5; n++) game.BuySupply(Supply.Antidote, out _);
+        Check(!game.BuySupply(Supply.Antidote, out _) && game.Money == 1020 && game.Stock(Supply.Antidote) == 5,
+            "Stack cap does not charge");
+        ShopUI.Instance.Close();
+        game.Inventory.Add(gold, 1);
+        Check(game.SellAllOre() == 140 && game.Stock(Supply.Antidote) == 5 &&
+              !game.UseSupply(Supply.Oxygen, out _), "Selling excludes supplies and lobby blocks use");
+        Portal("Level1").Interact();
+        while (!Ready("Level1")) yield return null;
+        var exposure = game.CurrentLevel.Gas;
+        exposure.ResetGas();
+        Check(!game.UseSupply(Supply.Antidote, out _) && game.Stock(Supply.Antidote) == 5, "No antidote wasted");
+        exposure.AddGas(.8f);
+        Check(game.UseSupply(Supply.Antidote, out _) && Mathf.Approximately(exposure.Normalized, .3f), "Antidote reduces 50 points");
+        Check(game.UseSupply(Supply.Oxygen, out _) && game.UseSupply(Supply.Scanner, out _) &&
+            game.OxygenSeconds == 20 && game.ScannerSeconds == 30, "Timed supplies activate");
+        game.Pause();
+        yield return null;
+        Check(game.OxygenSeconds == 20 && game.ScannerSeconds == 30, "Pause freezes timed supplies");
+        game.Resume();
+        var miner11 = UnityEngine.Object.FindAnyObjectByType<PlayerController>();
+        Vector3 rock = default;
+        float distance11 = float.PositiveInfinity;
+        int layers11 = 0;
+        foreach (var part in UnityEngine.Object.FindObjectsByType<Minable>())
+            part.ClosestCover(miner11.transform.position, null, ref distance11, ref rock, ref layers11, true);
+        Check(distance11 < float.PositiveInfinity, "Scanner locates rare ore");
+        PlayerUtil.Teleport(miner11.transform, rock + Vector3.up);
+        Check(game.UseSupply(Supply.Charge, out _) && game.CurrentLevel.Visit.stones.Count is >= 1 and <= 3 &&
+            game.CurrentLevel.Visit.ores.Count == 0, "Charge breaks covers and preserves minerals");
+        Check(game.UseSupply(Supply.Return, out _), "Return device consumed");
+        while (!Ready("Lobby")) yield return null;
+        float held = game.ScannerSeconds;
+        yield return null;
+        Check(held == game.ScannerSeconds && held > 0 && game.SaveRun(), "Lobby freezes clocks and saves stock");
+        game.ResetRun();
+        Check(game.Stock(Supply.Insurance) == 0 && game.ScannerSeconds == 0, "New run clears supplies");
+        SceneManager.LoadScene("MainMenu");
+        while (!Ready("MainMenu")) yield return null;
+        menu = UnityEngine.Object.FindAnyObjectByType<MainMenuUI>();
+        menu.StartGame();
+        menu.StartGame();
+        while (!Ready("Lobby")) yield return null;
+        Check(game.Stock(Supply.Antidote) == 4 && game.Stock(Supply.Return) == 0 &&
+            game.ScannerSeconds == held && game.OxygenSeconds > 0 && game.Stock(Supply.Insurance) == 1,
+            "Stock, insurance and timers survive reload");
+        Portal("Level1").Interact();
+        while (!Ready("Level1")) yield return null;
+        game.ReportPlayerDeath();
+        Check(game.Stock(Supply.Insurance) == 1 && game.OreLostOnDeath == 0, "Empty bag keeps policy");
+        game.RecoverFromGas();
+        var coal = ores.Single(o => o.name == "coal");
+        game.Inventory.Add(coal, 3);
+        game.Inventory.Add(gold, 2);
+        game.ReportPlayerDeath();
+        Check(game.OreLostOnDeath == 2 && game.InsuredLastTime == 3 && game.Inventory.Count(gold) == 2 &&
+              game.Inventory.Count(coal) == 1 && game.Stock(Supply.Insurance) == 0, "Policy retains highest value half rounded up");
+        game.RecoverFromGas();
+        game.ReportPlayerDeath();
+        Check(game.Inventory.TotalCount == 0 && game.OreLostOnDeath == 3 && game.Stock(Supply.Antidote) == 4,
+              "Policy cannot pay twice, supplies survive");
+        game.RecoverFromGas();
 
         string early = @"{""version"":2,""scene"":""Level3"",""lastMine"":""Level3"",""money"":4500,""debt"":4500,
             ""equipment"":3,""highest"":4,""completed"":[1,2,3],""valves"":[],""inventory"":[],""journal"":{}}";

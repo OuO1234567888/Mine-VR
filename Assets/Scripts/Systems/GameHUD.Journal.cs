@@ -8,6 +8,7 @@ public partial class GameHUD
     private bool hasCover;
     private Vector3 cover;
     private int coverLayers;
+    private bool scanningRare;
     private OreData wanted;
 
     private void DrawJournal(GameManager game)
@@ -54,24 +55,25 @@ public partial class GameHUD
         {
             nextScan = Time.unscaledTime + .25f;
             wanted = level.ProspectTarget;
+            scanningRare = GameManager.Instance.ScannerSeconds > 0;
             bool Scan(Vector3 origin, OreData ore, float best)
             {
                 bool found = false;
                 foreach (var chunk in deposits)
-                    if (chunk != null && chunk.ClosestCover(origin, ore, ref best, ref cover, ref coverLayers)) found = true;
+                    if (chunk != null && chunk.ClosestCover(origin, ore, ref best, ref cover, ref coverLayers, scanningRare)) found = true;
                 return found;
             }
             OreData mineral = null;
-            hasCover = level.LevelIndex > 1 && level.Visit != null &&
+            hasCover = !scanningRare && level.LevelIndex > 1 && level.Visit != null &&
                 level.Visit.Follow(pos, wanted, out var signal, out mineral) && Scan(signal, mineral, 12f);
             if (hasCover) wanted = mineral;
             else hasCover = Scan(pos, wanted, float.PositiveInfinity);
         }
-        if (!hasCover) return null;
+        if (!hasCover) return scanningRare ? "沒有符合的埋藏礦物" : null;
         Vector3 offset = cover - pos;
         offset.y = 0;
         float angle = Vector3.SignedAngle(explorer.transform.forward, offset, Vector3.up);
-        string label = wanted == null ? "礦脈" : wanted.DisplayName;
+        string label = wanted != null ? wanted.DisplayName : scanningRare ? "稀有礦" : "礦脈";
         if (offset.magnitude < 5 && Camera.main != null)
         {
             var p = Camera.main.WorldToScreenPoint(cover + Vector3.up * .51f);

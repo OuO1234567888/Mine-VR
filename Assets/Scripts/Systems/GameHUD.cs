@@ -36,6 +36,7 @@ public partial class GameHUD : MonoBehaviour
 
     private void OnDisable()
     {
+        SuppliesOpen = false;
         if (GameManager.Instance != null)
             GameManager.Instance.MessageRaised -= OnMessage;
     }
@@ -50,13 +51,19 @@ public partial class GameHUD : MonoBehaviour
 
     private void Update()
     {
-        if (SceneManager.GetActiveScene().name == MainMenuSceneName || TutorialCompleteUI.ConsumesInput) return;
+        if (SceneManager.GetActiveScene().name == MainMenuSceneName || TutorialCompleteUI.ConsumesInput)
+        {
+            SuppliesOpen = false;
+            return;
+        }
         GameManager manager = GameManager.Instance;
         if (settingsOpen && manager.State != GameState.Paused) CloseSettings();
 
         GameplayHUD hud = FindTeamHud();
         if (hud != null)
             PushToTeamHud(manager, hud);
+
+        if (SupplyControls(manager)) return;
 
         // 背包：Tab 或手把 Select 開關，列出身上每種礦物與總價值
         bool backpackPressed =
@@ -288,6 +295,14 @@ public partial class GameHUD : MonoBehaviour
         EnsureStyles();
         GameManager manager = GameManager.Instance;
 
+        if (SuppliesOpen) { DrawSupplies(manager); return; }
+        if (ShopUI.IsOpen)
+        {
+            if (GUI.Button(new Rect(VW / 2 - 126, VH - 43, 252, 36), "補給與保險（Q / RB）", buttonStyle))
+                ToggleSupplies();
+            return;
+        }
+
         // 有隊友的 GameplayHUD 就交給它顯示，不要畫兩份
         if (teamHud == null)
         {
@@ -426,7 +441,7 @@ public partial class GameHUD : MonoBehaviour
         }
         y += 6;
         GUI.Label(new Rect(x, y, width, 26), $"出售總額　${manager.Inventory.GetTotalValue():N0}", labelStyle);
-        GUI.Label(new Rect(x, y + 24, width, 24), "Tab / Select 關閉　H / 十字鍵上 看成就", labelStyle);
+        GUI.Label(new Rect(x, y + 24, width, 24), "Tab / Select 關閉　Q / RB 隨身補給", labelStyle);
     }
 
     private void DrawObjective(GameManager manager)

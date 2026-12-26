@@ -23,6 +23,9 @@ public partial class GameManager
         public int goals, revenue, knockouts, lost, bonuses, rushes, breezes;
         public int untilEvent, nextEvent;
         public float seconds, rush, breeze;
+        public int[] stock = new int[Products.Length];
+        public int spent, protectedOre;
+        public float oxygen, scanner;
         public bool partialHistory;
     }
 
@@ -55,6 +58,7 @@ public partial class GameManager
     {
         if (!Application.isBatchMode) profile = PlayerPrefs.GetInt(ProfileKey, 0);
         journal = new Journal();
+        InsuredLastTime = 0;
         announcements.Clear();
         CurrentNotice = null;
         noticeTime = 0;
@@ -72,6 +76,10 @@ public partial class GameManager
         if (saved != null)
         {
             journal = saved;
+            if (journal.stock == null || journal.stock.Length != Products.Length)
+                Array.Resize(ref journal.stock, Products.Length);
+            for (int i = 0; i < journal.stock.Length; i++)
+                journal.stock[i] = Mathf.Clamp(journal.stock[i], 0, Capacity((Supply)i));
             if (journal.untilEvent < 1 || journal.untilEvent > 7 || journal.nextEvent < 0 || journal.nextEvent > 2)
                 RollEvent();
         }
@@ -150,6 +158,8 @@ public partial class GameManager
         journal.seconds += dt;
         if (InWorkingMine)
         {
+            journal.oxygen = Mathf.Max(0, journal.oxygen - dt);
+            journal.scanner = Mathf.Max(0, journal.scanner - dt);
             journal.rush = Mathf.Max(0, journal.rush - dt);
             journal.breeze = Mathf.Max(0, journal.breeze - dt);
         }
@@ -166,9 +176,9 @@ public partial class GameManager
         if (page == 0)
             return $"還款 ${originalDebt - Debt:N0}　餘額 ${Money:N0}　裝備 Lv.{EquipmentLevel}\n" +
                 $"遊玩 {elapsed / 60:00}:{elapsed % 60:00}　採集 {TotalOreCollected} 顆　繳金 {DeliveredCount(3)} 顆\n" +
-                $"販售 {SellCount} 次　營收 ${SalesRevenue:N0}　獎金 ${BonusMoney:N0}{note}";
+                $"營收 ${SalesRevenue:N0}　獎金 ${BonusMoney:N0}　補給 ${journal.spent:N0}{note}";
         if (page == 1)
-            return $"關閉閥門 {sealedValves.Count}/3　中毒 {Knockouts} 次　遺失 {OreLost} 顆\n" +
+            return $"關閉閥門 {sealedValves.Count}/3　中毒 {Knockouts} 次　遺失 {OreLost}　理賠 {journal.protectedOre}\n" +
                 $"隨機事件 {EventCount} 次　獎金 {journal.bonuses}　加速 {journal.rushes}　通風 {journal.breezes}\n" +
                 $"本輪成就 {RunGoalCount}/{GoalCount}　累計解鎖 {UnlockedCount}/{GoalCount}{note}";
         var earned = new List<string>();

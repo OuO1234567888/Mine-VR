@@ -72,7 +72,7 @@ public partial class GasSystem : MonoBehaviour
         float previous = gas;
         if (SafeZone.PlayerInside)
             gas -= recoverRate * Time.deltaTime;
-        else if (InMist)
+        else if (InMist && manager.OxygenSeconds <= 0)
             gas += CurrentRate * Time.deltaTime;
 
         gas = Mathf.Clamp(gas, 0f, maxGas);

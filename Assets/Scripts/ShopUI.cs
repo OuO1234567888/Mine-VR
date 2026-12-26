@@ -9,7 +9,7 @@ using UnityEngine.UI;
 public sealed class ShopUI : MonoBehaviour
 {
     public static ShopUI Instance { get; private set; }
-    public static bool IsOpen => Instance != null && Instance.panel.activeSelf;
+    public static bool IsOpen => Instance != null && (Instance.panel.activeSelf || Instance.browsing);
     [SerializeField] private GameObject panel;
     [SerializeField] private Canvas canvas;
     [SerializeField] private TMP_Text balance, inventory, equipment, receipt;
@@ -18,6 +18,16 @@ public sealed class ShopUI : MonoBehaviour
     public static bool ConsumesInput => IsOpen || (Instance != null && Instance.closedFrame == Time.frameCount);
     private int closedFrame = -1;
     private GameManager manager;
+    private bool browsing;
+
+    public void ShowSupplies(bool visible)
+    {
+        browsing = visible;
+        panel.SetActive(!visible);
+        if (visible) return;
+        Refresh();
+        close.Select();
+    }
 
     private void Awake() { Instance = this; panel.SetActive(false); }
 
@@ -43,7 +53,7 @@ public sealed class ShopUI : MonoBehaviour
         }
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
-        receipt.text = "";
+        receipt.text = "Q / 手把 RB　購買補給與保險";
         Refresh();
         dialogue.text = equipmentFirst ? UpgradeAdvice() :
             manager.Inventory.TotalCount == 0 ? "空背包可賣不了錢。去敲塊礦石，記得把掉下來的礦材帶回來。" :
@@ -56,7 +66,7 @@ public sealed class ShopUI : MonoBehaviour
 
     private void Update()
     {
-        if (IsOpen && ((Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) ||
+        if (!GameHUD.SupplyInput && IsOpen && ((Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) ||
             (Gamepad.current != null && Gamepad.current.buttonEast.wasPressedThisFrame))) Close();
     }
 
@@ -89,7 +99,7 @@ public sealed class ShopUI : MonoBehaviour
 
     public void Sell()
     {
-        if (!IsOpen || manager.Inventory.TotalCount == 0) return;
+        if (browsing || !IsOpen || manager.Inventory.TotalCount == 0) return;
         int count = manager.Inventory.TotalCount;
         int earned = manager.SellAllOre();
         receipt.text = $"已出售 {count} 個礦材　＋${earned:N0}";
@@ -100,7 +110,7 @@ public sealed class ShopUI : MonoBehaviour
 
     public void Upgrade()
     {
-        if (!IsOpen || !manager.TryUpgradeEquipment()) return;
+        if (browsing || !IsOpen || !manager.TryUpgradeEquipment()) return;
         receipt.text = $"裝備已升至 Lv.{manager.EquipmentLevel}";
         dialogue.text = manager.NextUpgradeCost < 0 ? "最後一顆鉚釘也打好了！這是我能做的最高等裝備。" :
             "扣帶收緊、零件也換好了。回礦坑試試，聽到毒氣警報還是要回頭。";
@@ -111,6 +121,7 @@ public sealed class ShopUI : MonoBehaviour
     public void Close()
     {
         if (!IsOpen) return;
+        browsing = false;
         closedFrame = Time.frameCount;
         panel.SetActive(false);
         manager.Resume();

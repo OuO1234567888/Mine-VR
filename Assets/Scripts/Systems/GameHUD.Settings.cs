@@ -148,15 +148,19 @@ public partial class GameHUD
             }
         }
         var game = GameManager.Instance;
+        if (level.LevelIndex > 1)
+            Line(game.Stock(Supply.Insurance) > 0 ? "補給 Q / RB　已投保" : "隨身補給　Q / RB", new Color(.54f,.83f,.88f));
+        if (game.ScannerSeconds > 0) Line($"稀有探測  {Mathf.CeilToInt(game.ScannerSeconds)} 秒", Color.yellow);
         if (game.RushSeconds > 0) Line($"採礦加速  {Mathf.CeilToInt(game.RushSeconds)} 秒", Color.yellow);
         if (game.BreezeSeconds > 0) Line($"通風減毒  {Mathf.CeilToInt(game.BreezeSeconds)} 秒", Color.cyan);
         if (level.Gas != null && level.Gas.isActiveAndEnabled)
         {
             float seconds = level.Gas.SecondsRemaining;
             bool safe = SafeZone.PlayerInside;
-            Line(safe ? "安全區　毒氣消退中" : !level.Gas.InMist ? "霧外　留意綠霧邊界" :
+            Line(game.OxygenSeconds > 0 ? $"氧氣防護  {Mathf.CeilToInt(game.OxygenSeconds)} 秒" :
+                safe ? "安全區　毒氣消退中" : !level.Gas.InMist ? "霧外　留意綠霧邊界" :
                 $"霧中　距中毒約 {Mathf.CeilToInt(seconds)} 秒",
-                level.Gas.InMist && seconds <= 15 ? new Color(1f,.36f,.22f) : new Color(.35f,.84f,.67f));
+                game.OxygenSeconds <= 0 && level.Gas.InMist && seconds <= 15 ? new Color(1f,.36f,.22f) : new Color(.35f,.84f,.67f));
         }
     }
 }

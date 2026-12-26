@@ -47,8 +47,22 @@ public sealed class PlayerBuildCheck : MonoBehaviour
             while (SceneManager.GetActiveScene().name != scene ||
                    !SceneManager.GetSceneByName("MainMenu").isLoaded) yield return null;
             yield return null;
-            if (scene != "Lobby")
+            var game = GameManager.Instance;
+            if (scene == "Lobby")
             {
+                game.AddMoney(580);
+                ShopUI.Instance.Open(false);
+                if (!game.BuySupply(Supply.Oxygen, out _) || !game.BuySupply(Supply.Insurance, out _)) failed = true;
+                ShopUI.Instance.Close();
+            }
+            else
+            {
+                if (scene == "Level1")
+                {
+                    if (game.Stock(Supply.Insurance) != 1 || !game.UseSupply(Supply.Oxygen, out _) ||
+                        game.OxygenSeconds <= 0 || game.Stock(Supply.Oxygen) != 0) failed = true;
+                    Debug.Log("[PlayerCheck] Shop, insurance and oxygen checked");
+                }
                 if (scene != "Tutorial")
                 {
                     var gas = FindAnyObjectByType<GasSystem>();

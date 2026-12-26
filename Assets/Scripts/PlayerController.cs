@@ -189,7 +189,7 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
-        if (ShopUI.ConsumesInput || TutorialCompleteUI.ConsumesInput) { StopCurrentMining(); return; }
+        if (GameHUD.SupplyInput || ShopUI.ConsumesInput || TutorialCompleteUI.ConsumesInput) { StopCurrentMining(); return; }
         if (GameManager.Instance.State != GameState.Playing) { StopCurrentMining(); return; }
         // 以最後站穩的高度為準，往下走階梯不會誤判為掉出地圖。
         if (transform.position.y < lastGroundHeight - 30f)

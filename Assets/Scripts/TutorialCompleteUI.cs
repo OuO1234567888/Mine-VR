@@ -50,7 +50,7 @@ public sealed class TutorialCompleteUI : MonoBehaviour
             case GameState.GasKnockout:
                 if (!gameplayHUD.ReadyForDeathPanel) return;
                 heading.text = "毒氣中毒";
-                summary.text = $"毒氣累積達到 100%，你在礦坑中昏倒了。\n本次遺失礦物 {manager.OreLostOnDeath} 個。重新挑戰會從本關起點出發。";
+                summary.text = $"毒氣累積達到 100%，你在礦坑中昏倒了。\n遺失 {manager.OreLostOnDeath} 顆，保險保留 {manager.InsuredLastTime} 顆。重新挑戰會從本關起點出發。";
                 break;
             case GameState.Playing:
                 if (!manager.TutorialNoticePending) return;
