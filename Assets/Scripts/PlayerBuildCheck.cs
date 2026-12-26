@@ -105,7 +105,21 @@ public sealed class PlayerBuildCheck : MonoBehaviour
             if (scene == "Lobby")
             {
                 game.AddMoney(45_000);
-                ShopUI.Instance.Open(false);
+                var machines = FindObjectsByType<Machine>();
+                foreach (var kind in new[] { Machine.MachineType.CraftEquipment, Machine.MachineType.RepayDebt,
+                                             Machine.MachineType.UpgradeEquipment, Machine.MachineType.SellOre })
+                {
+                    var station = Array.Find(machines, m => m.Kind == kind);
+                    if (station == null) { failed = true; continue; }
+                    station.Interact();
+                    bool shop = kind == Machine.MachineType.UpgradeEquipment || kind == Machine.MachineType.SellOre;
+                    if (!ShopUI.IsOpen || ShopUI.OffersSupplies != shop || game.Money != 45_000 ||
+                        game.Debt != 1_000_000 || game.EquipmentLevel != 1) failed = true;
+                    if (kind == Machine.MachineType.SellOre) break;
+                    yield return Snapshot(kind.ToString());
+                    ShopUI.Instance.Close();
+                }
+                Debug.Log("[PlayerCheck] Checked four station previews and supply availability");
                 yield return Snapshot("Shop");
                 if (Array.IndexOf(Environment.GetCommandLineArgs(), "-mineShots") >= 0)
                 {

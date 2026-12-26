@@ -36,8 +36,8 @@ public partial class GameManager
 
     public bool BuySupply(Supply item, out string message)
     {
-        message = "請在交易大廳的商店購買";
-        if ((uint)item >= Products.Length || !ShopUI.IsOpen || State != GameState.Paused ||
+        message = "請到賣礦機或升級機購買補給";
+        if ((uint)item >= Products.Length || !ShopUI.OffersSupplies || State != GameState.Paused ||
             SceneManager.GetActiveScene().name != "Lobby") return false;
         var product = Products[(int)item];
         if (Stock(item) >= Capacity(item))

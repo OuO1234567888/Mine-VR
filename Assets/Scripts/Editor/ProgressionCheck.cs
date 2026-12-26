@@ -482,6 +482,17 @@ public static class ProgressionCheck
         Station(Machine.MachineType.RepayDebt).Interact();
         Check(ShopUI.IsOpen && game.Debt == debtBefore && game.Money == cashBefore,
             "Payment preview does not debit the player");
+        void CheckTerminalIsolation(string name)
+        {
+            int balance = game.Money;
+            int stock = game.Stock(Supply.Antidote);
+            game.GetComponent<GameHUD>().OpenCounter();
+            Check(balance >= GameManager.Products[(int)Supply.Antidote].price && ShopUI.IsOpen &&
+                  !GameHUD.SuppliesOpen && !game.BuySupply(Supply.Antidote, out _) &&
+                  game.Stock(Supply.Antidote) == stock && game.Money == balance,
+                  name + " blocks supply purchases without changing cash or stock");
+        }
+        CheckTerminalIsolation("Repayment");
         ShopUI.Instance.ConfirmPayment();
         Check(!ShopUI.IsOpen && game.Money == cashBefore - debtBefore, "Final payment closes terminal");
         yield return null;
@@ -730,19 +741,32 @@ public static class ProgressionCheck
         var copper = ores.Single(ore => ore.name == "copper");
         var iron = ores.Single(ore => ore.name == "iron");
         game.Inventory.Add(copper, 4);
+        game.AddMoney(15_000);
         Station(Machine.MachineType.CraftEquipment).Interact();
+        CheckTerminalIsolation("Fabricator");
         ShopUI.Instance.ConfirmCraft();
         Check(game.EquipmentLevel == 1 && game.Inventory.Count(copper) == 4,
             "Missing iron preserves the copper");
         game.Inventory.Add(iron, 1);
         ShopUI.Instance.Close();
-        yield return new WaitForSecondsRealtime(.5f);
+        // Tick drives this iterator manually. WaitForSecondsRealtime would
+        // advance just one tick, before the station's game-time cooldown.
+        float readyAt = Time.time + .5f;
+        while (Time.time < readyAt) yield return null;
         Station(Machine.MachineType.CraftEquipment).Interact();
         Check(ShopUI.IsOpen && game.EquipmentLevel == 1 && game.Inventory.TotalCount == 5,
             "Entering the fabricator shows a preview");
         ShopUI.Instance.ConfirmCraft();
         Check(game.EquipmentLevel == 2 && game.Inventory.TotalCount == 0,
             "Confirmed fabrication consumes the displayed recipe once");
+        ShopUI.Instance.Close();
+        Station(Machine.MachineType.UpgradeEquipment).Interact();
+        var advice = (TMPro.TMP_Text)new SerializedObject(ShopUI.Instance).FindProperty("dialogue").objectReferenceValue;
+        game.GetComponent<GameHUD>().OpenCounter();
+        Check(GameHUD.SuppliesOpen && game.BuySupply(Supply.Antidote, out _), "Workshop offers supplies");
+        game.GetComponent<GameHUD>().CloseCounter();
+        Check(advice.text.Contains((game.NextUpgradeCost - game.Money).ToString("N0")),
+            "Workshop refreshes remaining cost after supply purchases");
         ShopUI.Instance.Close();
     }
 }

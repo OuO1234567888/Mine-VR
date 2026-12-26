@@ -30,9 +30,11 @@ public sealed class ShopUI : MonoBehaviour
 
     public void ShowSupplies(bool visible)
     {
+        if (!OffersSupplies) return;
         browsing = visible;
         panel.SetActive(!visible);
         if (visible) return;
+        if (workshopPage.activeSelf) dialogue.text = UpgradeAdvice();
         Refresh();
         SelectStationAction();
     }
