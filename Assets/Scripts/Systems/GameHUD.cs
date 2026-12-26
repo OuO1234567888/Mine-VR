@@ -218,9 +218,7 @@ public partial class GameHUD : MonoBehaviour
         else
         {
             // 不在關卡裡（例如交易大廳）
-            hud.SetObjective(manager.TutorialCompleted
-                ? "交易大廳：賣礦、升級裝備，再選一個礦坑出發"
-                : $"收集礦物 {Mathf.Min(manager.TotalOreCollected, GameManager.TutorialOreRequired)}/{GameManager.TutorialOreRequired}　賣出礦物 {Mathf.Min(1, manager.SellCount)}/1");
+            hud.SetObjective(manager.LobbyGoal());
             hud.SetPoisonNormalized(0f);
         }
 
@@ -352,7 +350,11 @@ public partial class GameHUD : MonoBehaviour
         if (settingsOpen) { DrawSettings(); return; }
         if (!showBackpack && manager.State == GameState.Playing)
         {
-            if (!ShowingGoals) DrawMineInfo(manager.CurrentLevel);
+            if (!ShowingGoals)
+            {
+                if (manager.CurrentLevel != null) DrawMineInfo(manager.CurrentLevel);
+                else DrawLobbyRoute();
+            }
             DrawJournal(manager);
             if (ShowingGoals) return;
         }

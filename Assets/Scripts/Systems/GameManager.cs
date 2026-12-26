@@ -96,6 +96,28 @@ public partial class GameManager : MonoBehaviour
     private int upgradeTarget;
     private int deliveryTarget;
 
+    private (int phase, int value) lastLobbyStep;
+    private string cachedLobbyGoal;
+
+    public string LobbyGoal()
+    {
+        (int phase, int value) step = !TutorialCompleted ? (0, Inventory.TotalCount) :
+            !HasCompletedLevel(2) ? (LastMineScene == "Level1" ? 2 : 1, EquipmentLevel) :
+            !HasCompletedLevel(3) ? (3, DeliveredCount(3)) :
+            SealedCount < RequiredValves ? (4, SealedCount) : (5, Debt);
+        if (cachedLobbyGoal != null && step == lastLobbyStep) return cachedLobbyGoal;
+        lastLobbyStep = step;
+        return cachedLobbyGoal = step.phase switch
+        {
+            0 => step.value > 0 ? "教學最後一步　到賣礦機出售礦物" : "回教學礦坑採礦，再到賣礦機出售",
+            1 => "前往小礦坑　目標裝備 Lv.3",
+            2 => $"用現金或材料升至 Lv.{upgradeTarget}　目前 Lv.{step.value}",
+            3 => $"前往中礦坑　已繳交金礦 {step.value}/{(deliveryTarget > 0 ? deliveryTarget : 5)}",
+            4 => $"前往大礦坑　已關閉閥門 {step.value}/{RequiredValves}",
+            _ => $"閥門任務完成　剩餘債務 ${step.value:N0}"
+        };
+    }
+
     public int DeliveredCount(int level)
     {
         return deliveredOre.TryGetValue(level, out int count) ? count : 0;

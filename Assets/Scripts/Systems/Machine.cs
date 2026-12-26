@@ -58,6 +58,7 @@ public class Machine : MonoBehaviour
     [SerializeField] private int requiredLevel = 1;
     [SerializeField] private float cooldown = 0.4f;
 
+    internal string Destination => targetScene;
     public bool IsLobbyExit => type == MachineType.Teleport && targetScene == "Lobby";
 
     private bool playerInside;

@@ -25,6 +25,21 @@ public class GasSource : MonoBehaviour
         }
     }
 
+    public static GasSource Nearest(Vector3 position)
+    {
+        GasSource nearest = null;
+        float best = float.PositiveInfinity;
+        foreach (var source in active)
+        {
+            if (source == null || !source.isActiveAndEnabled) continue;
+            float distance = (source.transform.position - position).sqrMagnitude;
+            if (distance >= best) continue;
+            nearest = source;
+            best = distance;
+        }
+        return nearest;
+    }
+
     public static int ActiveCount
     {
         get { return active.Count; }

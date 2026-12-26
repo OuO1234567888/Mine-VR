@@ -347,12 +347,15 @@ public static class ProgressionCheck
             Check(value == materialValues[i] && value * 100 >= prices[i] * 65 && value * 100 <= prices[i] * 75, $"Craft Lv.{i + 2} saves ${prices[i] - value}");
         }
         Check(Portal("Level1").Prompt.Contains("尚未解鎖"), "Level1 locked before sale");
+        Check(hud.LobbyTarget(game) == Station(Machine.MachineType.SellOre) &&
+            game.LobbyGoal().Contains("賣礦機"), "Route to first sale");
         Check(game.SellAllOre() == gold.SellPrice * 3, "Guide price matches sale");
         yield return null;
         Check(game.RunGoalCount == 1 && game.SalesRevenue == 30_000, "First sale achievement and revenue");
         Check(game.TutorialCompleted && game.State == GameState.Paused, "Tutorial results");
         UnityEngine.Object.FindAnyObjectByType<TutorialCompleteUI>().ContinueGame();
         Check(Portal("@last").Prompt.Contains("已封閉"), "Tutorial return sealed");
+        Check(hud.LobbyTarget(game) == Portal("Level1"), "Route to unlocked first mine");
         Portal("Level1").Interact();
         while (!Ready("Level1")) yield return null;
         CheckBurial(138, gold, 13);
@@ -373,6 +376,8 @@ public static class ProgressionCheck
         Portal("Lobby").Interact();
         while (!Ready("Lobby")) yield return null;
         game.AddMoney(55_000);
+        Check(hud.LobbyTarget(game) == Station(Machine.MachineType.UpgradeEquipment) &&
+            game.LobbyGoal().Contains("Lv.3"), "Route to affordable upgrade");
         Check(game.TryUpgradeEquipment(), "Buy Lv.2");
         yield return null;
         Check(Portal("Level2").Prompt.Contains("尚未解鎖"), "Lv.2 insufficient");
@@ -389,6 +394,8 @@ public static class ProgressionCheck
         game.CollectOre(gold, 2);
         Portal("Lobby").Interact();
         while (!Ready("Lobby")) yield return null;
+        Check(hud.LobbyTarget(game) == Portal("Level2") && game.LobbyGoal().Contains("2/5"),
+            "Route repeats middle mine for remaining gold");
         Check(game.DeliveredCount(3) == 2 && Portal("Level3").Prompt.Contains("尚未解鎖"), "Partial delivery");
         Portal("@last").Interact();
         while (!Ready("Level2")) yield return null;
@@ -396,6 +403,7 @@ public static class ProgressionCheck
         Portal("Lobby").Interact();
         while (!Ready("Lobby")) yield return null;
         Check(game.HasCompletedLevel(3) && game.Inventory.Count(gold) == 1, "Delivery keeps surplus");
+        Check(hud.LobbyTarget(game) == Portal("Level3"), "Route advances to final mine");
         Portal("Level3").Interact();
         while (!Ready("Level3")) yield return null;
         CheckBurial(500, gold, 40);
@@ -410,7 +418,13 @@ public static class ProgressionCheck
         Check(GasSource.ActiveCount == 3, "Three gas sources");
         var gas = game.CurrentLevel.Gas;
         float before = gas.SecondsRemaining;
-        UnityEngine.Object.FindAnyObjectByType<GasSource>().Seal();
+        var origin = PlayerUtil.GetPlayer().position;
+        var nearestValve = GasSource.Nearest(origin);
+        Check(nearestValve != null && UnityEngine.Object.FindObjectsByType<GasSource>().All(v =>
+            (v.transform.position - origin).sqrMagnitude >= (nearestValve.transform.position - origin).sqrMagnitude),
+            "Guide points at the closest live valve");
+        nearestValve.Seal();
+        Check(GasSource.Nearest(origin) != nearestValve, "Guide skips a sealed valve");
         Check(gas.SecondsRemaining > before && before > 0, "Valve extends gas countdown");
         Portal("Lobby").Interact();
         while (!Ready("Lobby")) yield return null;
@@ -471,7 +485,7 @@ public static class ProgressionCheck
               game.Knockouts == 1 && game.OreLost == 1, "Journal restored without reroll or payout");
         foreach (var source in UnityEngine.Object.FindObjectsByType<GasSource>())
             source.Seal();
-        Check(GasSource.ActiveCount == 0, "Valves sealed");
+        Check(GasSource.ActiveCount == 0 && GasSource.Nearest(origin) == null, "Valves sealed and guide hidden");
         Portal("Lobby").Interact();
         while (!Ready("Lobby")) yield return null;
         Check(game.SaveRun(), "Save in lobby");
@@ -486,6 +500,7 @@ public static class ProgressionCheck
         Machine Station(Machine.MachineType type) => UnityEngine.Object.FindObjectsByType<Machine>()
             .Single(machine => new SerializedObject(machine).FindProperty("type").enumValueIndex == (int)type);
         game.AddMoney(game.Debt);
+        Check(hud.LobbyTarget(game) == Station(Machine.MachineType.RepayDebt), "Route to final payment");
         int debtBefore = game.Debt;
         int cashBefore = game.Money;
         Station(Machine.MachineType.RepayDebt).Interact();

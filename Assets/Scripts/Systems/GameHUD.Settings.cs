@@ -5,7 +5,7 @@ public partial class GameHUD
 {
     private bool settingsOpen;
     private int selection;
-    private static readonly string[] OptionNames = { "遊戲音量", "滑鼠靈敏度", "手把靈敏度", "出口指引", "手把震動" };
+    private static readonly string[] OptionNames = { "遊戲音量", "滑鼠靈敏度", "手把靈敏度", "任務與出口指引", "手把震動" };
     private PlayerController explorer;
     private Machine exitPortal;
     private LevelController trackedLevel;
@@ -137,6 +137,16 @@ public partial class GameHUD
             float angle = Vector3.SignedAngle(explorer.transform.forward, offset, Vector3.up);
             string heading = distance < 2 ? "附近" : Bearing(angle);
             Line($"大廳入口　{heading}　{distance:0} m", new Color(.78f,.56f,1f));
+        }
+        if (PlaySettings.Guide && level.IsFinalDebtLevel)
+        {
+            var valve = GasSource.Nearest(explorer.transform.position);
+            if (valve != null)
+            {
+                bool optional = GameManager.Instance.SealedCount >= GameManager.RequiredValves;
+                Line(RouteLine(explorer.transform, valve.transform, optional ? "額外閥門" : "毒氣閥門"),
+                    optional ? new Color(.45f,.87f,.72f) : new Color(1f,.72f,.31f));
+            }
         }
         string prospect = Prospect(level);
         if (prospect != null)
