@@ -23,7 +23,7 @@ public partial class GameManager
     {
         new("解毒劑", 2000, "立即降低 50 個百分點的毒氣累積量"),
         new("氧氣瓶", 5000, "20 秒內不再吸入毒氣，安全區仍可恢復"),
-        new("炸藥", 12000, "炸開 4 公尺內最多 3 處礦脈的表層覆岩，保留礦石"),
+        new("炸藥", 12000, "以瞄準點為中心，炸開半徑 3 公尺內的岩石並炸出礦物"),
         new("礦物探測器", 25000, "30 秒內追蹤最近的金礦、綠寶石或鑽石"),
         new("緊急傳送器", 30000, "立即返回交易大廳，照常繳交任務金礦"),
         new("背包保險", 40000, "中毒時保留單價最高的一半礦物，無條件進位。自動理賠一次")
@@ -77,12 +77,31 @@ public partial class GameManager
                 journal.oxygen = 20;
                 break;
             case Supply.Charge:
-                if (!Minable.Blast(PlayerUtil.GetPlayer().position))
                 {
-                    message = "附近沒有可炸開的覆岩";
-                    return false;
+                    Transform player = PlayerUtil.GetPlayer();
+                    Camera view = player != null ? player.GetComponentInChildren<Camera>() : null;
+                    if (view == null)
+                    {
+                        message = "找不到玩家視角";
+                        return false;
+                    }
+
+                    const float aimDistance = 10f;
+                    Ray ray = new Ray(view.transform.position, view.transform.forward);
+                    Vector3 blastPoint = ray.GetPoint(aimDistance);
+
+                    if (Physics.Raycast(ray, out RaycastHit aimHit, aimDistance,
+                        Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                        blastPoint = aimHit.point;
+
+                    if (!Minable.Blast(blastPoint))
+                    {
+                        message = "瞄準附近沒有可炸的岩石";
+                        return false;
+                    }
+
+                    break;
                 }
-                break;
             case Supply.Scanner:
                 if (ScannerSeconds > 0) return false;
                 journal.scanner = 30;

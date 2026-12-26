@@ -152,24 +152,46 @@ public partial class Minable
 
     public static bool Blast(Vector3 origin)
     {
-        var targets = new List<(Minable stone, Vector3 point, float distance)>();
-        foreach (var stone in Object.FindObjectsByType<Minable>())
+        const float radius = 3f;
+        var voxelTargets = new List<(Minable stone, Vector3Int cell, Vector3 point)>();
+        var buriedOres = new HashSet<Minable>();
+        var regularTargets = new HashSet<Minable>();
+
+        foreach (var part in Object.FindObjectsByType<Minable>())
         {
-            foreach (var cell in stone.buried.Keys)
+            if (part.voxelChunkMode)
             {
-                int depth = stone.remainingVoxels.Contains(cell + 2 * Vector3Int.up) ? 2 : 1;
-                var point = stone.CenterOf(cell + depth * Vector3Int.up);
-                float distance = (point - origin).sqrMagnitude;
-                if (distance <= 16) targets.Add((stone, point, distance));
+                foreach (var cell in part.remainingVoxels)
+                {
+                    Vector3 point = part.CenterOf(cell);
+                    if ((point - origin).sqrMagnitude <= radius * radius)
+                        voxelTargets.Add((part, cell, point));
+                }
+
+                foreach (var pair in part.buried)
+                    if ((part.CenterOf(pair.Key) - origin).sqrMagnitude <= radius * radius)
+                        buriedOres.Add(pair.Value);
+            }
+            else if (part.gameObject.activeInHierarchy &&
+                     (part.transform.position - origin).sqrMagnitude <= radius * radius)
+            {
+                regularTargets.Add(part);
             }
         }
-        targets.Sort((a, b) => a.distance.CompareTo(b.distance));
-        for (int i = 0; i < Mathf.Min(3, targets.Count); i++)
-        {
-            var target = targets[i];
-            target.stone.Hit(target.stone.maxHealth, target.point, Vector3.up);
-        }
-        return targets.Count > 0;
+
+        foreach (var target in voxelTargets)
+            if (target.stone != null && target.stone.remainingVoxels.Contains(target.cell))
+                target.stone.Hit(target.stone.maxHealth, target.point, Vector3.up);
+
+        foreach (var target in regularTargets)
+            if (target != null && target.gameObject.activeInHierarchy)
+                target.Hit(target.maxHealth, target.transform.position, Vector3.up);
+
+        foreach (var ore in buriedOres)
+            if (ore != null && ore.gameObject.activeInHierarchy)
+                ore.Hit(ore.maxHealth, ore.transform.position, Vector3.up);
+
+        return voxelTargets.Count > 0 || regularTargets.Count > 0;
     }
 
     public bool ClosestCover(Vector3 origin, OreData wanted, ref float best, ref Vector3 point, ref int layers,
