@@ -139,9 +139,14 @@ public partial class Minable
         // A player can also chip the side of a deposit from a neighboring hole.
         Vector3Int cell = buried.ContainsKey(broken) ? broken : broken + Vector3Int.down;
         if (!buried.TryGetValue(cell, out var ore)) return;
+
         buried.Remove(cell);
         remainingVoxels.Remove(cell);
         voxelHealth.Remove(cell);
+
+        // The buried ore may have been destroyed by another system.
+        if (ore == null) return;
+
         ore.gameObject.SetActive(true);
     }
 
