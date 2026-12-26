@@ -103,7 +103,7 @@ public class Machine : MonoBehaviour
                 case MachineType.SealGasSource:
                     if (manager.NeedsOxygen)
                         return manager.MissingBottle ? "高壓毒氣！回大廳賣礦機按 Q／RB 買氧氣瓶" :
-                            "按 Q／RB 開補給，再按 Enter／A 使用氧氣瓶";
+                            "氧氣瓶　Q／RB 開補給，Enter／A 裝備，左鍵／X 使用";
                     return $"按一下 E 或手把 Y 關閉毒氣閥門 {gasSource?.Number}";
 
                 case MachineType.Teleport:

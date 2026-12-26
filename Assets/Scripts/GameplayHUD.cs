@@ -109,7 +109,7 @@ public sealed class GameplayHUD : MonoBehaviour
             miningHintUntil = Time.unscaledTime + miningHintSeconds;
         }
 
-        string message = interactionHint;
+        string message = hasPlayer ? player.HeldHint ?? interactionHint : interactionHint;
         // Machine input uses E / Y directly, even without cursor capture.
         if (!canAim && Machine.Nearby == null && !GameManager.Instance.LearningToMine)
             message = "按挖掘鍵繼續遊戲";
@@ -201,7 +201,7 @@ public sealed class GameplayHUD : MonoBehaviour
         {
             valveLabel.color = stripe.color = new Color(1f, .62f, .36f);
             valveLabel.text = "高壓閥門 " + target.Number + (game.MissingBottle ?
-                "\n回大廳買氧氣瓶" : "\nQ／RB 使用氧氣瓶");
+                "\n回大廳買氧氣瓶" : "\nQ／RB 裝備，再按左鍵／X");
             return;
         }
         valveLabel.color = stripe.color = reachable ? new Color(.45f, 1f, .73f) : new Color(1f, .79f, .38f);

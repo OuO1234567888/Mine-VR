@@ -25,6 +25,16 @@ public class PlayerController : MonoBehaviour
     private InputAction jumpAction;
     private InputAction sprintAction;
     private HeldItemController heldItemController;
+    private bool releaseAfterUse;
+    public string HeldHint => heldItemController == null ? null : heldItemController.CurrentItem switch
+    {
+        HeldItemController.Item.Scanner => "已裝備探測器　按左鍵／X 啟用定位",
+        HeldItemController.Item.Oxygen => "已裝備氧氣瓶　按左鍵／X 開啟防護",
+        HeldItemController.Item.Antidote => "已裝備解毒劑　按左鍵／X 解毒",
+        HeldItemController.Item.Dynamite => "已裝備炸藥　瞄準岩石後按左鍵／X",
+        HeldItemController.Item.EmergencyReturn => "已裝備傳送器　按左鍵／X 回大廳",
+        _ => null
+    };
     private float yaw;
     private float pitch;
     private float verticalVelocity;
@@ -47,6 +57,9 @@ public class PlayerController : MonoBehaviour
     }
     private Minable currentMiningTarget;
     private Minable aimedTarget;
+    private Vector3 aimedPoint, aimedNormal;
+    public bool AimsAtScan(Vector3 target) => aimedTarget != null &&
+        aimedTarget.MatchesScan(aimedPoint, aimedNormal, target);
     public bool IsAimingAtOre => aimedTarget != null;
     public float MiningProgress => IsMining ? currentMiningTarget.MiningProgress : 0f;
     public bool IsMining => currentMiningTarget != null;
@@ -217,7 +230,9 @@ public class PlayerController : MonoBehaviour
         // Ignore the resume click or A button so it cannot also swing or jump.
         if (GameManager.Instance.LastResumeFrame == Time.frameCount) return;
 
-        if (Cursor.lockState != CursorLockMode.Locked)
+        // A headless player has no OS cursor to capture. Keep the normal input
+        // and cooldown checks for the virtual controller used in package tests.
+        if (Cursor.lockState != CursorLockMode.Locked && !Application.isBatchMode)
         {
             StopCurrentMining();
             aimedTarget = null;
@@ -231,6 +246,13 @@ public class PlayerController : MonoBehaviour
         UpdateMining();
     }
 
+    // Keep full-speed turns while giving the middle of the stick more room for aiming.
+    public static Vector2 ShapeStickLook(Vector2 input)
+    {
+        float amount = Mathf.Clamp01(input.magnitude);
+        return input * (.45f + .55f * amount);
+    }
+
     private void UpdateLook()
     {
         Vector2 lookInput = lookAction.ReadValue<Vector2>();
@@ -240,6 +262,7 @@ public class PlayerController : MonoBehaviour
             ? mouseLookSensitivity * (PlaySettings.Mouse / 100f)
             : gamepadLookSensitivity * (PlaySettings.Stick / 100f) * Time.deltaTime;
 
+        if (!isPointerInput) lookInput = ShapeStickLook(lookInput);
         yaw += lookInput.x * lookScale;
         pitch = Mathf.Clamp(pitch - lookInput.y * lookScale, -85f, 85f);
         ApplyLookRotation();
@@ -279,9 +302,15 @@ public class PlayerController : MonoBehaviour
 
     private void UpdateMining()
     {
-        if (heldItemController != null &&
-    heldItemController.CurrentItem != HeldItemController.Item.Pickaxe)
+        if (releaseAfterUse)
         {
+            if (attackAction.IsPressed()) return;
+            releaseAfterUse = false;
+        }
+        if (heldItemController != null &&
+            heldItemController.CurrentItem != HeldItemController.Item.Pickaxe)
+        {
+            aimedTarget = null;
             StopCurrentMining();
 
             if (!attackAction.WasPressedThisFrame())
@@ -310,7 +339,12 @@ public class PlayerController : MonoBehaviour
             }
 
             GameManager supplyManager = GameManager.Instance;
-            supplyManager.UseSupply(supply, out string message);
+            if (supplyManager.UseSupply(supply, out string message))
+            {
+                // After using a supply, require a fresh press before swinging the pickaxe.
+                heldItemController.Equip(HeldItemController.Item.Pickaxe);
+                releaseAfterUse = true;
+            }
             supplyManager.ShowMessage(message);
             return;
         }
@@ -346,6 +380,8 @@ public class PlayerController : MonoBehaviour
             ? hit.collider.GetComponentInParent<Minable>()
             : null;
         aimedTarget = target;
+        aimedPoint = hit.point;
+        aimedNormal = hit.normal;
 
         if (!attackAction.IsPressed() || target == null)
         {

@@ -144,7 +144,7 @@ public partial class GameManager
         return $"{mark}　{Goals[i]}　{Requirements[i]}";
     }
 
-    private bool InWorkingMine => CurrentLevel != null && CurrentLevel.LevelIndex >= 2 && CurrentLevel.LevelIndex <= 4;
+    internal bool InWorkingMine => CurrentLevel != null && CurrentLevel.LevelIndex >= 2 && CurrentLevel.LevelIndex <= 4;
 
     private void RecordPickup(int amount)
     {
@@ -198,6 +198,8 @@ public partial class GameManager
         if (InWorkingMine)
         {
             journal.oxygen = Mathf.Max(0, journal.oxygen - dt);
+            if (journal.scanner > 0 && journal.scanner <= dt)
+                announcements.Enqueue("探測器已到期");
             journal.scanner = Mathf.Max(0, journal.scanner - dt);
             journal.rush = Mathf.Max(0, journal.rush - dt);
             journal.breeze = Mathf.Max(0, journal.breeze - dt);

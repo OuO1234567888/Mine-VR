@@ -126,11 +126,17 @@ public sealed class PlayerBuildCheck : MonoBehaviour
                     if (!GameHUD.SuppliesOpen) failed = true;
                     InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.South));
                     yield return null;
+                    var hand = actor.GetComponentInChildren<HeldItemController>();
+                    if (hand == null || hand.CurrentItem != HeldItemController.Item.Oxygen ||
+                        game.OxygenSeconds > 0 || game.Stock(Supply.Oxygen) != 1) failed = true;
+                    InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.West));
+                    yield return null;
                     InputSystem.QueueStateEvent(pad, new GamepadState());
                     yield return null;
+                    if (hand == null || hand.CurrentItem != HeldItemController.Item.Pickaxe) failed = true;
                     if (game.OxygenSeconds <= 0 || game.Stock(Supply.Oxygen) != 0 ||
                         !Machine.Nearby.Prompt.Contains("手把 Y")) failed = true;
-                    Debug.Log($"[PlayerCheck] RB + A activated valve protection, seconds={game.OxygenSeconds}");
+                    Debug.Log($"[PlayerCheck] RB + A + X activated valve protection, seconds={game.OxygenSeconds}");
                 }
                 yield return Snapshot("Valve" + valve.Number);
                 bool usePad = i == 1;
@@ -217,6 +223,17 @@ public sealed class PlayerBuildCheck : MonoBehaviour
                     Press(GamepadButton.South);
                     yield return null;
                     yield return null;
+                    var hand = FindAnyObjectByType<HeldItemController>();
+                    if (hand == null || hand.CurrentItem != HeldItemController.Item.Scanner ||
+                        game.ScannerSeconds > 0 || GameHUD.SuppliesOpen) failed = true;
+                    Debug.Log($"[PlayerCheck] Scanner before X: item={hand?.CurrentItem}, cursor={Cursor.lockState}, state={game.State}");
+                    Press(GamepadButton.West);
+                    yield return null;
+                    yield return null;
+                    if (hand == null || hand.CurrentItem != HeldItemController.Item.Pickaxe ||
+                        FindAnyObjectByType<PlayerController>().IsMining) failed = true;
+                    InputSystem.QueueStateEvent(pad, new GamepadState());
+                    yield return null;
                     bool borrowed = game.ScannerSeconds > 0 && TutorialGuide.CurrentHint.Contains("橘點") &&
                         hud.TryScan(game.CurrentLevel, Vector3.zero, out _, out _, out _);
                     if (!borrowed) failed = true;
@@ -225,7 +242,7 @@ public sealed class PlayerBuildCheck : MonoBehaviour
                     bool visible = Array.Exists(labels, t => t.text.Contains("按住滑鼠左鍵"));
                     Debug.Log($"[PlayerCheck] Tutorial digging hint visible={visible}");
                     if (!visible) failed = true;
-                    Debug.Log($"[PlayerCheck] Tutorial prompts and RB + A scanner loan={borrowed}");
+                    Debug.Log($"[PlayerCheck] Tutorial prompts and RB + A + X scanner loan={borrowed}");
                     yield return Snapshot("Borrowed");
                 }
                 finally { InputSystem.RemoveDevice(pad); }

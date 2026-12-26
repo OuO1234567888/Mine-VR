@@ -67,13 +67,15 @@ public class TutorialGuide : MonoBehaviour
         else if (manager.LearningToMine && manager.CurrentLevel.Visit?.trainingDrop != null)
             CurrentHint = "礦石已掉落，走近就會自動撿取\n確認右上角礦物數量增加再找下一顆";
         else if (manager.LearningToMine && SampleInReach(manager.CurrentLevel, player.position))
-            CurrentHint = "岩層已破！重新對準露出的礦石\n繼續按住滑鼠左鍵或手把 X，靠近撿取";
+            CurrentHint = "走近坑口，低頭找帶色礦紋\n對準礦紋後按住左鍵或 X，靠近撿取";
         else if (!manager.TutorialMoved && manager.TotalOreCollected == 0 && manager.ScannerSeconds <= 0)
             CurrentHint = "教學 2/4　用 WASD 或左搖桿走幾步，滑鼠或右搖桿轉向\n接著按 Q 或 RB 借用探測器";
         else if (manager.TotalOreCollected < GameManager.TutorialOreRequired)
             CurrentHint = manager.ScannerSeconds > 0
                 ? $"跟著右側指引走近，將準星移到橘點\n按住滑鼠左鍵或手把 X 挖穿岩層　{manager.TotalOreCollected}/{GameManager.TutorialOreRequired}"
-                : "教學 3/4　按 Q 或 RB 開補給\n再按 Enter 或 A 借用探測器";
+                : manager.TrainingMine && manager.CurrentLevel.TrainingScanExpired
+                    ? "探測器已到期，教學可免費再借\n按 Q 或 RB 開補給，再按 Enter 或 A"
+                    : "教學 3/4　按 Q 或 RB 開補給\n按 Enter 或 A 借用探測器，再按左鍵或 X 啟用";
         else
             CurrentHint = "教學 4/4　靠近紫色傳送點回交易大廳，在販賣機賣出礦物";
     }
