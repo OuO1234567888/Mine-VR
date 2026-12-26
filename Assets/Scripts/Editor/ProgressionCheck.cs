@@ -474,8 +474,16 @@ public static class ProgressionCheck
         menu.StartGame();
         while (!Ready("Lobby")) yield return null;
         Check(game.LastMineScene == "Level3" && game.HasCompletedLevel(3), "Restore lobby");
+        Machine Station(Machine.MachineType type) => UnityEngine.Object.FindObjectsByType<Machine>()
+            .Single(machine => new SerializedObject(machine).FindProperty("type").enumValueIndex == (int)type);
         game.AddMoney(game.Debt);
-        game.RepayDebt(0);
+        int debtBefore = game.Debt;
+        int cashBefore = game.Money;
+        Station(Machine.MachineType.RepayDebt).Interact();
+        Check(ShopUI.IsOpen && game.Debt == debtBefore && game.Money == cashBefore,
+            "Payment preview does not debit the player");
+        ShopUI.Instance.ConfirmPayment();
+        Check(!ShopUI.IsOpen && game.Money == cashBefore - debtBefore, "Final payment closes terminal");
         yield return null;
         Check(!GameManager.HasSave, "Finished game no longer offered");
         Check(game.State == GameState.Victory && game.HasCompletedLevel(4) && TutorialCompleteUI.ConsumesInput, "Victory");
@@ -573,9 +581,7 @@ public static class ProgressionCheck
         var shopFields = new SerializedObject(shop);
         var salePage = (GameObject)shopFields.FindProperty("salePage").objectReferenceValue;
         var workshopPage = (GameObject)shopFields.FindProperty("workshopPage").objectReferenceValue;
-        var stations = UnityEngine.Object.FindObjectsByType<Machine>();
-        Machine Station(Machine.MachineType type) => stations.Single(machine =>
-            new SerializedObject(machine).FindProperty("type").enumValueIndex == (int)type);
+
         Station(Machine.MachineType.UpgradeEquipment).Interact();
         int bagBefore = game.Inventory.TotalCount;
         shop.Sell();
@@ -717,5 +723,26 @@ public static class ProgressionCheck
         UnityEngine.Object.FindAnyObjectByType<GasSource>().Seal();
         yield return null;
         Check(game.State == GameState.Victory && game.SealedCount == 2, "Two valves plus early repayment wins");
+
+        game.ResetRun();
+        SceneManager.LoadScene("Lobby");
+        while (!Ready("Lobby")) yield return null;
+        var copper = ores.Single(ore => ore.name == "copper");
+        var iron = ores.Single(ore => ore.name == "iron");
+        game.Inventory.Add(copper, 4);
+        Station(Machine.MachineType.CraftEquipment).Interact();
+        ShopUI.Instance.ConfirmCraft();
+        Check(game.EquipmentLevel == 1 && game.Inventory.Count(copper) == 4,
+            "Missing iron preserves the copper");
+        game.Inventory.Add(iron, 1);
+        ShopUI.Instance.Close();
+        yield return new WaitForSecondsRealtime(.5f);
+        Station(Machine.MachineType.CraftEquipment).Interact();
+        Check(ShopUI.IsOpen && game.EquipmentLevel == 1 && game.Inventory.TotalCount == 5,
+            "Entering the fabricator shows a preview");
+        ShopUI.Instance.ConfirmCraft();
+        Check(game.EquipmentLevel == 2 && game.Inventory.TotalCount == 0,
+            "Confirmed fabrication consumes the displayed recipe once");
+        ShopUI.Instance.Close();
     }
 }

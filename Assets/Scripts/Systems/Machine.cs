@@ -94,10 +94,10 @@ public class Machine : MonoBehaviour
                         : $"按 E（手把 Y）開啟裝備工坊，升級至 Lv.{manager.EquipmentLevel + 1}（${cost:N0}）";
 
                 case MachineType.RepayDebt:
-                    return manager.Debt <= 0 ? manager.DebtPaidHint : "按 E（手把 Y）還債（剩餘 $" + manager.Debt + "）";
+                    return $"按 E（手把 Y）開啟還款機（剩餘欠款 ${manager.Debt:N0}）";
 
                 case MachineType.CraftEquipment:
-                    return GetCraftPrompt(manager);
+                    return "按 E（手把 Y）開啟裝備製造機";
 
                 case MachineType.SealGasSource:
                     return "按 E（手把 Y）關閉毒氣閥門";
@@ -178,11 +178,11 @@ public class Machine : MonoBehaviour
                 break;
 
             case MachineType.RepayDebt:
-                manager.RepayDebt(repayAmount);
+                ShopUI.Instance?.OpenTerminal(this);
                 break;
 
             case MachineType.CraftEquipment:
-                Craft(manager);
+                ShopUI.Instance?.OpenTerminal(this);
                 break;
 
             case MachineType.Teleport:
@@ -255,7 +255,11 @@ public class Machine : MonoBehaviour
         SceneManager.LoadScene(scene);
     }
 
-    private CraftRecipe FindRecipe(int targetLevel)
+    internal MachineType Kind => type;
+    internal int Payment(GameManager manager) => Mathf.Min(manager.Debt,
+        repayAmount > 0 ? Mathf.Min(repayAmount, manager.Money) : manager.Money);
+
+    internal CraftRecipe FindRecipe(int targetLevel)
     {
         if (recipes == null)
             return null;
@@ -270,7 +274,7 @@ public class Machine : MonoBehaviour
     }
 
     /// <summary>列出還缺什麼材料，什麼都不缺就回傳空字串。</summary>
-    private static string DescribeMissing(GameManager manager, CraftRecipe recipe)
+    internal static string DescribeMissing(GameManager manager, CraftRecipe recipe)
     {
         StringBuilder builder = new StringBuilder();
         if (recipe.ores != null)
@@ -301,28 +305,12 @@ public class Machine : MonoBehaviour
         return builder.ToString();
     }
 
-    private string GetCraftPrompt(GameManager manager)
-    {
-        if (manager.NextUpgradeCost < 0)
-            return "裝備已是最高等級";
-
-        int target = manager.EquipmentLevel + 1;
-        CraftRecipe recipe = FindRecipe(target);
-        if (recipe == null)
-            return "這個等級沒有合成配方";
-
-        string missing = DescribeMissing(manager, recipe);
-        return missing.Length == 0
-            ? "按 E（手把 Y）合成裝備 Lv." + target
-            : "合成裝備 Lv." + target + " 還缺：" + missing;
-    }
-
-    private void Craft(GameManager manager)
+    internal bool TryCraft(GameManager manager)
     {
         if (manager.NextUpgradeCost < 0)
         {
             manager.ShowMessage("裝備已經是最高等級");
-            return;
+            return false;
         }
 
         int target = manager.EquipmentLevel + 1;
@@ -330,7 +318,7 @@ public class Machine : MonoBehaviour
         if (recipe == null)
         {
             manager.ShowMessage("這個等級沒有合成配方");
-            return;
+            return false;
         }
 
         // 先確認材料都夠，再一次扣掉，避免扣到一半才發現不夠
@@ -338,7 +326,7 @@ public class Machine : MonoBehaviour
         if (missing.Length > 0)
         {
             manager.ShowMessage("材料不足：" + missing);
-            return;
+            return false;
         }
 
         if (recipe.ores != null)
@@ -356,6 +344,6 @@ public class Machine : MonoBehaviour
         if (recipe.money > 0)
             manager.TrySpend(recipe.money);
 
-        manager.GrantEquipmentUpgrade();
+        return manager.GrantEquipmentUpgrade();
     }
 }

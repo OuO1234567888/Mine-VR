@@ -11,7 +11,7 @@ public partial class GameHUD
 
     public void OpenCounter()
     {
-        if (ShopUI.IsOpen && !SuppliesOpen) ToggleSupplies();
+        if (ShopUI.OffersSupplies && !SuppliesOpen) ToggleSupplies();
     }
 
     public void CloseCounter()
@@ -49,6 +49,7 @@ public partial class GameHUD
 
     private bool SupplyControls(GameManager game)
     {
+        if (ShopUI.IsOpen && !ShopUI.OffersSupplies) return false;
         var kb = Keyboard.current;
         var pad = Gamepad.current;
         if (game.State != GameState.Playing && !ShopUI.IsOpen)
