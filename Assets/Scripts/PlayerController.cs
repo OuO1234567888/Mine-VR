@@ -25,6 +25,7 @@ public class PlayerController : MonoBehaviour
     private InputAction attackAction;
     private InputAction jumpAction;
     private InputAction sprintAction;
+    private HeldItemController heldItemController;
     private float yaw;
     private float pitch;
     private float verticalVelocity;
@@ -81,6 +82,8 @@ public class PlayerController : MonoBehaviour
             enabled = false;
             return;
         }
+
+        heldItemController = GetComponentInChildren<HeldItemController>(true);
 
         yaw = transform.eulerAngles.y;
         pitch = 0f;
@@ -276,6 +279,41 @@ public class PlayerController : MonoBehaviour
 
     private void UpdateMining()
     {
+        if (heldItemController != null &&
+    heldItemController.CurrentItem != HeldItemController.Item.Pickaxe)
+        {
+            StopCurrentMining();
+
+            if (!attackAction.WasPressedThisFrame())
+                return;
+
+            Supply supply;
+            switch (heldItemController.CurrentItem)
+            {
+                case HeldItemController.Item.Antidote:
+                    supply = Supply.Antidote;
+                    break;
+                case HeldItemController.Item.Oxygen:
+                    supply = Supply.Oxygen;
+                    break;
+                case HeldItemController.Item.Dynamite:
+                    supply = Supply.Charge;
+                    break;
+                case HeldItemController.Item.Scanner:
+                    supply = Supply.Scanner;
+                    break;
+                case HeldItemController.Item.EmergencyReturn:
+                    supply = Supply.Return;
+                    break;
+                default:
+                    return;
+            }
+
+            GameManager supplyManager = GameManager.Instance;
+            supplyManager.UseSupply(supply, out string message);
+            supplyManager.ShowMessage(message);
+            return;
+        }
         Vector3 direction = playerCamera.forward;
         Vector3 origin = playerCamera.position + direction * 0.1f;
         int hitCount = Physics.SphereCastNonAlloc(
