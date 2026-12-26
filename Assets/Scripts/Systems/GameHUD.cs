@@ -361,7 +361,7 @@ public partial class GameHUD : MonoBehaviour
         }
 
         GUI.Label(new Rect(centerX - 400f, y, 800f, 26f),
-            "金錢 $" + manager.Money + "　債務 $" + manager.Debt + "　裝備 Lv." + manager.EquipmentLevel,
+            $"金錢 ${manager.Money:N0}　債務 ${manager.Debt:N0}　裝備 Lv.{manager.EquipmentLevel}",
             centerStyle);
         GUI.Label(new Rect(centerX - 400f, y + 28f, 800f, 26f),
             "挖到礦物 " + manager.TotalOreCollected + " 個　賣出 " + manager.SellCount + " 次",
@@ -434,7 +434,7 @@ public partial class GameHUD : MonoBehaviour
         {
             int count = manager.Inventory.Count(ore);
             if (count > 0) Fill(new Rect(x, y, width - 8, row), new Color(.12f,.43f,.4f,.42f));
-            DrawRow(ore.DisplayName, $"${ore.SellPrice}", count.ToString(), $"${ore.SellPrice * count:N0}");
+            DrawRow(ore.DisplayName, $"${ore.SellPrice:N0}", count.ToString(), $"${(long)ore.SellPrice * count:N0}");
         }
         y += 6;
         GUI.Label(new Rect(x, y, width, 26), $"出售總額　${manager.Inventory.GetTotalValue():N0}", labelStyle);

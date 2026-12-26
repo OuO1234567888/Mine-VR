@@ -104,7 +104,7 @@ public sealed class PlayerBuildCheck : MonoBehaviour
             }
             if (scene == "Lobby")
             {
-                game.AddMoney(580);
+                game.AddMoney(95_000);
                 ShopUI.Instance.Open(false);
                 yield return Snapshot("Shop");
                 if (Array.IndexOf(Environment.GetCommandLineArgs(), "-mineShots") >= 0)

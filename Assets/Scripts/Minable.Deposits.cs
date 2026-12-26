@@ -169,7 +169,7 @@ public partial class Minable
         foreach (var pair in buried)
         {
             if (wanted != null && pair.Value.Mineral != wanted) continue;
-            if (rareOnly && pair.Value.Mineral.SellPrice < 140) continue;
+            if (rareOnly && !pair.Value.Mineral.ScannerTarget) continue;
             int depth = remainingVoxels.Contains(pair.Key + 2 * Vector3Int.up) ? 2 : 1;
             Vector3 cover = toWorld.MultiplyPoint3x4(((Vector3)pair.Key + new Vector3(.5f, depth + .5f, .5f)) * voxelSize);
             float distance = (cover - origin).sqrMagnitude;

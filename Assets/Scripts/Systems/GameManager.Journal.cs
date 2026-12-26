@@ -25,7 +25,7 @@ public partial class GameManager
         public bool recorded;
         public float seconds, rush, breeze;
         public int[] stock = new int[Products.Length];
-        public int spent, protectedOre;
+        public int spent, protectedOre, bonusPaid;
         public float oxygen, scanner;
         public bool partialHistory;
     }
@@ -37,7 +37,8 @@ public partial class GameManager
     public int SalesRevenue => journal.revenue;
     public int Knockouts => journal.knockouts;
     public int OreLost => journal.lost;
-    public int BonusMoney => journal.bonuses * 80;
+    private const int BonusPayout = 13_000;
+    public int BonusMoney => journal.bonusPaid;
     public int EventCount => journal.bonuses + journal.rushes + journal.breezes + journal.caches;
     public int OreUntilEvent => journal.untilEvent;
     public float ActiveSeconds => journal.seconds;
@@ -64,6 +65,11 @@ public partial class GameManager
             catch (ArgumentException) { Debug.LogWarning("無法讀取歷史紀錄"); }
         }
         records ??= new Records();
+        if (!records.millionEconomy)
+        {
+            records.revenue = ConvertLegacyMoney(records.revenue);
+            records.millionEconomy = true;
+        }
         journal = new Journal();
         InsuredLastTime = 0;
         announcements.Clear();
@@ -151,8 +157,9 @@ public partial class GameManager
             {
                 case 0:
                     journal.bonuses++;
-                    AddMoney(80);
-                    announcements.Enqueue("意外之財　拾獲 $80");
+                    journal.bonusPaid = (int)Math.Min(int.MaxValue, (long)journal.bonusPaid + BonusPayout);
+                    AddMoney(BonusPayout);
+                    announcements.Enqueue($"意外之財　拾獲 ${BonusPayout:N0}");
                     break;
                 case 1:
                     journal.rushes++;
@@ -205,6 +212,7 @@ public partial class GameManager
     private class Records
     {
         public int wins, fastest, revenue, bestScore;
+        public bool millionEconomy;
     }
     private Records records;
     public int Wins => records?.wins ?? 0;

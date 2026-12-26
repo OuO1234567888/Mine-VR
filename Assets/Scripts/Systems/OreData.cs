@@ -9,6 +9,9 @@ public class OreData : ScriptableObject
     [SerializeField] private string displayName = "礦石";
     [SerializeField] private int sellPrice = 10;
 
+    [SerializeField] private bool scannerTarget;
+    public bool ScannerTarget => scannerTarget;
+
     public string DisplayName
     {
         get { return string.IsNullOrEmpty(displayName) ? name : displayName; }
