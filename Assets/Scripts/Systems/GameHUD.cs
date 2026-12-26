@@ -32,13 +32,38 @@ public partial class GameHUD : MonoBehaviour
     private void OnEnable()
     {
         GameManager.Instance.MessageRaised += OnMessage;
+        InputSystem.onDeviceChange += OnDeviceChange;
     }
 
     private void OnDisable()
     {
+        InputSystem.onDeviceChange -= OnDeviceChange;
         SuppliesOpen = false;
         if (GameManager.Instance != null)
             GameManager.Instance.MessageRaised -= OnMessage;
+    }
+
+    private Gamepad activePad;
+
+    private void OnDeviceChange(InputDevice device, InputDeviceChange change)
+    {
+        if (device != activePad || change is not (InputDeviceChange.Disconnected or InputDeviceChange.Removed)) return;
+        activePad = null;
+        GameManager.Instance?.PauseForInterruption();
+    }
+
+    private void TrackControls()
+    {
+        var pad = Gamepad.current;
+        if (pad != null && pad.wasUpdatedThisFrame &&
+            (pad.leftStick.ReadValue().sqrMagnitude > .04f || pad.rightStick.ReadValue().sqrMagnitude > .04f ||
+             pad.dpad.ReadValue().sqrMagnitude > 0 || pad.buttonSouth.isPressed || pad.buttonNorth.isPressed ||
+             pad.buttonWest.isPressed || pad.buttonEast.isPressed || pad.startButton.isPressed ||
+             pad.selectButton.isPressed || pad.rightShoulder.isPressed))
+            activePad = pad;
+        var mouse = Mouse.current;
+        if (Keyboard.current?.anyKey.wasPressedThisFrame == true || mouse?.leftButton.wasPressedThisFrame == true ||
+            (mouse != null && mouse.delta.ReadValue().sqrMagnitude > 4f)) activePad = null;
     }
 
     private void OnMessage(string text)
@@ -57,6 +82,7 @@ public partial class GameHUD : MonoBehaviour
             return;
         }
         GameManager manager = GameManager.Instance;
+        TrackControls();
         if (settingsOpen && manager.State != GameState.Paused) CloseSettings();
 
         GameplayHUD hud = FindTeamHud();
@@ -110,6 +136,13 @@ public partial class GameHUD : MonoBehaviour
             (Keyboard.current?.sKey.wasPressedThisFrame == true || Gamepad.current?.buttonNorth.wasPressedThisFrame == true))
         {
             OpenSettings();
+            return;
+        }
+
+        if (manager.State == GameState.Paused && !ShopUI.ConsumesInput &&
+            (Keyboard.current?.f5Key.wasPressedThisFrame == true || Gamepad.current?.rightShoulder.wasPressedThisFrame == true))
+        {
+            manager.SaveRun();
             return;
         }
 
@@ -380,6 +413,12 @@ public partial class GameHUD : MonoBehaviour
         if (manager.State == GameState.Paused &&
             GUI.Button(new Rect(centerX - 120f, y + 168f, 240f, 44f), "遊戲設定（S / 手把 Y）", buttonStyle))
             OpenSettings();
+        if (manager.State == GameState.Paused)
+        {
+            if (GUI.Button(new Rect(centerX - 120, y + 224, 240, 40), "立即儲存（F5 / RB）", buttonStyle))
+                manager.SaveRun();
+            GUI.Label(new Rect(centerX - 245, y + 271, 490, 25), manager.SaveStatus, centerStyle);
+        }
     }
 
     private void DrawStats(GameManager manager)

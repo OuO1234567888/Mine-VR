@@ -25,7 +25,6 @@ public class PlayerController : MonoBehaviour
     private InputAction attackAction;
     private InputAction jumpAction;
     private InputAction sprintAction;
-    private InputAction cursorAction;
     private float yaw;
     private float pitch;
     private float verticalVelocity;
@@ -116,9 +115,6 @@ public class PlayerController : MonoBehaviour
             return false;
         }
 
-        cursorAction = new InputAction("Unlock Cursor", InputActionType.Button);
-        cursorAction.AddBinding("<Keyboard>/escape");
-        cursorAction.AddBinding("<Gamepad>/start");
         return true;
     }
 
@@ -126,8 +122,6 @@ public class PlayerController : MonoBehaviour
     {
         if (playerActionMap != null)
             playerActionMap.Enable();
-        if (cursorAction != null)
-            cursorAction.Enable();
     }
 
     private Vector3 spawnPosition;
@@ -217,13 +211,8 @@ public class PlayerController : MonoBehaviour
         }
         CheckClearance();
         if (characterController.isGrounded) lastGroundHeight = transform.position.y;
-        if (cursorAction.WasPressedThisFrame())
-        {
-            StopCurrentMining();
-            aimedTarget = null;
-            UnlockCursor();
-            return;
-        }
+        // Ignore the resume click or A button so it cannot also swing or jump.
+        if (GameManager.Instance.LastResumeFrame == Time.frameCount) return;
 
         if (Cursor.lockState != CursorLockMode.Locked)
         {
@@ -458,8 +447,6 @@ public class PlayerController : MonoBehaviour
         StopCurrentMining();
         if (playerActionMap != null)
             playerActionMap.Disable();
-        if (cursorAction != null)
-            cursorAction.Disable();
         UnlockCursor();
     }
 
@@ -467,7 +454,5 @@ public class PlayerController : MonoBehaviour
     {
         if (runtimeInputActions != null)
             Destroy(runtimeInputActions);
-        if (cursorAction != null)
-            cursorAction.Dispose();
     }
 }

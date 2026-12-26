@@ -215,6 +215,7 @@ public partial class GameManager : MonoBehaviour
         OreLostOnDeath = 0;
         runActive = false;
         previousJson = null;
+        SaveStatus = "";
         recoveredFromBackup = false;
         nextSave = 0f;
         finalDebtLevelIndex = null;
@@ -332,6 +333,9 @@ public partial class GameManager : MonoBehaviour
             return;
 
         Time.timeScale = 1f;
+        LastResumeFrame = Time.frameCount;
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
         SetState(GameState.Playing);
     }
 

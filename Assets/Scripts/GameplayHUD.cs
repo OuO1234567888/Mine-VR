@@ -76,7 +76,8 @@ public sealed class GameplayHUD : MonoBehaviour
         poisonVeil.SetExposure(knockedOut ? 1f : exposureFraction);
 
         bool hasPlayer = player != null && player.isActiveAndEnabled;
-        bool canAim = !hasPlayer || stereo || Cursor.lockState == CursorLockMode.Locked;
+        bool playing = GameManager.Instance.State == GameState.Playing && !GameHUD.SupplyInput && !ShopUI.ConsumesInput;
+        bool canAim = playing && (!hasPlayer || stereo || Cursor.lockState == CursorLockMode.Locked);
         bool onOre = hasPlayer && player.IsAimingAtOre;
         crosshair.enabled = canAim;
         float impact = hasPlayer ? player.Impact : 0;
@@ -103,7 +104,7 @@ public sealed class GameplayHUD : MonoBehaviour
         else if (offerMiningHint && Time.unscaledTime < miningHintUntil)
             message = "按住挖掘鍵採礦";
 
-        bool showHint = !string.IsNullOrEmpty(message);
+        bool showHint = playing && !string.IsNullOrEmpty(message);
         if (hintPanel.activeSelf != showHint)
             hintPanel.SetActive(showHint);
         if (showHint && hint.text != message)

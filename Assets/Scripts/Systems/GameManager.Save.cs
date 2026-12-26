@@ -72,17 +72,38 @@ public partial class GameManager
         SaveRun();
     }
 
+    public string SaveStatus { get; private set; } = "";
+    public int LastResumeFrame { get; private set; } = -1;
+
+    public void PauseForInterruption()
+    {
+        if (!runActive || pendingRestore != null || State != GameState.Playing ||
+            SceneManager.GetActiveScene().name == "MainMenu") return;
+        Pause();
+        SaveRun();
+    }
+
     private void OnApplicationFocus(bool focused)
     {
-        if (!focused) SaveRun();
+        if (focused || PlayerBuildCheck.IsTest) return;
+        if (State == GameState.Playing) PauseForInterruption();
+        else SaveRun();
     }
 
     private void OnApplicationPause(bool paused)
     {
-        if (paused) SaveRun();
+        if (paused) OnApplicationFocus(false);
     }
 
     public bool SaveRun()
+    {
+        bool saved = WriteSave();
+        SaveStatus = saved ? "已儲存　" + DateTime.Now.ToString("HH:mm:ss") :
+            "尚未儲存，請確認磁碟空間並重試";
+        return saved;
+    }
+
+    private bool WriteSave()
     {
         if (!runActive || pendingRestore != null || State == GameState.LevelComplete) return false;
         string scene = SceneManager.GetActiveScene().name;

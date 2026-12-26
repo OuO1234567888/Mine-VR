@@ -264,6 +264,10 @@ public static class ProgressionCheck
             InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.Start));
             yield return null;
             Check(game.State == GameState.Paused, "Gamepad pauses");
+            InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.RightShoulder));
+            yield return null;
+            Check(game.State == GameState.Paused && game.SaveStatus.StartsWith("已儲存") && GameManager.HasSave &&
+                !GameHUD.SuppliesOpen, "Paused RB saves without opening supplies");
             InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.North));
             yield return null;
             InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.DpadLeft));
@@ -280,10 +284,14 @@ public static class ProgressionCheck
             InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.South));
             yield return null;
             Check(game.State == GameState.Playing, "Gamepad resumes");
+            InputSystem.RemoveDevice(pad);
+            yield return null;
+            Check(game.State == GameState.Paused && Time.timeScale == 0, "Active gamepad removal pauses play");
+            game.Resume();
         }
         finally
         {
-            InputSystem.RemoveDevice(pad);
+            if (pad.added) InputSystem.RemoveDevice(pad);
             PlaySettings.Defaults();
         }
         var ores = Resources.Load<OreCatalog>("OreCatalog").ores;
@@ -356,8 +364,9 @@ public static class ProgressionCheck
               fog.ContainsMist(fringe + Vector3.right * 8), "Ground fog starts outside refuge with a clear margin");
         fog.RestoreSpread(20);
         Check(fog.ContainsMist(fringe) && !fog.ContainsMist(zone.center), "Fog advances but never enters refuge");
-        game.Pause();
+        game.PauseForInterruption();
         yield return null;
+        Check(game.State == GameState.Paused && GameManager.HasSave, "Interruption saves and waits for manual resume");
         Check(fog.SpreadSeconds == 20, "Pause freezes fog");
         game.Resume();
         Check(Portal("Lobby").IsLobbyExit, "Level1 exit guidance");
