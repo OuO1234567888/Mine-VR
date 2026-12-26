@@ -81,6 +81,9 @@ public partial class Minable
             plan = PlanVeins(level.LevelIndex, visit.seed, sites.ConvertAll(s => s.cell), deep,
                 ores.ConvertAll(o => o.Mineral.name).ToArray());
         }
+
+        var mineralChunks = new HashSet<Minable>();
+
         for (int i = 0; i < ores.Count; i++)
         {
             Vector3Int cell;
@@ -95,10 +98,14 @@ public partial class Minable
             var ore = ores[i];
             ore.gameObject.SetActive(false);
             ore.transform.position = stone.CenterOf(cell);
+            stone.remainingVoxels.Remove(cell);
             stone.buried.Add(cell, ore);
             ore.oreIndex = i;
             ore.visit = visit;
+            ore.gameObject.SetActive(true);
+            mineralChunks.Add(stone);
         }
+        foreach (var stone in mineralChunks) stone.RebuildVoxelMesh();
         foreach (var stone in chunks.Values) stone.visit = visit;
         RestoreVisit(visit, chunks, ores);
     }
