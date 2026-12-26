@@ -96,7 +96,7 @@ public partial class GameManager : MonoBehaviour
         if (NeedsOxygen)
         {
             ShowMessage(MissingBottle ? "高壓毒氣！回大廳賣礦機按 Q／RB 購買氧氣瓶" :
-                "高壓毒氣！按 Q／RB 開補給，按 Enter／A 使用氧氣瓶");
+                "高壓毒氣！Q／RB 選氧氣瓶，Enter／A 裝備，左鍵／X 使用");
             return false;
         }
         sealedValves.Add(id);

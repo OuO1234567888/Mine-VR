@@ -127,13 +127,15 @@ public partial class GameHUD
         bool collecting = level.LevelIndex == 1 && level.Visit?.trainingDrop != null;
         if (offset.magnitude < 5 && Camera.main != null)
         {
-            var p = Camera.main.WorldToScreenPoint(collecting ? target : target + Vector3.up * .51f);
+            var p = Camera.main.WorldToScreenPoint(coverLayers == 0 ? target : target + Vector3.up * .5f);
             if (level.LevelIndex == 1 && p.z > 0)
             {
                 float dx = p.x - Screen.width * .5f, dy = p.y - Screen.height * .5f;
                 if (collecting) aiming = "走近撿取";
-                else if (Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dy)) < Screen.height * .038f)
+                else if (explorer.AimsAtScan(target))
                     aiming = "按住 X／左鍵";
+                else if (Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dy)) < Screen.height * .038f)
+                    aiming = "往前靠近一步";
                 else if (Mathf.Abs(dy) > Mathf.Abs(dx))
                     aiming = dy < 0 ? "往下瞄" : "往上瞄";
                 else

@@ -109,6 +109,7 @@ public class LevelController : MonoBehaviour
 
     // Borrowed gear stays in this scene and never enters the player's save or inventory.
     private float trainingUntil;
+    public bool TrainingScanExpired => trainingUntil > 0 && Time.time >= trainingUntil;
     public float TrainingScanSeconds => Mathf.Max(0, trainingUntil - Time.time);
     internal bool StartTrainingScan()
     {

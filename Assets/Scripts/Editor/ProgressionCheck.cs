@@ -111,6 +111,9 @@ public static class ProgressionCheck
         foreach (var part in parts)
             if (part.ClosestCover(Vector3.zero, gold, ref best, ref point, ref layers)) chunk = part;
         Check(chunk != null && (index == 4 ? layers == 2 : index == 3 || layers == 1), "Gold depth and prospector");
+        Check(chunk.MatchesScan(point + .5f * Vector3.up, Vector3.up, point) &&
+            !chunk.MatchesScan(point + .5f * Vector3.up, Vector3.up, point + Vector3.right),
+            "Aim confirms only the marked cell, not adjacent stone in the same chunk");
         if (layers == 2)
         {
             chunk.Hit(5, point, Vector3.up);
@@ -340,6 +343,24 @@ public static class ProgressionCheck
             if (pad.added) InputSystem.RemoveDevice(pad);
             PlaySettings.Defaults();
         }
+        var testHand = player.GetComponentInChildren<HeldItemController>();
+        Check(testHand != null && testHand.CurrentItem == HeldItemController.Item.Pickaxe &&
+            player.HeldHint == null, "Tutorial starts with pickaxe ready");
+        foreach (HeldItemController.Item tool in Enum.GetValues(typeof(HeldItemController.Item)))
+        {
+            if (tool == HeldItemController.Item.Pickaxe) continue;
+            Check(testHand.Equip(tool) && player.HeldHint.Contains("左鍵／X") &&
+                testHand.transform.Cast<Transform>().Count(child => child.gameObject.activeSelf) == 1,
+                "One active hand model with use instructions: " + tool);
+        }
+        Check(testHand.Equip(HeldItemController.Item.Pickaxe) && player.HeldHint == null,
+            "Switching back clears held supply instructions");
+        var fine = PlayerController.ShapeStickLook(new Vector2(.3f, .4f));
+        Check(fine.magnitude < .4f && fine.magnitude > .3f &&
+            Vector2.Dot(fine.normalized, new Vector2(.6f,.8f)) > .999f &&
+            PlayerController.ShapeStickLook(Vector2.right) == Vector2.right &&
+            PlayerController.ShapeStickLook(Vector2.zero) == Vector2.zero,
+            "Stick micro-aim preserves direction, rest and maximum turn speed");
         var entry = player.transform.position;
         PlayerUtil.Teleport(player.transform, Portal("Lobby").transform.position);
         game.MarkTutorialMoved();
@@ -355,6 +376,15 @@ public static class ProgressionCheck
         yield return null;
         Check(game.UseSupply(Supply.Scanner, out _) && Scan(out _) && game.Stock(Supply.Scanner) == 0 &&
             !game.UseSupply(Supply.Scanner, out _), "Borrow scanner only on request and reject overlapping scans");
+        var trainingDeadline = typeof(LevelController).GetField("trainingUntil",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        trainingDeadline.SetValue(game.CurrentLevel, Time.time);
+        yield return null;
+        yield return null;
+        Check(!Scan(out _) && TutorialGuide.CurrentHint.Contains("已到期") &&
+            TutorialGuide.CurrentHint.Contains("免費再借"), "Loan expiry explains free renewal without a marker");
+        Check(game.UseSupply(Supply.Scanner, out _) && Scan(out _) && game.Stock(Supply.Scanner) == 0 &&
+            !game.CurrentLevel.TrainingScanExpired, "Renewing a loan resets expiry without consuming supplies");
         CheckBurial(8, gold, 1);
         var specimen = UnityEngine.Object.FindObjectsByType<Minable>().Single(m => m.Mineral == gold && !m.IsBuried);
         specimen.Hit(50, specimen.transform.position);

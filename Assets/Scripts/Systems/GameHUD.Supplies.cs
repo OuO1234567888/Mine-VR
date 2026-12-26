@@ -40,6 +40,12 @@ public partial class GameHUD
             Supply.Antidote);
 
         selectedSupply = preferredSupply + (ShopUI.IsOpen ? 0 : 1);
+        if (SuppliesOpen && !ShopUI.IsOpen)
+        {
+            var hand = Object.FindAnyObjectByType<HeldItemController>();
+            if (hand != null && hand.CurrentItem != HeldItemController.Item.Pickaxe)
+                selectedSupply = 0; // Reopen to switch straight back to mining.
+        }
         supplyNote = "";
         showBackpack = ShowingGoals = false;
 
@@ -98,12 +104,12 @@ public partial class GameHUD
         {
             if (!held.Equip(HeldItemController.Item.Pickaxe))
             {
-                supplyNote = "請在 HandAnchor 指定稿子 Prefab";
+                supplyNote = "請在 HandAnchor 指定礦鎬 Prefab";
                 return;
             }
 
             ToggleSupplies();
-            game.ShowMessage("已裝備稿子");
+            game.ShowMessage("已裝備礦鎬");
             return;
         }
 
@@ -123,6 +129,17 @@ public partial class GameHUD
         }
 
         bool trainingScanner = game.TrainingMine && supply == Supply.Scanner;
+        if (!trainingScanner && (game.TrainingMine || !game.InWorkingMine))
+        {
+            supplyNote = "此道具限正式礦坑使用";
+            return;
+        }
+        if (supply == Supply.Scanner && game.ScannerSeconds > 0 ||
+            supply == Supply.Oxygen && game.OxygenSeconds > 0)
+        {
+            supplyNote = "效果仍在持續，無需再次裝備";
+            return;
+        }
         if (!trainingScanner && game.Stock(supply) <= 0)
         {
             supplyNote = "沒有這個道具";
@@ -136,7 +153,12 @@ public partial class GameHUD
         }
 
         ToggleSupplies();
-        game.ShowMessage("已裝備" + GameManager.Products[supplyIndex].name);
+        if (supply == Supply.Scanner)
+        {
+            nearbyMode = false;
+            nextScan = 0;
+        }
+        game.ShowMessage("按左鍵／X 使用，Q／RB 可換回礦鎬");
     }
 
     private bool SupplyControls(GameManager game)
@@ -218,8 +240,8 @@ public partial class GameHUD
             : shop
                 ? "選取商品後確認購買，每次購買一件"
                 : game.CurrentLevel != null && game.CurrentLevel.Gas != null
-                    ? $"毒氣 {game.CurrentLevel.Gas.Normalized:0%}　選擇道具後關閉清單，再按使用鍵"
-                    : "稿子與補給可裝備；保險會自動生效";
+                    ? $"毒氣 {game.CurrentLevel.Gas.Normalized:0%}　裝備後按左鍵／X 使用"
+                    : "礦鎬與補給可裝備；保險會自動生效";
 
         GUI.Label(new Rect(x, y + 48, w, 25), status, centerStyle);
 
@@ -242,7 +264,7 @@ public partial class GameHUD
 
             if (!shop && i == 0)
             {
-                name = "稿子";
+                name = "礦鎬";
                 amount = "可裝備";
                 right = "工具";
             }
@@ -279,7 +301,7 @@ public partial class GameHUD
 
         if (!shop && selectedSupply == 0)
         {
-            description = "裝備稿子後，按住挖掘鍵採礦。";
+            description = "裝備礦鎬後，按住挖掘鍵採礦。";
         }
         else
         {
@@ -287,7 +309,7 @@ public partial class GameHUD
             Supply item = (Supply)supplyIndex;
 
             description = game.TrainingMine && item == Supply.Scanner
-                ? "使用後顯示附近礦物方向及挖掘點，持續 30 秒"
+                ? "裝備後按左鍵／X 定位 30 秒，自動換回礦鎬"
                 : GameManager.Products[supplyIndex].description;
         }
 

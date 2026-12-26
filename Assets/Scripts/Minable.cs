@@ -214,17 +214,32 @@ public partial class Minable : MonoBehaviour
         StopMiningEffect();
     }
 
-    private void HitVoxel(int damage, Vector3 hitPoint, Vector3 hitNormal)
+    private bool ResolveVoxel(Vector3 hitPoint, Vector3 hitNormal, out Vector3Int voxel)
     {
+        voxel = default;
         if (remainingVoxels == null || remainingVoxels.Count == 0)
-            return;
+            return false;
 
         Vector3 pointInsideVoxel = hitNormal.sqrMagnitude > 0f
             ? hitPoint - hitNormal * (voxelSize * 0.02f)
             : hitPoint;
         Vector3 localGridPosition =
             transform.InverseTransformPoint(pointInsideVoxel) / voxelSize;
-        if (!TryFindNearestVoxel(localGridPosition, out Vector3Int voxel))
+        return TryFindNearestVoxel(localGridPosition, out voxel);
+    }
+
+    // Compare with the same cell that HitVoxel would damage, including hits on a pit wall.
+    public bool MatchesScan(Vector3 hitPoint, Vector3 hitNormal, Vector3 target)
+    {
+        if (!voxelChunkMode) return (transform.position - target).sqrMagnitude < .0001f;
+        if (!ResolveVoxel(hitPoint, hitNormal, out var voxel)) return false;
+        Vector3 center = transform.TransformPoint(((Vector3)voxel + Vector3.one * .5f) * voxelSize);
+        return (center - target).sqrMagnitude < .0001f;
+    }
+
+    private void HitVoxel(int damage, Vector3 hitPoint, Vector3 hitNormal)
+    {
+        if (!ResolveVoxel(hitPoint, hitNormal, out var voxel))
             return;
 
         ScheduleMiningStop();
