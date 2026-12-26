@@ -13,6 +13,7 @@ public partial class GameManager
         public int pending, upgrade, delivery, goldDelivered, finalLevel;
         public string scene, lastMine;
         public bool moved, notice, victory;
+        public int mineNotice;
         public int[] completed;
         public string[] valves;
         public List<OreStack> inventory;
@@ -137,7 +138,7 @@ public partial class GameManager
             gas = CurrentLevel != null && CurrentLevel.Gas != null ? CurrentLevel.Gas.Normalized : 0f,
             journal = journal, scene = scene, lastMine = LastMineScene, highest = HighestLevelReached,
             money = Money, debt = Debt, equipment = EquipmentLevel, collected = TotalOreCollected,
-            sales = SellCount, moved = TutorialMoved, notice = TutorialNoticePending,
+            sales = SellCount, moved = TutorialMoved, notice = TutorialNoticePending, mineNotice = MineNoticePending,
             pending = pendingLevel, upgrade = upgradeTarget, delivery = deliveryTarget,
             goldDelivered = DeliveredCount(3), finalLevel = finalDebtLevelIndex ?? 0,
             completed = new List<int>(completedLevels).ToArray(),
@@ -286,6 +287,8 @@ public partial class GameManager
         completedLevels.UnionWith(data.completed);
         TutorialCompleted = HasCompletedLevel(1);
         TutorialNoticePending = data.notice;
+        MineNoticePending = (data.mineNotice == 2 || data.mineNotice == 3) &&
+            HasCompletedLevel(data.mineNotice) ? data.mineNotice : 0;
         sealedValves.UnionWith(data.valves);
         pendingLevel = data.pending;
         upgradeTarget = data.upgrade;

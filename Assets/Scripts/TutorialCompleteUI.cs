@@ -53,17 +53,30 @@ public sealed class TutorialCompleteUI : MonoBehaviour
                 summary.text = $"毒氣累積達到 100%，你在礦坑中昏倒了。\n遺失 {manager.OreLostOnDeath} 顆，保險保留 {manager.InsuredLastTime} 顆。重新挑戰會從本關起點出發。";
                 break;
             case GameState.Playing:
-                if (!manager.TutorialNoticePending) return;
+                if (!manager.TutorialNoticePending && manager.MineNoticePending == 0) return;
                 manager.Pause();
-                heading.text = tutorialHeading;
-                summary.text = tutorialSummary;
-                pageButton.text = continueLabel;
+                if (manager.TutorialNoticePending)
+                {
+                    heading.text = tutorialHeading;
+                    summary.text = tutorialSummary;
+                    pageButton.text = continueLabel;
+                }
+                else
+                {
+                    bool smallMine = manager.MineNoticePending == 2;
+                    string next = smallMine ? "中礦坑" : "大礦坑";
+                    heading.text = smallMine ? "小礦坑通關" : "中礦坑通關";
+                    summary.text = smallMine ? $"裝備已升至 Lv.{manager.EquipmentLevel}，中礦坑已解鎖。" :
+                        $"累計繳交 {manager.DeliveredCount(3)} 顆金礦，大礦坑已解鎖。";
+                    pageButton.text = manager.CurrentLevel != null ? "前往" + next : "繼續探索";
+                }
                 showContinue = true;
                 break;
             default:
                 return;
         }
 
+        retryButton.gameObject.SetActive(manager.State != GameState.Paused || manager.MineNoticePending == 0);
         continueButton.gameObject.SetActive(showContinue);
         Camera view = Camera.main;
         bool stereo = view != null && view.stereoEnabled;
@@ -124,9 +137,17 @@ public sealed class TutorialCompleteUI : MonoBehaviour
             return;
         }
         if (manager.State != GameState.Paused) return;
-        manager.AcknowledgeTutorialNotice();
+        var mine = manager.CurrentLevel;
+        int finished = manager.MineNoticePending;
+        if (manager.TutorialNoticePending)
+        {
+            manager.AcknowledgeTutorialNotice();
+            finished = 0;
+        }
+        else manager.AcknowledgeMineNotice();
         manager.Resume();
         ClosePanel();
+        if (mine != null && mine.LevelIndex == finished) mine.AdvanceAfterNotice();
     }
 
     private void ClosePanel()
