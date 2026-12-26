@@ -36,10 +36,14 @@ public sealed class GameplayHUD : MonoBehaviour
     private string initialObjective;
     private Canvas hudCanvas;
     private string interactionHint;
+    private RectTransform hintRect;
+    private Vector2 defaultHintPosition;
 
     private void Awake()
     {
         hudCanvas = GetComponent<Canvas>();
+        hintRect = (RectTransform)hintPanel.transform;
+        defaultHintPosition = hintRect.anchoredPosition;
     }
 
     public void BeginSession(PlayerController gameplayPlayer)
@@ -107,11 +111,22 @@ public sealed class GameplayHUD : MonoBehaviour
 
         string message = interactionHint;
         // Machine input uses E / Y directly, even without cursor capture.
-        if (!canAim && Machine.Nearby == null)
+        if (!canAim && Machine.Nearby == null && !GameManager.Instance.LearningToMine)
             message = "按挖掘鍵繼續遊戲";
         else if (offerMiningHint && Time.unscaledTime < miningHintUntil)
             message = "按住挖掘鍵採礦";
 
+        // Keep the bottom of the shaft and the scanner target visible while looking down.
+        bool teaching = GameManager.Instance.LearningToMine;
+        Vector2 anchor = new Vector2(.5f, teaching ? 1f : 0f);
+        bool wide = Screen.width >= Screen.height * 1.65f;
+        var position = teaching ? new Vector2(0, wide ? -120 : -230) : defaultHintPosition;
+        if (hintRect.anchorMin != anchor || hintRect.anchoredPosition != position)
+        {
+            hintRect.anchorMin = hintRect.anchorMax = anchor;
+            hintRect.anchoredPosition = position;
+            hintRect.localScale = teaching ? Vector3.one * .67f : Vector3.one;
+        }
         bool showHint = playing && !string.IsNullOrEmpty(message);
         if (hintPanel.activeSelf != showHint)
             hintPanel.SetActive(showHint);
@@ -122,7 +137,7 @@ public sealed class GameplayHUD : MonoBehaviour
     private RectTransform marker;
     private TMP_Text valveLabel;
     private Image stripe;
-    private (GasSource target, int direction, int distance, bool nearby, bool optional) lastMarker;
+    private (GasSource target, int direction, int distance, bool nearby, bool optional, int protection) lastMarker;
 
     private void UpdateValveMarker(Camera view)
     {
@@ -177,9 +192,18 @@ public sealed class GameplayHUD : MonoBehaviour
                 side != 0 ? .78f : Mathf.Clamp(point.y, .65f, .78f));
         marker.anchorMin = marker.anchorMax = anchor;
         marker.anchoredPosition = Vector2.zero;
-        var state = (target, side, meters, reachable, optional);
+        var game = GameManager.Instance;
+        int protection = !game.NeedsOxygen ? 0 : game.MissingBottle ? 2 : 1;
+        var state = (target, side, meters, reachable, optional, protection);
         if (lastMarker == state) return;
         lastMarker = state;
+        if (reachable && protection != 0)
+        {
+            valveLabel.color = stripe.color = new Color(1f, .62f, .36f);
+            valveLabel.text = "高壓閥門 " + target.Number + (game.MissingBottle ?
+                "\n回大廳買氧氣瓶" : "\nQ／RB 使用氧氣瓶");
+            return;
+        }
         valveLabel.color = stripe.color = reachable ? new Color(.45f, 1f, .73f) : new Color(1f, .79f, .38f);
         string title = (optional ? "額外閥門 " : "毒氣閥門 ") + target.Number;
         string turn = side == 2 ? "在身後，請轉身" : side < 0 ? "← 向左轉" : side > 0 ? "向右轉 →" : "靠近橘色手輪";

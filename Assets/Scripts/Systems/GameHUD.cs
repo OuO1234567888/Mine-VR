@@ -92,6 +92,14 @@ public partial class GameHUD : MonoBehaviour
 
         if (HandleManual(manager) || SupplyControls(manager)) return;
 
+        if (manager.State == GameState.Playing && manager.ScannerSeconds > 0 &&
+            manager.CurrentLevel != null && !manager.TrainingMine &&
+            (Keyboard.current?.tKey.wasPressedThisFrame == true || Gamepad.current?.dpad.right.wasPressedThisFrame == true))
+        {
+            nearbyMode = !nearbyMode;
+            nextScan = 0;
+        }
+
         // 背包：Tab 或手把 Select 開關，列出身上每種礦物與總價值
         bool backpackPressed =
             (Keyboard.current != null && Keyboard.current.tabKey.wasPressedThisFrame) ||
@@ -225,7 +233,9 @@ public partial class GameHUD : MonoBehaviour
             hud.SetPoisonNormalized(0f);
         }
 
-        string hint = Machine.Nearby != null ? Machine.Nearby.Prompt : TutorialGuide.CurrentHint;
+        // The locked return portal overlaps the first digging area.
+        string hint = manager.LearningToMine || Machine.Nearby == null ?
+            TutorialGuide.CurrentHint : Machine.Nearby.Prompt;
         hud.SetInteractionHint(hint ?? "");
     }
 
@@ -422,7 +432,7 @@ public partial class GameHUD : MonoBehaviour
         if (manager.State == GameState.Paused)
         {
             if (GUI.Button(new Rect(centerX - 212, y + 224, 207, 40), "礦工手冊（F1 / LB）", buttonStyle))
-                ManualPage = 0;
+                OpenManual(manager);
             if (GUI.Button(new Rect(centerX + 5, y + 224, 207, 40), "立即儲存（F5 / RB）", buttonStyle))
                 manager.SaveRun();
             GUI.Label(new Rect(centerX - 245, y + 271, 490, 25), manager.SaveStatus, centerStyle);

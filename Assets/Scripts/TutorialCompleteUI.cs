@@ -58,7 +58,7 @@ public sealed class TutorialCompleteUI : MonoBehaviour
                 if (manager.TutorialNoticePending)
                 {
                     heading.text = tutorialHeading;
-                    summary.text = tutorialSummary;
+                    summary.text = tutorialSummary + "\n教學探測器已歸還。賣礦機或升級機按 Q／RB 購買，進礦坑再按 Q／RB 使用。";
                     pageButton.text = continueLabel;
                 }
                 else
@@ -66,8 +66,8 @@ public sealed class TutorialCompleteUI : MonoBehaviour
                     bool smallMine = manager.MineNoticePending == 2;
                     string next = smallMine ? "中礦坑" : "大礦坑";
                     heading.text = smallMine ? "小礦坑通關" : "中礦坑通關";
-                    summary.text = smallMine ? $"裝備已升至 Lv.{manager.EquipmentLevel}，中礦坑已解鎖。" :
-                        $"累計繳交 {manager.DeliveredCount(3)} 顆金礦，大礦坑已解鎖。";
+                    summary.text = smallMine ? $"裝備已升至 Lv.{manager.EquipmentLevel}，中礦坑已解鎖。\n啟用探測器後，稀有模式優先找任務金礦。" :
+                        $"累計繳交 {manager.DeliveredCount(3)} 顆金礦，大礦坑已解鎖。\n先到賣礦機按 Q／RB 買氧氣瓶，關第二座閥門前使用。";
                     pageButton.text = manager.CurrentLevel != null ? "前往" + next : "繼續探索";
                 }
                 showContinue = true;

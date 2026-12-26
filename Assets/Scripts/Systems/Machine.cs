@@ -101,6 +101,9 @@ public class Machine : MonoBehaviour
                     return "按 E（手把 Y）開啟裝備製造機";
 
                 case MachineType.SealGasSource:
+                    if (manager.NeedsOxygen)
+                        return manager.MissingBottle ? "高壓毒氣！回大廳賣礦機按 Q／RB 買氧氣瓶" :
+                            "按 Q／RB 開補給，再按 Enter／A 使用氧氣瓶";
                     return $"按一下 E 或手把 Y 關閉毒氣閥門 {gasSource?.Number}";
 
                 case MachineType.Teleport:
@@ -111,6 +114,8 @@ public class Machine : MonoBehaviour
                     }
                     if (IsSealedTutorial(manager, ResolveScene(manager)))
                         return label + "（教學礦坑已封閉）";
+                    if (manager.HasCompletedLevel(3) && ResolveScene(manager) == "Level3" && manager.MissingBottle)
+                        return "E／Y 進大礦坑　第二座閥門需氧氣瓶，建議先補給";
                     return manager.HighestLevelReached < requiredLevel
                         ? label + "（尚未解鎖：要先通過第 " + (requiredLevel - 1) + " 關）"
                         : "按 E（手把 Y）傳送到" + label;

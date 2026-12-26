@@ -13,7 +13,7 @@ public partial class GasSystem
     private GameObject surface;
     public float SpreadSeconds { get; private set; }
     public bool InMist { get; private set; }
-    public float ClearMargin => Mathf.Max(0, 10f - SpreadSeconds * .32f);
+    public float ClearMargin => Mathf.Max(0, 10f - SpreadSeconds * (requiredEquipmentLevel >= 4 ? .7f : requiredEquipmentLevel == 3 ? .5f : .32f));
     public bool HasSurface => sheet != null && sheet.vertexCount > 0;
 
     public void RestoreSpread(float seconds)

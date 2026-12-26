@@ -108,7 +108,7 @@ public partial class GameHUD
         {
             trackedLevel = level;
             nextScan = 0;
-            deposits = System.Array.FindAll(Object.FindObjectsByType<Minable>(), part => part.BuriedCount > 0);
+            deposits = null;
             explorer = Object.FindAnyObjectByType<PlayerController>();
             exitPortal = null;
             foreach (var machine in Object.FindObjectsByType<Machine>())
@@ -129,7 +129,7 @@ public partial class GameHUD
             GUI.Label(new Rect(VW - 244, y + 4, 223, 26), text, centerStyle);
             y += 35;
         }
-        if (PlaySettings.Guide && exitPortal != null)
+        if (PlaySettings.Guide && exitPortal != null && !GameManager.Instance.LearningToMine)
         {
             Vector3 offset = exitPortal.transform.position - explorer.transform.position;
             float distance = offset.magnitude;
@@ -146,11 +146,16 @@ public partial class GameHUD
                 bool optional = GameManager.Instance.SealedCount >= GameManager.RequiredValves;
                 var accent = optional ? new Color(.45f,.87f,.72f) : new Color(1f,.72f,.31f);
                 string label = (optional ? "額外閥門 " : "毒氣閥門 ") + valve.Number;
-                Line(valve.InReach ? "按 E 或手把 Y 關閉閥門" :
-                    RouteLine(explorer.transform, valve.transform, label), accent);
+                var manager = GameManager.Instance;
+                if (manager.NeedsOxygen)
+                    Line(manager.MissingBottle ? "回大廳購買氧氣瓶" : "氧氣瓶　Q／RB 開補給", accent);
+                else
+                    Line(valve.InReach ? "按 E 或手把 Y 關閉閥門" :
+                        RouteLine(explorer.transform, valve.transform, label), accent);
             }
         }
-        string prospect = Prospect(level);
+        bool finishedTraining = level.LevelIndex == 1 && !GameManager.Instance.LearningToMine;
+        string prospect = finishedTraining ? null : Prospect(level);
         if (prospect != null)
         {
             Color signal = coverLayers == 2 ? Color.cyan : new Color(1f, .75f, .22f);
@@ -162,9 +167,16 @@ public partial class GameHUD
             }
         }
         var game = GameManager.Instance;
+        if (!finishedTraining && prospect == null && game.ScannerSeconds > 0)
+            Line("目前模式無可定位礦物", Color.yellow);
         if (level.LevelIndex > 1)
             Line(game.Stock(Supply.Insurance) > 0 ? "補給 Q / RB　已投保" : "隨身補給　Q / RB", new Color(.54f,.83f,.88f));
-        if (game.ScannerSeconds > 0) Line($"稀有探測  {Mathf.CeilToInt(game.ScannerSeconds)} 秒", Color.yellow);
+        if (!finishedTraining && game.ScannerSeconds > 0)
+        {
+            string mode = game.TrainingMine ? "教學探測" : nearbyMode ? "附近探測" : "稀有探測";
+            Line($"{mode}　{Mathf.CeilToInt(game.ScannerSeconds)} 秒", Color.yellow);
+            if (!game.TrainingMine) Line("切換模式　T / 十字鍵右", Color.yellow);
+        }
         if (game.RushSeconds > 0) Line($"採礦加速  {Mathf.CeilToInt(game.RushSeconds)} 秒", Color.yellow);
         if (game.BreezeSeconds > 0) Line($"通風減毒  {Mathf.CeilToInt(game.BreezeSeconds)} 秒", Color.cyan);
         if (level.Gas != null && level.Gas.isActiveAndEnabled)

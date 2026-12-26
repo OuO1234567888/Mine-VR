@@ -18,7 +18,6 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private bool spawnNearGeneratedMine = true;
 
     private CharacterController characterController;
-    private InputActionAsset runtimeInputActions;
     private InputActionMap playerActionMap;
     private InputAction moveAction;
     private InputAction lookAction;
@@ -98,14 +97,15 @@ public class PlayerController : MonoBehaviour
             return false;
         }
 
-        runtimeInputActions = Instantiate(inputActions);
-        playerActionMap = runtimeInputActions.FindActionMap("Player", false);
-        if (playerActionMap == null)
+        var playerTemplate = inputActions.FindActionMap("Player", false);
+        if (playerTemplate == null)
         {
             Debug.LogError("InputActionAsset is missing the Player action map.", this);
             return false;
         }
 
+        // Own only the gameplay map; the menu UI manages its own input state.
+        playerActionMap = playerTemplate.Clone();
         moveAction = playerActionMap.FindAction("Move", false);
         lookAction = playerActionMap.FindAction("Look", false);
         attackAction = playerActionMap.FindAction("Attack", false);
@@ -490,7 +490,6 @@ public class PlayerController : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (runtimeInputActions != null)
-            Destroy(runtimeInputActions);
+        playerActionMap?.Dispose();
     }
 }
