@@ -495,6 +495,7 @@ public partial class Minable : MonoBehaviour
     private void Break()
     {
         StopMining();
+        UnregisterDeposit();
         visit?.Trace(transform.position, Mineral);
         PlayBreakSound(transform.position);
         if (breakParticlePrefab != null)

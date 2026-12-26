@@ -107,6 +107,16 @@ public class LevelController : MonoBehaviour
         get { return entryPoint != null ? entryPoint.position : transform.position; }
     }
 
+    // Borrowed gear stays in this scene and never enters the player's save or inventory.
+    private float trainingUntil;
+    public float TrainingScanSeconds => Mathf.Max(0, trainingUntil - Time.time);
+    internal bool StartTrainingScan()
+    {
+        if (levelIndex != 1 || TrainingScanSeconds > 0) return false;
+        trainingUntil = Time.time + GameManager.ScanDuration;
+        return true;
+    }
+
     public OreData ProspectTarget => objective == LevelObjectiveType.DeliverOre &&
         GameManager.Instance.DeliveredCount(levelIndex) + GameManager.Instance.Inventory.Count(deliverOre) < deliverAmount
         ? deliverOre : null;
@@ -167,7 +177,9 @@ public class LevelController : MonoBehaviour
         }
 
         manager.ShowMessage("第 " + levelIndex + " 關：" + levelTitle);
-        if (!completed && !string.IsNullOrEmpty(openingMessage))
+        if (!completed && IsFinalDebtLevel && manager.MissingBottle)
+            manager.ShowMessage("關第二座閥門需氧氣瓶。可回大廳賣礦機按 Q／RB 購買。");
+        else if (!completed && !string.IsNullOrEmpty(openingMessage))
             manager.ShowMessage(openingMessage);
     }
 

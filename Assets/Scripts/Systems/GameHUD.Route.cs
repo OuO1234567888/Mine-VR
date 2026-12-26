@@ -61,6 +61,8 @@ public partial class GameHUD
         }
         if (!game.HasCompletedLevel(3))
             return Find(Machine.MachineType.Teleport, "中礦坑", "Level2");
+        if (game.MissingBottle && (game.Inventory.TotalCount > 0 || game.Money >= game.SupplyPrice(Supply.Oxygen)))
+            return Find(Machine.MachineType.SellOre, "買氧氣瓶");
         if (game.SealedCount >= GameManager.RequiredValves && game.Debt > 0)
         {
             if (game.Money >= game.Debt) return Find(Machine.MachineType.RepayDebt, "還款機");

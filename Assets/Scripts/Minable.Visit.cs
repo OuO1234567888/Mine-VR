@@ -15,6 +15,8 @@ public partial class Minable
         public int layout;
 
         // Short-lived direction hint, never written into the save.
+        [System.NonSerialized] public Minable exposedSample;
+        [System.NonSerialized] public OrePickup trainingDrop;
         [System.NonSerialized] private Vector3 signal;
         [System.NonSerialized] private OreData signalOre;
         [System.NonSerialized] private float signalUntil;
@@ -76,6 +78,7 @@ public partial class Minable
         edit.dropped = true;
         edit.position = position;
         pickup.Track(edit);
+        if (GameManager.Instance.TrainingMine) visit.trainingDrop = pickup;
     }
 
     private static void RestoreVisit(Visit snapshot, Dictionary<Vector2Int, Minable> chunks, List<Minable> ores)
@@ -105,6 +108,7 @@ public partial class Minable
             if (edit.hp > 0) ore.health = edit.hp;
             else
             {
+                ore.UnregisterDeposit();
                 if (edit.dropped) ore.SpawnDrop(edit.position);
                 ore.gameObject.SetActive(false);
                 Destroy(ore.gameObject);

@@ -22,14 +22,21 @@ public partial class GameManager
     public static readonly Product[] Products =
     {
         new("解毒劑", 2000, "立即降低 50 個百分點的毒氣累積量"),
-        new("氧氣瓶", 5000, "20 秒內不再吸入毒氣，安全區仍可恢復"),
+        new("氧氣瓶", 5000, "防毒 20 秒。關閉大礦坑第二座閥門前必須啟用"),
         new("炸藥", 12000, "以瞄準點為中心，炸開半徑 3 公尺內的岩石並炸出礦物"),
-        new("礦物探測器", 25000, "30 秒內追蹤最近的金礦、綠寶石或鑽石"),
+        new("礦物探測器", 25000, "定位 30 秒。T／十字鍵右切換稀有與附近礦脈。每輪首台 $6,000"),
         new("緊急傳送器", 30000, "立即返回交易大廳，照常繳交任務金礦"),
         new("背包保險", 40000, "中毒時保留單價最高的一半礦物，無條件進位。自動理賠一次")
     };
     public float OxygenSeconds => journal.oxygen;
-    public float ScannerSeconds => journal.scanner;
+    public const float ScanDuration = 30f;
+    public bool TrainingMine => CurrentLevel != null && CurrentLevel.LevelIndex == 1;
+    public float ScannerSeconds => TrainingMine ? CurrentLevel.TrainingScanSeconds : journal.scanner;
+    public bool NeedsOxygen => SealedCount == RequiredValves - 1 && OxygenSeconds <= 0;
+    public bool MissingBottle => SealedCount < RequiredValves && OxygenSeconds <= 0 && Stock(Supply.Oxygen) == 0;
+    public int SupplyPrice(Supply item) => item == Supply.Scanner && !journal.boughtScanner
+        ? 6000 : Products[(int)item].price;
+
     public int InsuredLastTime { get; private set; }
     public int Stock(Supply item) => journal.stock[(int)item];
     public static int Capacity(Supply item) => item == Supply.Insurance ? 1 : 5;
@@ -45,14 +52,16 @@ public partial class GameManager
             message = item == Supply.Insurance ? "已有有效保單" : "此道具已達攜帶上限";
             return false;
         }
-        if (!TrySpend(product.price))
+        int price = SupplyPrice(item);
+        if (!TrySpend(price))
         {
-            message = $"還差 ${product.price - Money:N0}";
+            message = $"還差 ${price - Money:N0}";
             return false;
         }
         journal.stock[(int)item]++;
-        journal.spent = (int)System.Math.Min(int.MaxValue, (long)journal.spent + product.price);
-        message = $"已購買{product.name}　－${product.price:N0}";
+        if (item == Supply.Scanner) journal.boughtScanner = true;
+        journal.spent = (int)System.Math.Min(int.MaxValue, (long)journal.spent + price);
+        message = $"已購買{product.name}　－${price:N0}";
         PlayFeedback(tradeSound);
         RaiseStatsChanged();
         if (!SaveRun()) message += "　尚未存檔，請暫停重試";
@@ -61,6 +70,12 @@ public partial class GameManager
 
     public bool UseSupply(Supply item, out string message)
     {
+        if (TrainingMine && State == GameState.Playing && item == Supply.Scanner)
+        {
+            bool started = CurrentLevel.StartTrainingScan();
+            message = started ? "已借用教學探測器，離開教學後歸還" : "探測器仍在運作";
+            return started;
+        }
         message = "只能在正式礦坑使用";
         if ((uint)item >= Products.Length || State != GameState.Playing || !InWorkingMine) return false;
         if (Stock(item) == 0) { message = "未持有此道具"; return false; }
@@ -90,9 +105,16 @@ public partial class GameManager
                     Ray ray = new Ray(view.transform.position, view.transform.forward);
                     Vector3 blastPoint = ray.GetPoint(aimDistance);
 
-                    if (Physics.Raycast(ray, out RaycastHit aimHit, aimDistance,
-                        Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-                        blastPoint = aimHit.point;
+                    // Looking straight down can intersect the player's own controller.
+                    float closest = aimDistance;
+                    foreach (var hit in Physics.RaycastAll(ray, aimDistance, Physics.DefaultRaycastLayers,
+                                 QueryTriggerInteraction.Ignore))
+                    {
+                        if (hit.transform.IsChildOf(player) || hit.distance >= closest) continue;
+                        closest = hit.distance;
+                        blastPoint = hit.point;
+                    }
+                    if (Application.isBatchMode) Debug.Log($"[Charge] aim={blastPoint} distance={closest}");
 
                     if (!Minable.Blast(blastPoint))
                     {
@@ -104,7 +126,7 @@ public partial class GameManager
                 }
             case Supply.Scanner:
                 if (ScannerSeconds > 0) return false;
-                journal.scanner = 30;
+                journal.scanner = ScanDuration;
                 break;
             case Supply.Return:
                 if (!Application.CanStreamedLevelBeLoaded("Lobby")) { message = "大廳無法載入"; return false; }

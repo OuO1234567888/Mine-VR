@@ -12,6 +12,12 @@ public class TutorialGuide : MonoBehaviour
     [Tooltip("走多遠算「學會移動」")]
     [SerializeField] private float moveDistance = 3f;
 
+    public static bool SampleInReach(LevelController level, Vector3 position)
+    {
+        var sample = level.Visit?.exposedSample;
+        return sample != null && sample.isActiveAndEnabled && (sample.transform.position - position).sqrMagnitude <= 25f;
+    }
+
     private bool started;
     private Vector3 startPosition;
 
@@ -58,10 +64,16 @@ public class TutorialGuide : MonoBehaviour
             CurrentHint = "";
         else if (!manager.TutorialManualOpened)
             CurrentHint = "教學 1/4　按 F1 或手把 LB 開啟礦工手冊，查看基本操作";
-        else if (!manager.TutorialMoved && manager.TotalOreCollected == 0)
-            CurrentHint = "教學 2/4　用左搖桿（WASD）移動，右搖桿（滑鼠）轉視角";
+        else if (manager.LearningToMine && manager.CurrentLevel.Visit?.trainingDrop != null)
+            CurrentHint = "礦石已掉落，走近就會自動撿取\n確認右上角礦物數量增加再找下一顆";
+        else if (manager.LearningToMine && SampleInReach(manager.CurrentLevel, player.position))
+            CurrentHint = "岩層已破！重新對準露出的礦石\n繼續按住滑鼠左鍵或手把 X，靠近撿取";
+        else if (!manager.TutorialMoved && manager.TotalOreCollected == 0 && manager.ScannerSeconds <= 0)
+            CurrentHint = "教學 2/4　用 WASD 或左搖桿走幾步，滑鼠或右搖桿轉向\n接著按 Q 或 RB 借用探測器";
         else if (manager.TotalOreCollected < GameManager.TutorialOreRequired)
-            CurrentHint = $"教學 3/4　根據位置提示尋找礦物。接近時會出現橘色小點提示位置，按住滑鼠左鍵（手把 X）挖掘（{manager.TotalOreCollected}/{GameManager.TutorialOreRequired}）";
+            CurrentHint = manager.ScannerSeconds > 0
+                ? $"跟著右側指引走近，將準星移到橘點\n按住滑鼠左鍵或手把 X 挖穿岩層　{manager.TotalOreCollected}/{GameManager.TutorialOreRequired}"
+                : "教學 3/4　按 Q 或 RB 開補給\n再按 Enter 或 A 借用探測器";
         else
             CurrentHint = "教學 4/4　靠近紫色傳送點回交易大廳，在販賣機賣出礦物";
     }

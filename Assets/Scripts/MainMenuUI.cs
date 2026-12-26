@@ -71,7 +71,22 @@ public class MainMenuUI : MonoBehaviour
         first.text = next == MenuPage.Home ? "開始遊戲" : next == MenuPage.Save ? "繼續遊戲" : "取消";
         other.text = next == MenuPage.Home ? "離開遊戲" : next == MenuPage.Save ? "重新開始" : "確認覆蓋存檔";
         startButton.Select();
+        if (keys == null)
+        {
+            keys = Instantiate(first, startButton.transform.parent);
+            keys.name = "選單按鍵";
+            var rect = keys.rectTransform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(.5f, .5f);
+            rect.sizeDelta = new Vector2(720, 52);
+            rect.anchoredPosition = new Vector2(0, -285);
+            keys.raycastTarget = false;
+            keys.fontSize = 26;
+            keys.enableAutoSizing = false;
+            keys.alignment = TMPro.TextAlignmentOptions.Center;
+            keys.text = "上下選擇　Enter／手把 A 確認";
+        }
     }
+    private TMPro.TMP_Text keys;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetSessionState()
@@ -153,7 +168,7 @@ public class MainMenuUI : MonoBehaviour
         isLoading = false;
         gameplayHUD.gameObject.SetActive(false);
         menuPresentation.SetActive(true);
-        SetBanner(MenuPage.Home);
+        SetPage(MenuPage.Home);
 
         if (music != null)
             audioSource.Play();

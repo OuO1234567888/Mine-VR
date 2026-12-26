@@ -22,7 +22,7 @@ public partial class GameManager
     {
         public int goals, revenue, knockouts, lost, bonuses, rushes, breezes;
         public int untilEvent, nextEvent, caches;
-        public bool recorded;
+        public bool recorded, boughtScanner;
         public float seconds, rush, breeze;
         public int[] stock = new int[Products.Length];
         public int spent, protectedOre, bonusPaid;
@@ -93,6 +93,7 @@ public partial class GameManager
                 Array.Resize(ref journal.stock, Products.Length);
             for (int i = 0; i < journal.stock.Length; i++)
                 journal.stock[i] = Mathf.Clamp(journal.stock[i], 0, Capacity((Supply)i));
+            if (Stock(Supply.Scanner) > 0 || journal.scanner > 0) journal.boughtScanner = true;
             if (journal.untilEvent < 1 || journal.untilEvent > 7 || journal.nextEvent < 0 || journal.nextEvent > 3)
                 RollEvent();
         }

@@ -116,6 +116,22 @@ public sealed class PlayerBuildCheck : MonoBehaviour
                 bool task = Array.Exists(labels, label => label.text == GameManager.Instance.CurrentLevel.GetObjectiveText());
                 Debug.Log($"[PlayerCheck] Valve {valve.Number} HUD prompt={prompt}, task={task}");
                 if (!prompt || !task) { failed = true; yield break; }
+                if (i == 1)
+                {
+                    var game = GameManager.Instance;
+                    if (!Machine.Nearby.Prompt.Contains("氧氣瓶") || !game.NeedsOxygen) failed = true;
+                    yield return Snapshot("Pressure");
+                    InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.RightShoulder));
+                    yield return null;
+                    if (!GameHUD.SuppliesOpen) failed = true;
+                    InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.South));
+                    yield return null;
+                    InputSystem.QueueStateEvent(pad, new GamepadState());
+                    yield return null;
+                    if (game.OxygenSeconds <= 0 || game.Stock(Supply.Oxygen) != 0 ||
+                        !Machine.Nearby.Prompt.Contains("手把 Y")) failed = true;
+                    Debug.Log($"[PlayerCheck] RB + A activated valve protection, seconds={game.OxygenSeconds}");
+                }
                 yield return Snapshot("Valve" + valve.Number);
                 bool usePad = i == 1;
                 if (usePad) InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.North));
@@ -188,6 +204,29 @@ public sealed class PlayerBuildCheck : MonoBehaviour
                     Press(GamepadButton.South);
                     yield return null;
                     if (game.State != GameState.Playing) failed = true;
+                    if (!game.TutorialManualOpened) failed = true;
+                    game.MarkTutorialMoved();
+                    yield return null;
+                    yield return null;
+                    if (!TutorialGuide.CurrentHint.Contains("借用探測器") ||
+                        hud.TryScan(game.CurrentLevel, Vector3.zero, out _, out _, out _)) failed = true;
+                    yield return Snapshot("Borrow");
+                    Press(GamepadButton.RightShoulder);
+                    yield return null;
+                    if (!GameHUD.SuppliesOpen) failed = true;
+                    Press(GamepadButton.South);
+                    yield return null;
+                    yield return null;
+                    bool borrowed = game.ScannerSeconds > 0 && TutorialGuide.CurrentHint.Contains("橘點") &&
+                        hud.TryScan(game.CurrentLevel, Vector3.zero, out _, out _, out _);
+                    if (!borrowed) failed = true;
+                    for (int settle = 0; settle < 4; ++settle) yield return null;
+                    var labels = FindAnyObjectByType<GameplayHUD>().GetComponentsInChildren<TMPro.TMP_Text>();
+                    bool visible = Array.Exists(labels, t => t.text.Contains("按住滑鼠左鍵"));
+                    Debug.Log($"[PlayerCheck] Tutorial digging hint visible={visible}");
+                    if (!visible) failed = true;
+                    Debug.Log($"[PlayerCheck] Tutorial prompts and RB + A scanner loan={borrowed}");
+                    yield return Snapshot("Borrowed");
                 }
                 finally { InputSystem.RemoveDevice(pad); }
                 if (game.State != GameState.Paused || Time.timeScale != 0) failed = true;
@@ -196,7 +235,8 @@ public sealed class PlayerBuildCheck : MonoBehaviour
             }
             if (scene == "Lobby")
             {
-                game.AddMoney(45_000);
+                if (game.ScannerSeconds != 0 || game.Stock(Supply.Scanner) != 0) failed = true;
+                game.AddMoney(51_000);
                 var machines = FindObjectsByType<Machine>();
                 foreach (var kind in new[] { Machine.MachineType.CraftEquipment, Machine.MachineType.RepayDebt,
                                              Machine.MachineType.UpgradeEquipment, Machine.MachineType.SellOre })
@@ -205,7 +245,7 @@ public sealed class PlayerBuildCheck : MonoBehaviour
                     if (station == null) { failed = true; continue; }
                     station.Interact();
                     bool shop = kind == Machine.MachineType.UpgradeEquipment || kind == Machine.MachineType.SellOre;
-                    if (!ShopUI.IsOpen || ShopUI.OffersSupplies != shop || game.Money != 45_000 ||
+                    if (!ShopUI.IsOpen || ShopUI.OffersSupplies != shop || game.Money != 51_000 ||
                         game.Debt != 1_000_000 || game.EquipmentLevel != 1) failed = true;
                     if (kind == Machine.MachineType.SellOre) break;
                     yield return Snapshot(kind.ToString());
@@ -219,16 +259,36 @@ public sealed class PlayerBuildCheck : MonoBehaviour
                     yield return Snapshot("Supplies");
                     game.GetComponent<GameHUD>().CloseCounter();
                 }
-                if (!game.BuySupply(Supply.Oxygen, out _) || !game.BuySupply(Supply.Insurance, out _)) failed = true;
+                if (!game.BuySupply(Supply.Oxygen, out _) || !game.BuySupply(Supply.Insurance, out _) ||
+                    !game.BuySupply(Supply.Scanner, out _) || game.Money != 0) failed = true;
                 ShopUI.Instance.Close();
             }
             else
             {
                 if (scene == "Level1")
                 {
-                    if (game.Stock(Supply.Insurance) != 1 || !game.UseSupply(Supply.Oxygen, out _) ||
-                        game.OxygenSeconds <= 0 || game.Stock(Supply.Oxygen) != 0) failed = true;
-                    Debug.Log("[PlayerCheck] Shop, insurance and oxygen checked");
+                    var hud = game.GetComponent<GameHUD>();
+                    bool Scan(out string name) => hud.TryScan(game.CurrentLevel, PlayerUtil.GetPlayer().position,
+                        out _, out _, out name);
+                    if (game.Stock(Supply.Insurance) != 1 || Scan(out _) || !game.UseSupply(Supply.Scanner, out _) ||
+                        !Scan(out string rare) || rare != "稀有礦") failed = true;
+                    var pad = InputSystem.AddDevice<Gamepad>();
+                    InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.DpadRight));
+                    yield return null;
+                    if (!Scan(out string nearby) || nearby != "礦脈") failed = true;
+                    InputSystem.QueueStateEvent(pad, new GamepadState());
+                    yield return null;
+                    InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.DpadRight));
+                    yield return null;
+                    InputSystem.RemoveDevice(pad);
+                    game.Resume();
+                    Debug.Log($"[PlayerCheck] Scanner off, rare, nearby via D-pad: {nearby}");
+                }
+                if (scene == "Level2")
+                {
+                    if (!game.GetComponent<GameHUD>().TryScan(game.CurrentLevel, PlayerUtil.GetPlayer().position,
+                        out _, out _, out var ore) || ore != game.CurrentLevel.ProspectTarget.DisplayName) failed = true;
+                    Debug.Log($"[PlayerCheck] Scanner prioritizes delivery ore: {ore}");
                 }
                 if (scene != "Tutorial")
                 {

@@ -89,9 +89,19 @@ public partial class GameManager : MonoBehaviour
 
     private readonly HashSet<string> sealedValves = new HashSet<string>();
     public bool IsValveSealed(string id) => sealedValves.Contains(id);
-    public void MarkValveSealed(string id)
+    public bool TrySealValve(string id)
     {
-        if (sealedValves.Add(id)) CheckGoals();
+        if (State != GameState.Playing || CurrentLevel == null || !CurrentLevel.IsFinalDebtLevel ||
+            sealedValves.Contains(id)) return false;
+        if (NeedsOxygen)
+        {
+            ShowMessage(MissingBottle ? "高壓毒氣！回大廳賣礦機按 Q／RB 購買氧氣瓶" :
+                "高壓毒氣！按 Q／RB 開補給，按 Enter／A 使用氧氣瓶");
+            return false;
+        }
+        sealedValves.Add(id);
+        CheckGoals();
+        return true;
     }
 
     private int? finalDebtLevelIndex;
@@ -111,9 +121,12 @@ public partial class GameManager : MonoBehaviour
     public string LobbyGoal()
     {
         if (!TutorialCompleted && !TutorialManualOpened) return "開啟礦工手冊　F1／手把 LB";
+        if (!TutorialCompleted && TotalOreCollected >= TutorialOreRequired && SellCount > 0)
+            return "已賣出，離開商店完成教學";
         (int phase, int value) step = !TutorialCompleted ? (0, Inventory.TotalCount) :
             !HasCompletedLevel(2) ? (LastMineScene == "Level1" ? 2 : 1, EquipmentLevel) :
             !HasCompletedLevel(3) ? (3, DeliveredCount(3)) :
+            MissingBottle ? (6, Money >= SupplyPrice(Supply.Oxygen) || Inventory.TotalCount > 0 ? 1 : 0) :
             SealedCount < RequiredValves ? (4, SealedCount) : (5, Debt);
         if (cachedLobbyGoal != null && step == lastLobbyStep) return cachedLobbyGoal;
         lastLobbyStep = step;
@@ -123,6 +136,7 @@ public partial class GameManager : MonoBehaviour
             1 => "前往小礦坑　目標裝備 Lv.3",
             2 => $"用現金或材料升至 Lv.{upgradeTarget}　目前 Lv.{step.value}",
             3 => $"前往中礦坑　已繳交金礦 {step.value}/{(deliveryTarget > 0 ? deliveryTarget : 5)}",
+            6 => step.value == 1 ? "賣礦機 Q／RB 買氧氣瓶" : "先採礦籌氧氣瓶費用",
             4 => $"前往大礦坑　已關閉閥門 {step.value}/{RequiredValves}",
             _ => $"閥門任務完成　剩餘債務 ${step.value:N0}"
         };
@@ -159,6 +173,7 @@ public partial class GameManager : MonoBehaviour
 
     /// <summary>賣出幾顆礦才算教學的「收集」部分完成。</summary>
     public const int TutorialOreRequired = 3;
+    public bool LearningToMine => TrainingMine && TotalOreCollected < TutorialOreRequired;
 
     /// <summary>收集與販售條件均成立時，通知跨場景的教學結算面板。</summary>
     public int MineNoticePending { get; private set; }

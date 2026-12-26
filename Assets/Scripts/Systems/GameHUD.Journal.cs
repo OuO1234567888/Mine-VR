@@ -8,7 +8,8 @@ public partial class GameHUD
     private bool hasCover;
     private Vector3 cover;
     private int coverLayers;
-    private bool scanningRare;
+    private bool nearbyMode;
+    private LevelController scanLevel;
     private OreData wanted;
 
     private void DrawJournal(GameManager game)
@@ -52,15 +53,48 @@ public partial class GameHUD
         GUI.Label(new Rect(x, y + 36, w, 26), "H / 十字鍵上 關閉　遊戲仍在進行", centerStyle);
     }
 
-    private string Prospect(LevelController level)
+    // Both the direction readout and the ground dot require a live scanner.
+    public bool TryScan(LevelController level, Vector3 pos, out Vector3 point, out int layers, out string label)
     {
-        if (deposits == null) return null;
-        var pos = explorer.transform.position;
+        point = default;
+        layers = 0;
+        label = null;
+        var game = GameManager.Instance;
+        if (level == null || level != game.CurrentLevel || game.ScannerSeconds <= 0)
+        {
+            hasCover = false;
+            nextScan = 0;
+            deposits = null;
+            return false;
+        }
+        if (game.LearningToMine && level.Visit?.trainingDrop != null)
+        {
+            point = cover = level.Visit.trainingDrop.transform.position;
+            coverLayers = 0;
+            label = "掉落物";
+            nextScan = 0;
+            return true;
+        }
+        if (game.TrainingMine && TutorialGuide.SampleInReach(level, pos))
+        {
+            point = cover = level.Visit.exposedSample.transform.position;
+            coverLayers = 0;
+            label = "礦石";
+            nextScan = 0;
+            return true;
+        }
+        if (scanLevel != level || deposits == null)
+        {
+            scanLevel = level;
+            deposits = System.Array.FindAll(Object.FindObjectsByType<Minable>(), part =>
+                part.gameObject.scene == level.gameObject.scene && part.BuriedCount > 0);
+            nextScan = 0;
+        }
+        bool scanningRare = !game.TrainingMine && !nearbyMode;
         if (Time.unscaledTime >= nextScan)
         {
             nextScan = Time.unscaledTime + .25f;
-            wanted = level.ProspectTarget;
-            scanningRare = GameManager.Instance.ScannerSeconds > 0;
+            wanted = scanningRare ? level.ProspectTarget : null;
             bool Scan(Vector3 origin, OreData ore, float best)
             {
                 bool found = false;
@@ -74,22 +108,54 @@ public partial class GameHUD
             if (hasCover) wanted = mineral;
             else hasCover = Scan(pos, wanted, float.PositiveInfinity);
         }
-        if (!hasCover) return scanningRare ? "沒有符合的埋藏礦物" : null;
-        Vector3 offset = cover - pos;
+        if (!hasCover) return false;
+        point = cover;
+        layers = coverLayers;
+        label = wanted != null ? wanted.DisplayName : scanningRare ? "稀有礦" : "礦脈";
+        return true;
+    }
+
+    private string Prospect(LevelController level)
+    {
+        var pos = explorer.transform.position;
+        if (!TryScan(level, pos, out var target, out _, out string label)) return null;
+        Vector3 offset = target - pos;
         offset.y = 0;
         float angle = Vector3.SignedAngle(explorer.transform.forward, offset, Vector3.up);
-        string label = wanted != null ? wanted.DisplayName : scanningRare ? "稀有礦" : "礦脈";
+
+        string aiming = null;
+        bool collecting = level.LevelIndex == 1 && level.Visit?.trainingDrop != null;
         if (offset.magnitude < 5 && Camera.main != null)
         {
-            var p = Camera.main.WorldToScreenPoint(cover + Vector3.up * .51f);
+            var p = Camera.main.WorldToScreenPoint(collecting ? target : target + Vector3.up * .51f);
+            if (level.LevelIndex == 1 && p.z > 0)
+            {
+                float dx = p.x - Screen.width * .5f, dy = p.y - Screen.height * .5f;
+                if (collecting) aiming = "走近撿取";
+                else if (Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dy)) < Screen.height * .038f)
+                    aiming = "按住 X／左鍵";
+                else if (Mathf.Abs(dy) > Mathf.Abs(dx))
+                    aiming = dy < 0 ? "往下瞄" : "往上瞄";
+                else
+                    aiming = dx < 0 ? "往左瞄" : "往右瞄";
+            }
             if (p.z > 0 && p.x > 0 && p.x < Screen.width && p.y > 0 && p.y < Screen.height)
             {
                 float x = p.x / uiScale, y = VH - p.y / uiScale;
+                Color tint = collecting ? Color.green : coverLayers == 2 ? Color.cyan : new Color(1f, .75f, .22f);
                 Fill(new Rect(x - 6, y - 6, 12, 12), Color.black);
-                Fill(new Rect(x - 4, y - 4, 8, 8), coverLayers == 2 ? Color.cyan : new Color(1f, .75f, .22f));
+                Fill(new Rect(x - 4, y - 4, 8, 8), tint);
+                if (level.LevelIndex == 1)
+                {
+                    float left = Mathf.Clamp(x - 84, 0, VW - 168);
+                    float top = y < 165 ? Mathf.Max(114, y + 19) : y - 50;
+                    Fill(new Rect(left, top, 168, 31), new Color(.02f,.05f,.07f,.94f));
+                    GUI.Label(new Rect(left, top + 4, 168, 26), aiming, centerStyle);
+                    Fill(new Rect(x - 20, y - 19, 40, 3), tint);
+                }
             }
         }
-        string direction = offset.magnitude < 1 ? $"向下挖 {coverLayers} 層" : Bearing(angle);
+        string direction = aiming ?? (offset.magnitude < 1 && coverLayers > 0 ? $"向下挖 {coverLayers} 層" : Bearing(angle));
         return $"{label}　{direction}　{offset.magnitude:0.0} m";
     }
 }

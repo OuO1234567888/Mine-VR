@@ -23,7 +23,10 @@ public partial class GameHUD
     {
         SuppliesOpen = !SuppliesOpen;
         if (!SuppliesOpen) supplyClosedFrame = Time.frameCount;
-        selectedSupply = 0;
+        var game = GameManager.Instance;
+        bool oxygen = (game.CurrentLevel != null && game.CurrentLevel.IsFinalDebtLevel && game.NeedsOxygen) ||
+            (ShopUI.IsOpen && game.HasCompletedLevel(3) && game.MissingBottle);
+        selectedSupply = (int)(game.TrainingMine ? Supply.Scanner : oxygen ? Supply.Oxygen : Supply.Antidote);
         supplyNote = "";
         showBackpack = ShowingGoals = false;
         if (ShopUI.IsOpen) ShopUI.Instance.ShowSupplies(SuppliesOpen);
@@ -43,6 +46,7 @@ public partial class GameHUD
             string result = supplyNote;
             ToggleSupplies();
             game.ShowMessage(result);
+            if (item == Supply.Scanner) nearbyMode = false;
             nextScan = 0;
         }
     }
@@ -88,7 +92,7 @@ public partial class GameHUD
         Fill(new Rect(x,y,w,440), new Color(.035f,.07f,.12f,.98f));
         Fill(new Rect(x,y,w,4), amber);
         GUI.Label(new Rect(x,y+9,w,36), shop ? $"礦坊補給　${game.Money:N0}" : "隨身補給", bigStyle);
-        string status = shop ? "選取商品後確認購買，每次購買一件" :
+        string status = game.TrainingMine ? "教學限定　可重複借用探測器，離開後歸還" : shop ? "選取商品後確認購買，每次購買一件" :
             game.CurrentLevel != null && game.CurrentLevel.Gas != null ?
             $"毒氣 {game.CurrentLevel.Gas.Normalized:0%}　使用道具時遊戲仍在進行" : "進入正式礦坑後可使用";
         GUI.Label(new Rect(x,y+48,w,25), status, centerStyle);
@@ -102,12 +106,13 @@ public partial class GameHUD
             if (selectedSupply == i) Fill(new Rect(x+14,top,4,34),amber);
             GUI.Label(new Rect(x+26,top+5,w*.42f,26), product.name, labelStyle);
             GUI.Label(new Rect(x+w*.44f,top+5,w*.25f,26),
-                $"持有 {game.Stock(item)}/{GameManager.Capacity(item)}", centerStyle);
+                game.TrainingMine && item == Supply.Scanner ? "教學借用" : $"持有 {game.Stock(item)}/{GameManager.Capacity(item)}", centerStyle);
             GUI.Label(new Rect(x+w*.69f,top+5,w*.25f,26),
-                shop ? $"＄{product.price:N0}" : item == Supply.Insurance ? "自動" : "消耗品", rightStyle);
+                shop ? $"＄{game.SupplyPrice(item):N0}" : game.TrainingMine ? (item == Supply.Scanner ? "免費" : "未開放") : item == Supply.Insurance ? "自動" : "消耗品", rightStyle);
             if (GUI.Button(rect, GUIContent.none, GUIStyle.none)) { selectedSupply = i; supplyNote = ""; }
         }
-        GUI.Label(new Rect(x+14,y+300,w-28,46), GameManager.Products[selectedSupply].description, centerStyle);
+        GUI.Label(new Rect(x+14,y+300,w-28,46), game.TrainingMine && selectedSupply == (int)Supply.Scanner ?
+            "使用後顯示附近礦物方向及挖掘點，持續 30 秒" : GameManager.Products[selectedSupply].description, centerStyle);
         GUI.Label(new Rect(x+8,y+347,w-16,26), string.IsNullOrEmpty(supplyNote) ?
             "方向鍵選擇　Enter / A 確認　Esc / B 返回" : supplyNote, centerStyle);
         if (GUI.Button(new Rect(x+14,y+382,w/2-20,42), shop ? "購買一件" : "使用道具", buttonStyle))

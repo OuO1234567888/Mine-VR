@@ -16,6 +16,15 @@ public partial class Minable
         }
     }
     public int BuriedCount => buried.Count;
+    private Minable coveringRock;
+    private Vector3Int buriedCell;
+    public bool IsBuried => coveringRock != null && coveringRock.remainingVoxels.Contains(buriedCell + Vector3Int.up);
+    private void UnregisterDeposit()
+    {
+        if (coveringRock == null) return;
+        coveringRock.buried.Remove(buriedCell);
+        coveringRock = null;
+    }
 
     public static void BuryMinerals(LevelController level)
     {
@@ -100,6 +109,8 @@ public partial class Minable
             ore.transform.position = stone.CenterOf(cell);
             stone.remainingVoxels.Remove(cell);
             stone.buried.Add(cell, ore);
+            ore.coveringRock = stone;
+            ore.buriedCell = cell;
             ore.oreIndex = i;
             ore.visit = visit;
             ore.gameObject.SetActive(true);
@@ -147,7 +158,9 @@ public partial class Minable
         // The buried ore may have been destroyed by another system.
         if (ore == null) return;
 
+        ore.coveringRock = null;
         ore.gameObject.SetActive(true);
+        if (visit != null && GameManager.Instance.TrainingMine) visit.exposedSample = ore;
     }
 
     public static bool Blast(Vector3 origin)
@@ -172,7 +185,7 @@ public partial class Minable
                     if ((part.CenterOf(pair.Key) - origin).sqrMagnitude <= radius * radius)
                         buriedOres.Add(pair.Value);
             }
-            else if (part.gameObject.activeInHierarchy &&
+            else if (part.coveringRock == null && part.gameObject.activeInHierarchy &&
                      (part.transform.position - origin).sqrMagnitude <= radius * radius)
             {
                 regularTargets.Add(part);

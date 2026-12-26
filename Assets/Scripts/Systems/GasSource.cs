@@ -80,7 +80,7 @@ public class GasSource : MonoBehaviour
         if (!active.Contains(this))
             return;
 
-        GameManager.Instance.MarkValveSealed(ValveId);
+        if (!GameManager.Instance.TrySealValve(ValveId)) return;
         active.Remove(this);
         if (sealedEffect != null)
             Instantiate(sealedEffect, transform.position, Quaternion.identity);
@@ -89,11 +89,13 @@ public class GasSource : MonoBehaviour
         {
             var game = GameManager.Instance;
             int count = game.SealedCount;
-            string next = count < GameManager.RequiredValves ? $"再關閉 {GameManager.RequiredValves - count} 個閥門" :
+            string next = count < GameManager.RequiredValves ?
+                (game.NeedsOxygen ? "第二座有高壓毒氣，先使用氧氣瓶" : "趁氧氣防護有效，關閉第二座閥門") :
                 game.Debt > 0 ? "閥門任務完成，回大廳還清欠款" : "閥門任務完成";
             game.ShowMessage($"閥門 {Number} 已關閉（{count}/3）　{next}");
         }
 
         gameObject.SetActive(false);
+        GameManager.Instance.SaveRun();
     }
 }

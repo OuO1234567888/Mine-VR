@@ -633,6 +633,8 @@ public static class MineVRSetupTool
             gas = gasObject.AddComponent<GasSystem>();
             SerializedObject gasSo = new SerializedObject(gas);
             gasSo.FindProperty("requiredEquipmentLevel").intValue = index + 1;
+            gasSo.FindProperty("baseRate").floatValue = index == 3 ? 1.8f : index == 2 ? 2.2f : 1.1f;
+            gasSo.FindProperty("recoverRate").floatValue = index >= 2 ? 12.5f : 25f;
             gasSo.ApplyModifiedPropertiesWithoutUndo();
         }
 
