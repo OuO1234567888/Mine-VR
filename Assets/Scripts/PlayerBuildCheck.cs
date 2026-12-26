@@ -75,6 +75,68 @@ public sealed class PlayerBuildCheck : MonoBehaviour
         Destroy(pixels);
     }
 
+    private IEnumerator CheckValveControls()
+    {
+        var actor = PlayerUtil.GetPlayer().GetComponent<CharacterController>();
+        var keyboard = InputSystem.AddDevice<Keyboard>();
+        var pad = InputSystem.AddDevice<Gamepad>();
+        try
+        {
+            for (int i = 0; i < 3; ++i)
+            {
+                var valve = GasSource.Nearest(actor.transform.position);
+                if (valve == null) { failed = true; yield break; }
+                if (Preview)
+                {
+                    var direction = Vector3.ProjectOnPlane(valve.transform.position - actor.transform.position, Vector3.up);
+                    actor.GetComponent<PlayerController>().RestorePose(actor.transform.position, Quaternion.LookRotation(direction).eulerAngles.y, 6f);
+                    yield return Snapshot("Approach" + valve.Number);
+                }
+                for (int step = 0; step < 160; ++step)
+                {
+                    var delta = Vector3.ProjectOnPlane(valve.transform.position - actor.transform.position, Vector3.up);
+                    if (delta.magnitude < 1.65f) break;
+                    actor.Move(delta.normalized * .15f + Vector3.down * .05f);
+                    if (step % 4 == 3) yield return null;
+                }
+                float deadline = Time.realtimeSinceStartup + 1;
+                while (!valve.InReach && Time.realtimeSinceStartup < deadline) yield return null;
+                if (!valve.InReach)
+                {
+                    Debug.Log($"[PlayerCheck] Valve {valve.Number} unreachable at {actor.transform.position}");
+                    failed = true;
+                    yield break;
+                }
+                // Wait for a full Update (prompt) and LateUpdate (canvas) after trigger entry.
+                yield return null;
+                yield return null;
+                var hud = FindAnyObjectByType<GameplayHUD>();
+                var labels = hud.GetComponentsInChildren<TMPro.TMP_Text>();
+                bool prompt = Array.Exists(labels, label => label.text == Machine.Nearby.Prompt);
+                bool task = Array.Exists(labels, label => label.text == GameManager.Instance.CurrentLevel.GetObjectiveText());
+                Debug.Log($"[PlayerCheck] Valve {valve.Number} HUD prompt={prompt}, task={task}");
+                if (!prompt || !task) { failed = true; yield break; }
+                yield return Snapshot("Valve" + valve.Number);
+                bool usePad = i == 1;
+                if (usePad) InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.North));
+                else InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.E));
+                yield return null;
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                InputSystem.QueueStateEvent(pad, new GamepadState());
+                yield return null;
+                bool closed = !valve.gameObject.activeSelf && GameManager.Instance.SealedCount == i + 1;
+                Debug.Log($"[PlayerCheck] Valve {valve.Number} via {(usePad ? "Y" : "E")} closed={closed}, count={GameManager.Instance.SealedCount}");
+                if (!closed) { failed = true; yield break; }
+            }
+        }
+        finally
+        {
+            InputSystem.RemoveDevice(keyboard);
+            InputSystem.RemoveDevice(pad);
+            GameManager.Instance.Resume();
+        }
+    }
+
     private IEnumerator Start()
     {
         yield return null;
@@ -197,6 +259,7 @@ public sealed class PlayerBuildCheck : MonoBehaviour
                     game.CurrentLevel.Gas.RestoreSpread(35f);
                     yield return Snapshot("Mist");
                 }
+                yield return CheckValveControls();
                 var chunks = FindObjectsByType<Minable>();
                 int Count()
                 {
@@ -229,7 +292,7 @@ public sealed class PlayerBuildCheck : MonoBehaviour
                 while (!SceneManager.GetSceneByName("MainMenu").isLoaded) yield return null;
                 yield return null;
                 chunks = FindObjectsByType<Minable>();
-                if (Count() != remaining) failed = true;
+                if (Count() != remaining || GasSource.ActiveCount != 0 || game.SealedCount != 3) failed = true;
                 Debug.Log($"[PlayerCheck] Remaining after reload {Count()}/{remaining}");
                 if (Preview)
                 {

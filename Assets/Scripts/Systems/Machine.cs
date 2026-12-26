@@ -101,7 +101,7 @@ public class Machine : MonoBehaviour
                     return "按 E（手把 Y）開啟裝備製造機";
 
                 case MachineType.SealGasSource:
-                    return "按 E（手把 Y）關閉毒氣閥門";
+                    return $"按一下 E 或手把 Y 關閉毒氣閥門 {gasSource?.Number}";
 
                 case MachineType.Teleport:
                     string label = string.IsNullOrEmpty(targetLabel) ? targetScene : targetLabel;

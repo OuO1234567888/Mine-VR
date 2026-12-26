@@ -369,8 +369,11 @@ public class LevelController : MonoBehaviour
                 break;
 
             case LevelObjectiveType.PayOffDebt:
-                builder.Append("債務 $").Append(manager.Debt).Append("　關閉閥門 ")
-                    .Append(manager.SealedCount).Append("/3（至少 2）");
+                if (manager.SealedCount < GameManager.RequiredValves)
+                    builder.Append("關閉毒氣閥門　")
+                        .Append(manager.SealedCount).Append("/").Append(GameManager.RequiredValves);
+                else
+                    builder.Append("回大廳還款 $").Append(manager.Debt.ToString("N0"));
                 break;
         }
 

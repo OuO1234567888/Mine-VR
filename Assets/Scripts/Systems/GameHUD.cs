@@ -186,6 +186,8 @@ public partial class GameHUD : MonoBehaviour
         }
     }
 
+    public void BindHud(GameplayHUD hud) => teamHud = hud;
+
     /// <summary>目前啟用中的 GameplayHUD（隊友做的 Canvas），沒有就回傳 null。</summary>
     private GameplayHUD FindTeamHud()
     {

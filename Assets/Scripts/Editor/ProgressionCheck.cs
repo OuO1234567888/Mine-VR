@@ -179,6 +179,31 @@ public static class ProgressionCheck
         Check(JsonUtility.FromJson<Minable.Visit>(@"{""seed"":42}").layout == 0, "Batch 9 saves retain legacy shuffle");
     }
 
+    static IEnumerator WalkToValve(GasSource valve)
+    {
+        var actor = PlayerUtil.GetPlayer().GetComponent<CharacterController>();
+        var target = valve.transform.position;
+        Physics.SyncTransforms();
+        var floor = Physics.RaycastAll(target + Vector3.up * .25f, Vector3.down, .5f)
+            .Any(hit => hit.collider.GetComponent<Minable>() != null && Mathf.Abs(hit.point.y - target.y) < .1f);
+        Check(floor && valve.GetComponentInChildren<ValveWheel>() != null,
+            "Valve " + valve.Number + " handwheel is above the playable floor");
+        for (int i = 0; i < 150; i++)
+        {
+            var offset = Vector3.ProjectOnPlane(target - actor.transform.position, Vector3.up);
+            if (offset.magnitude < 1.65f) break;
+            actor.Move(offset.normalized * .15f + Vector3.down * .06f);
+            if (i % 6 == 5) yield return null;
+        }
+        float timeout = Time.time + .45f;
+        while (!valve.InReach && Time.time < timeout) yield return null;
+        Debug.Log($"[Valve] {valve.name} at {target} player={actor.transform.position} nearby={Machine.Nearby}");
+        Check(valve.InReach && Machine.Nearby.Prompt.Contains("手把 Y") &&
+            GasSource.Nearest(actor.transform.position) == valve, "Walk to valve " + valve.Number + " and see interaction keys");
+        Machine.Nearby.Interact();
+        Check(!valve.gameObject.activeSelf, "Close valve " + valve.Number + " through the nearby machine");
+    }
+
     static IEnumerator Play()
     {
         while (!Ready("MainMenu")) yield return null;
@@ -440,7 +465,8 @@ public static class ProgressionCheck
         Check(nearestValve != null && UnityEngine.Object.FindObjectsByType<GasSource>().All(v =>
             (v.transform.position - origin).sqrMagnitude >= (nearestValve.transform.position - origin).sqrMagnitude),
             "Guide points at the closest live valve");
-        nearestValve.Seal();
+        var walk = WalkToValve(nearestValve);
+        while (walk.MoveNext()) yield return null;
         Check(GasSource.Nearest(origin) != nearestValve, "Guide skips a sealed valve");
         Check(gas.SecondsRemaining > before && before > 0, "Valve extends gas countdown");
         Portal("Lobby").Interact();
@@ -501,7 +527,10 @@ public static class ProgressionCheck
         Check(game.EventCount == events && game.OreUntilEvent == nextEvent && game.SalesRevenue == 30_000 &&
               game.Knockouts == 1 && game.OreLost == 1, "Journal restored without reroll or payout");
         foreach (var source in UnityEngine.Object.FindObjectsByType<GasSource>())
-            source.Seal();
+        {
+            walk = WalkToValve(source);
+            while (walk.MoveNext()) yield return null;
+        }
         Check(GasSource.ActiveCount == 0 && GasSource.Nearest(origin) == null, "Valves sealed and guide hidden");
         Portal("Lobby").Interact();
         while (!Ready("Lobby")) yield return null;

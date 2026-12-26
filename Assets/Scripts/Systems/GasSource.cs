@@ -25,6 +25,17 @@ public class GasSource : MonoBehaviour
         }
     }
 
+    private string number;
+    public string Number => number ??= name.Substring(name.LastIndexOf(' ') + 1);
+    public bool InReach => Machine.Nearby != null && Machine.Nearby.gameObject == gameObject;
+
+    private void Start()
+    {
+        var post = GetComponentInChildren<MeshFilter>();
+        if (post != null && post.sharedMesh != null && post.name == "外觀（可替換）")
+            ValveWheel.Attach(post, transform);
+    }
+
     public static GasSource Nearest(Vector3 position)
     {
         GasSource nearest = null;
@@ -32,6 +43,7 @@ public class GasSource : MonoBehaviour
         foreach (var source in active)
         {
             if (source == null || !source.isActiveAndEnabled) continue;
+            if (source.InReach) return source;
             float distance = (source.transform.position - position).sqrMagnitude;
             if (distance >= best) continue;
             nearest = source;
@@ -74,7 +86,13 @@ public class GasSource : MonoBehaviour
             Instantiate(sealedEffect, transform.position, Quaternion.identity);
 
         if (GameManager.Instance != null)
-            GameManager.Instance.ShowMessage("毒氣源頭已封住！");
+        {
+            var game = GameManager.Instance;
+            int count = game.SealedCount;
+            string next = count < GameManager.RequiredValves ? $"再關閉 {GameManager.RequiredValves - count} 個閥門" :
+                game.Debt > 0 ? "閥門任務完成，回大廳還清欠款" : "閥門任務完成";
+            game.ShowMessage($"閥門 {Number} 已關閉（{count}/3）　{next}");
+        }
 
         gameObject.SetActive(false);
     }

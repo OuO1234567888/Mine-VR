@@ -56,6 +56,8 @@ public sealed class GameplayHUD : MonoBehaviour
         SetPoisonNormalized(0f);
         hintPanel.SetActive(false);
         gameObject.SetActive(true);
+        // Bind on scene entry so the first frame already uses the current task.
+        GameManager.Instance.GetComponent<GameHUD>()?.BindHud(this);
     }
 
     private void LateUpdate()
@@ -63,6 +65,8 @@ public sealed class GameplayHUD : MonoBehaviour
         Camera view = Camera.main;
         bool stereo = view != null && view.stereoEnabled;
         RenderMode mode = stereo ? RenderMode.ScreenSpaceCamera : RenderMode.ScreenSpaceOverlay;
+        if (PlayerBuildCheck.IsTest && view != null && view.targetTexture != null)
+            mode = RenderMode.ScreenSpaceCamera;
         if (hudCanvas.renderMode != mode)
             hudCanvas.renderMode = mode;
         if (stereo && hudCanvas.worldCamera != view)
@@ -77,6 +81,7 @@ public sealed class GameplayHUD : MonoBehaviour
 
         bool hasPlayer = player != null && player.isActiveAndEnabled;
         bool playing = GameManager.Instance.State == GameState.Playing && !GameHUD.SupplyInput && !ShopUI.ConsumesInput;
+        UpdateValveMarker(playing && hasPlayer && PlaySettings.Guide ? view : null);
         bool canAim = playing && (!hasPlayer || stereo || Cursor.lockState == CursorLockMode.Locked);
         bool onOre = hasPlayer && player.IsAimingAtOre;
         crosshair.enabled = canAim;
@@ -89,7 +94,9 @@ public sealed class GameplayHUD : MonoBehaviour
         if (hasPlayer && player.IsMining)
             miningHintUsed = true;
 
-        bool offerMiningHint = canAim && onOre && !player.IsMining && string.IsNullOrEmpty(interactionHint);
+        bool valveTask = GameManager.Instance.CurrentLevel != null && GameManager.Instance.CurrentLevel.IsFinalDebtLevel &&
+            GameManager.Instance.SealedCount < GameManager.RequiredValves;
+        bool offerMiningHint = canAim && !valveTask && onOre && !player.IsMining && string.IsNullOrEmpty(interactionHint);
         if (!offerMiningHint)
             miningHintUntil = 0f;
         else if (!miningHintUsed)
@@ -99,7 +106,8 @@ public sealed class GameplayHUD : MonoBehaviour
         }
 
         string message = interactionHint;
-        if (!canAim)
+        // Machine input uses E / Y directly, even without cursor capture.
+        if (!canAim && Machine.Nearby == null)
             message = "按挖掘鍵繼續遊戲";
         else if (offerMiningHint && Time.unscaledTime < miningHintUntil)
             message = "按住挖掘鍵採礦";
@@ -109,6 +117,73 @@ public sealed class GameplayHUD : MonoBehaviour
             hintPanel.SetActive(showHint);
         if (showHint && hint.text != message)
             hint.text = message;
+    }
+
+    private RectTransform marker;
+    private TMP_Text valveLabel;
+    private Image stripe;
+    private (GasSource target, int direction, int distance, bool nearby, bool optional) lastMarker;
+
+    private void UpdateValveMarker(Camera view)
+    {
+        var target = view != null && GasSource.ActiveCount > 0 ? GasSource.Nearest(player.transform.position) : null;
+        if (target == null)
+        {
+            if (marker != null && marker.gameObject.activeSelf) marker.gameObject.SetActive(false);
+            return;
+        }
+        if (marker == null)
+        {
+            var panel = new GameObject("閥門定位", typeof(RectTransform), typeof(Image));
+            marker = (RectTransform)panel.transform;
+            marker.SetParent(hudCanvas.transform, false);
+            marker.sizeDelta = new Vector2(274, 74);
+            panel.GetComponent<Image>().color = new Color(.035f, .055f, .075f, .94f);
+            panel.GetComponent<Image>().raycastTarget = false;
+            stripe = new GameObject("狀態", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            stripe.rectTransform.SetParent(marker, false);
+            stripe.rectTransform.anchorMin = new Vector2(0, 0);
+            stripe.rectTransform.anchorMax = new Vector2(1, 0);
+            stripe.rectTransform.anchoredPosition = new Vector2(0, 2);
+            stripe.rectTransform.sizeDelta = new Vector2(0, 4);
+            stripe.raycastTarget = false;
+            valveLabel = Instantiate(objective, marker);
+            var rect = valveLabel.rectTransform;
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = new Vector2(6, 6);
+            rect.offsetMax = new Vector2(-6, -3);
+            valveLabel.margin = Vector4.zero;
+            valveLabel.alignment = TextAlignmentOptions.Center;
+            valveLabel.enableAutoSizing = true;
+            valveLabel.fontSizeMin = 17;
+            valveLabel.fontSizeMax = 23;
+            valveLabel.raycastTarget = false;
+        }
+        if (!marker.gameObject.activeSelf) marker.gameObject.SetActive(true);
+
+        Vector3 offset = target.transform.position - player.transform.position;
+        offset.y = 0;
+        var point = view.WorldToViewportPoint(target.transform.position + Vector3.up * 2.65f);
+        int side = point.z > 0 && point.x > .10f && point.x < .90f ? 0 :
+            (Vector3.Dot(view.transform.right, offset) < 0 ? -1 : 1);
+        // Directly behind the player, either turn works.
+        if (side != 0 && Vector3.Dot(view.transform.forward, offset.normalized) < -.9f) side = 2;
+        bool reachable = target.InReach;
+        bool optional = GameManager.Instance.SealedCount >= GameManager.RequiredValves;
+        int meters = Mathf.RoundToInt(offset.magnitude);
+        Vector2 anchor = reachable || side == 2 ? new Vector2(.5f, .73f) :
+            new Vector2(side < 0 ? .14f : side > 0 ? .86f : Mathf.Clamp(point.x, .14f, .86f),
+                side != 0 ? .78f : Mathf.Clamp(point.y, .65f, .78f));
+        marker.anchorMin = marker.anchorMax = anchor;
+        marker.anchoredPosition = Vector2.zero;
+        var state = (target, side, meters, reachable, optional);
+        if (lastMarker == state) return;
+        lastMarker = state;
+        valveLabel.color = stripe.color = reachable ? new Color(.45f, 1f, .73f) : new Color(1f, .79f, .38f);
+        string title = (optional ? "額外閥門 " : "毒氣閥門 ") + target.Number;
+        string turn = side == 2 ? "在身後，請轉身" : side < 0 ? "← 向左轉" : side > 0 ? "向右轉 →" : "靠近橘色手輪";
+        valveLabel.text = reachable ? $"{title}　可操作\n按一下 E 或手把 Y 關閉" : $"{title}　{meters} m\n{turn}";
     }
 
     // A normalized exposure value: 0 is clear and 1 is the lethal threshold.

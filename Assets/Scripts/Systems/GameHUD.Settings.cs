@@ -144,8 +144,10 @@ public partial class GameHUD
             if (valve != null)
             {
                 bool optional = GameManager.Instance.SealedCount >= GameManager.RequiredValves;
-                Line(RouteLine(explorer.transform, valve.transform, optional ? "額外閥門" : "毒氣閥門"),
-                    optional ? new Color(.45f,.87f,.72f) : new Color(1f,.72f,.31f));
+                var accent = optional ? new Color(.45f,.87f,.72f) : new Color(1f,.72f,.31f);
+                string label = (optional ? "額外閥門 " : "毒氣閥門 ") + valve.Number;
+                Line(valve.InReach ? "按 E 或手把 Y 關閉閥門" :
+                    RouteLine(explorer.transform, valve.transform, label), accent);
             }
         }
         string prospect = Prospect(level);

@@ -586,13 +586,19 @@ public static class MineVRSetupTool
         GameObject levels = NewChild(root.transform, "關卡", Vector3.zero);
         LevelController controller = CreateLevel(levels.transform, index, start, ores, false);
 
-        // 第 4 關：毒氣閥門，擺在玩家前方一排
+        // 第 4 關：對應大礦坑內圈岩面，避開出口與外牆。
         if (index == 3)
         {
             GameObject sources = NewChild(controller.transform, "毒氣源頭", start);
             for (int i = 0; i < 3; i++)
             {
-                Vector3 position = start + forward * (16f + i * 4f) + right * ((i - 1) * 9f);
+                Vector3 offset = i switch
+                {
+                    0 => forward * 4f - right * 6.5f,
+                    1 => forward * 4f + right * 6.5f,
+                    _ => -forward * 7f + right * .5f
+                };
+                Vector3 position = start + offset - Vector3.up * 1.05f;
                 CreateGasValve(sources.transform, "毒氣源頭 " + (i + 1), position);
             }
         }
