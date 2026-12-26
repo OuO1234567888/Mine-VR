@@ -187,11 +187,15 @@ public partial class Minable
             if (target != null && target.gameObject.activeInHierarchy)
                 target.Hit(target.maxHealth, target.transform.position, Vector3.up);
 
+        bool hitBuriedOre = false;
         foreach (var ore in buriedOres)
-            if (ore != null && ore.gameObject.activeInHierarchy)
-                ore.Hit(ore.maxHealth, ore.transform.position, Vector3.up);
+        {
+            if (ore == null || !ore.gameObject.activeInHierarchy) continue;
+            ore.Hit(ore.maxHealth, ore.transform.position, Vector3.up);
+            hitBuriedOre = true;
+        }
 
-        return voxelTargets.Count > 0 || regularTargets.Count > 0;
+        return voxelTargets.Count > 0 || regularTargets.Count > 0 || hitBuriedOre;
     }
 
     public bool ClosestCover(Vector3 origin, OreData wanted, ref float best, ref Vector3 point, ref int layers,
@@ -202,6 +206,7 @@ public partial class Minable
         var toWorld = transform.localToWorldMatrix;
         foreach (var pair in buried)
         {
+            if (pair.Value == null) continue;
             if (wanted != null && pair.Value.Mineral != wanted) continue;
             if (rareOnly && !pair.Value.Mineral.ScannerTarget) continue;
             int depth = remainingVoxels.Contains(pair.Key + 2 * Vector3Int.up) ? 2 : 1;
