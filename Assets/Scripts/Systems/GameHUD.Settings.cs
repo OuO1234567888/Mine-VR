@@ -137,7 +137,16 @@ public partial class GameHUD
             Line($"大廳入口　{heading}　{distance:0} m", new Color(.78f,.56f,1f));
         }
         string prospect = Prospect(level);
-        if (prospect != null) Line(prospect, new Color(1f, .75f, .22f));
+        if (prospect != null)
+        {
+            Color signal = coverLayers == 2 ? Color.cyan : new Color(1f, .75f, .22f);
+            Line(prospect, signal);
+            if (level.LevelIndex > 1)
+            {
+                string zone = level.LevelIndex == 2 ? "淺層短脈" : level.LevelIndex == 3 ? "金礦帶" : "外圍深脈";
+                Line($"{zone}　覆岩 {coverLayers} 層", signal);
+            }
+        }
         var game = GameManager.Instance;
         if (game.RushSeconds > 0) Line($"採礦加速  {Mathf.CeilToInt(game.RushSeconds)} 秒", Color.yellow);
         if (game.BreezeSeconds > 0) Line($"通風減毒  {Mathf.CeilToInt(game.BreezeSeconds)} 秒", Color.cyan);

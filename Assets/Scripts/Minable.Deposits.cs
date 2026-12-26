@@ -72,11 +72,26 @@ public partial class Minable
         // Unity object discovery and hash iteration order can change across launches.
         sites.Sort((a,b) => CompareCell(a.cell, b.cell));
         ores.Sort((a,b) => a.transform.GetSiblingIndex().CompareTo(b.transform.GetSiblingIndex()));
+        Vector3Int[] plan = null;
+        if (visit.layout == 1 && level.LevelIndex > 1)
+        {
+            var deep = new HashSet<Vector3Int>();
+            foreach (var site in sites)
+                if (site.stone.remainingVoxels.Contains(site.cell + Vector3Int.down)) deep.Add(site.cell);
+            plan = PlanVeins(level.LevelIndex, visit.seed, sites.ConvertAll(s => s.cell), deep,
+                ores.ConvertAll(o => o.Mineral.name).ToArray());
+        }
         for (int i = 0; i < ores.Count; i++)
         {
-            int pick = random.Next(i, sites.Count);
-            (sites[i], sites[pick]) = (sites[pick], sites[i]);
-            var (stone, cell) = sites[i];
+            Vector3Int cell;
+            if (plan == null)
+            {
+                int pick = random.Next(i, sites.Count);
+                (sites[i], sites[pick]) = (sites[pick], sites[i]);
+                cell = sites[i].cell;
+            }
+            else cell = plan[i];
+            var stone = chunks[new Vector2Int(Mathf.FloorToInt(cell.x / 8f), Mathf.FloorToInt(cell.z / 8f))];
             var ore = ores[i];
             ore.gameObject.SetActive(false);
             ore.transform.position = stone.CenterOf(cell);
@@ -123,7 +138,7 @@ public partial class Minable
         ore.gameObject.SetActive(true);
     }
 
-    public bool ClosestCover(Vector3 origin, OreData wanted, ref float best, ref Vector3 point)
+    public bool ClosestCover(Vector3 origin, OreData wanted, ref float best, ref Vector3 point, ref int layers)
     {
         bool found = false;
         if (buried.Count == 0) return false;
@@ -131,9 +146,11 @@ public partial class Minable
         foreach (var pair in buried)
         {
             if (wanted != null && pair.Value.Mineral != wanted) continue;
-            Vector3 cover = toWorld.MultiplyPoint3x4(((Vector3)pair.Key + new Vector3(.5f, 1.5f, .5f)) * voxelSize);
+            int depth = remainingVoxels.Contains(pair.Key + 2 * Vector3Int.up) ? 2 : 1;
+            Vector3 cover = toWorld.MultiplyPoint3x4(((Vector3)pair.Key + new Vector3(.5f, depth + .5f, .5f)) * voxelSize);
             float distance = (cover - origin).sqrMagnitude;
             if (distance >= best) continue;
+            layers = depth;
             point = cover;
             best = distance;
             found = true;

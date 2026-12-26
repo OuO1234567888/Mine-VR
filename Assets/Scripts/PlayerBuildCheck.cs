@@ -58,13 +58,15 @@ public sealed class PlayerBuildCheck : MonoBehaviour
                 float best = float.PositiveInfinity;
                 Vector3 point = default;
                 Minable stone = null;
+                int layers = 0;
                 foreach (var part in FindObjectsByType<Minable>())
-                    if (part.ClosestCover(Vector3.zero, null, ref best, ref point)) stone = part;
+                    if (part.ClosestCover(Vector3.zero, null, ref best, ref point, ref layers)) stone = part;
                 if (stone == null) failed = true;
                 else
                 {
                     int before = stone.BuriedCount;
-                    stone.Hit(5, point, Vector3.up);
+                    for (int layer = 0; layer < layers; layer++)
+                        stone.Hit(5, point + layer * Vector3.down, Vector3.up);
                     if (stone.BuriedCount != before - 1 || stone.GetComponent<MeshCollider>().sharedMesh == null)
                         failed = true;
                 }

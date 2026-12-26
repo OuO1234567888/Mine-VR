@@ -11,6 +11,29 @@ public partial class Minable
     public class Visit
     {
         public int seed;
+        // Missing in batch 9 saves. Zero preserves the original one-layer shuffle.
+        public int layout;
+
+        // Short-lived direction hint, never written into the save.
+        [System.NonSerialized] private Vector3 signal;
+        [System.NonSerialized] private OreData signalOre;
+        [System.NonSerialized] private float signalUntil;
+
+        public void Trace(Vector3 point, OreData ore)
+        {
+            if (layout != 1) return;
+            signal = point;
+            signalOre = ore;
+            signalUntil = Time.time + 8f;
+        }
+
+        public bool Follow(Vector3 player, OreData target, out Vector3 origin, out OreData ore)
+        {
+            origin = signal;
+            ore = signalOre;
+            return Time.time < signalUntil && signalOre != null && (target == null || target == signalOre) &&
+                (signal - player).sqrMagnitude < 36f;
+        }
         public List<StoneEdit> stones = new();
         public List<OreEdit> ores = new();
         public void RecordStone(Vector3Int cell, int hp)

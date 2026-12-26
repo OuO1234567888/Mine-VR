@@ -86,12 +86,32 @@ public static class ProgressionCheck
         Check(hidden == count && !parts.Any(p => p.Mineral != null), $"Covered deposits {hidden}/{count}");
         var inactive = UnityEngine.Object.FindObjectsByType<Minable>(FindObjectsInactive.Include);
         Check(inactive.Count(p => p.Mineral == gold && !p.gameObject.activeSelf) == goldCount, "Hidden gold " + goldCount);
+        int index = GameManager.Instance.CurrentLevel.LevelIndex;
+        var map = inactive.Where(p => p.Mineral != null && !p.gameObject.activeSelf)
+            .ToDictionary(p => Vector3Int.FloorToInt(p.transform.localPosition), p => p.Mineral);
+        Check(map.Keys.Select(c => (c.x, c.z)).Distinct().Count() == count, "One ore per shaft");
+        int adjacent = map.Count(pair => new[] { Vector3Int.forward, Vector3Int.back, Vector3Int.left, Vector3Int.right }
+            .Any(dir => Enumerable.Range(-1, 3).Any(y =>
+                map.TryGetValue(pair.Key + dir + y * Vector3Int.up, out var ore) && ore == pair.Value)));
+        if (index > 1) Check(adjacent >= count * .8f, $"Connected ore {adjacent}/{count}");
         var point = Vector3.zero;
+        int layers = 0;
         float best = float.PositiveInfinity;
         Minable chunk = null;
         foreach (var part in parts)
-            if (part.ClosestCover(Vector3.zero, gold, ref best, ref point)) chunk = part;
-        Check(chunk != null, "Prospector finds gold");
+            if (part.ClosestCover(Vector3.zero, gold, ref best, ref point, ref layers)) chunk = part;
+        Check(chunk != null && (index == 4 ? layers == 2 : index == 3 || layers == 1), "Gold depth and prospector");
+        if (layers == 2)
+        {
+            chunk.Hit(5, point, Vector3.up);
+            Check(parts.Sum(p => p.BuriedCount) == count, "First layer does not reveal deep ore");
+            best = float.PositiveInfinity;
+            var origin = point + Vector3.down;
+            Check(GameManager.Instance.CurrentLevel.Visit.Follow(point, gold, out var signal, out var sampleOre) &&
+                  signal == origin && sampleOre == gold, "Second cover keeps the current vein signal");
+            Check(chunk.ClosestCover(origin, gold, ref best, ref point, ref layers) && layers == 1 && best < .001f,
+                "Prospector moves to second layer");
+        }
         chunk.Hit(1, point, Vector3.up);
         Check(Entries(chunk) == 1 && chunk.MiningProgress > 0 && chunk.MiningProgress < 1, "Partial damage shows progress");
         chunk.StopMining();
@@ -111,6 +131,13 @@ public static class ProgressionCheck
             var local = (Vector3)cells.GetArrayElementAtIndex(i).vector3IntValue + Vector3.one * .5f;
             var target = chunk.transform.TransformPoint(local);
             if ((target - point).sqrMagnitude < 2f) continue;
+            // Do not expose a second ore while testing mesh reuse.
+            var probe = target;
+            float range = .01f;
+            int depth = 0;
+            if (chunk.ClosestCover(target, null, ref range, ref probe, ref depth)) continue;
+            if (chunk.ClosestCover(target + Vector3.up, null, ref range, ref probe, ref depth)) continue;
+            if (chunk.ClosestCover(target + 2 * Vector3.up, null, ref range, ref probe, ref depth)) continue;
             chunk.Hit(5, target);
             Check(mesh == filter.sharedMesh && mesh == collider.sharedMesh && mesh.vertexCount < vertices,
                 "Second break reuses chunk mesh and updates collider");
@@ -118,6 +145,29 @@ public static class ProgressionCheck
         }
         throw new Exception("No second stone to test");
 
+    }
+
+    static void CheckVeins()
+    {
+        var grid = new System.Collections.Generic.List<Vector3Int>();
+        for (int x = -20; x <= 20; x++)
+            for (int z = -5; z <= 5; z++) grid.Add(new Vector3Int(x, 0, z));
+        var deep = new System.Collections.Generic.HashSet<Vector3Int>(grid);
+        var types = Enumerable.Repeat("gold", 15).Concat(Enumerable.Repeat("coal", 40)).ToArray();
+        var previous = Minable.PlanVeins(3, 0, grid, deep, types);
+        bool valid = true;
+        for (int seed = 1; seed <= 64; seed++)
+        {
+            var plan = Minable.PlanVeins(3, seed, grid, deep, types);
+            valid &= !plan.SequenceEqual(previous) && plan.SequenceEqual(Minable.PlanVeins(3, seed, grid, deep, types)) &&
+                plan.Take(5).All(c => c.y == 0) && plan.Skip(5).Take(10).All(c => c.y == -1) &&
+                plan.Skip(15).All(c => c.y == 0) && plan.Select(c => (c.x,c.z)).Distinct().Count() == types.Length;
+            previous = plan;
+        }
+        Check(valid, "64 seeds: stable replay, varied veins, five shallow gold, ten deep gold");
+        deep.Clear();
+        Check(Minable.PlanVeins(4, 1, grid, deep, types).All(c => c.y == 0), "Thin floor falls back to one cover");
+        Check(JsonUtility.FromJson<Minable.Visit>(@"{""seed"":42}").layout == 0, "Batch 9 saves retain legacy shuffle");
     }
 
     static IEnumerator Play()
@@ -129,6 +179,8 @@ public static class ProgressionCheck
         var gold = AssetDatabase.LoadAssetAtPath<OreData>("Assets/DataAsset/gold.asset");
         Check(game.Debt == 6000 && game.NextUpgradeCost == 180 && gold.SellPrice == 140, "Economy defaults");
         CheckBurial(8, gold, 1);
+        Check(Portal("Lobby").Prompt.Contains("先收集"), "Tutorial collection gate retained");
+        CheckVeins();
         var display = UnityEngine.Object.FindAnyObjectByType<GameplayHUD>();
         void RefreshCounters()
         {
@@ -349,7 +401,7 @@ public static class ProgressionCheck
         miner.RestorePose(pose, 133f, 19f);
         game.CurrentLevel.Gas.AddGas(.55f);
         game.CurrentLevel.Gas.RestoreSpread(17);
-        Check(visit.ores.Count == 1 && visit.ores[0].dropped && visit.stones.Count == 2, "Terrain and loose ore captured");
+        Check(visit.ores.Count == 1 && visit.ores[0].dropped && visit.layout == 1 && visit.stones.Count == 3, "Terrain and loose ore captured");
         Check(game.SaveRun() && GameManager.HasSave, "Write save");
         game.ResetRun();
         SceneManager.LoadScene("MainMenu");
@@ -462,6 +514,25 @@ public static class ProgressionCheck
 
         string early = @"{""version"":2,""scene"":""Level3"",""lastMine"":""Level3"",""money"":4500,""debt"":4500,
             ""equipment"":3,""highest"":4,""completed"":[1,2,3],""valves"":[],""inventory"":[],""journal"":{}}";
+        string legacy = early.Replace(@"""version"":2", @"""version"":3,""originalDebt"":4500,
+            ""visit"":{""seed"":12345,""stones"":[],""ores"":[]}");
+        System.IO.File.WriteAllText(path, legacy);
+        Check(game.TryContinue(out string oldMine), "Read batch 9 mine without layout field");
+        SceneManager.LoadScene(oldMine);
+        while (!Ready("Level3")) yield return null;
+        yield return null;
+        var oldChunks = UnityEngine.Object.FindObjectsByType<Minable>();
+        int oldLayers = 0;
+        float nearest = float.PositiveInfinity;
+        Vector3 oldCover = default;
+        foreach (var part in oldChunks)
+            part.ClosestCover(Vector3.zero, gold, ref nearest, ref oldCover, ref oldLayers);
+        Check(game.CurrentLevel.Visit.layout == 0 && game.CurrentLevel.Visit.seed == 12345 &&
+              oldChunks.Sum(p => p.BuriedCount) == 500 && oldLayers == 1,
+              "Legacy Level3 retains seed, quantity and shallow gold");
+        game.ResetRun();
+        SceneManager.LoadScene("MainMenu");
+        while (!Ready("MainMenu")) yield return null;
         System.IO.File.WriteAllText(path + ".bak", early);
         System.IO.File.WriteAllText(path, "{}");
         Check(game.TryContinue(out _) && game.Debt == 4500, "Fallback to v2 backup without raising debt");

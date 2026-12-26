@@ -63,7 +63,11 @@ public class OrePickup : MonoBehaviour
             return;
         }
 
-        if (distance <= magnetRadius)
+        // Pull a drop up a narrow shaft without requiring a three-block jump back out.
+        Vector3 offset = target - transform.position;
+        bool aboveShaft = offset.y > 0 && offset.y <= 4f &&
+            offset.x * offset.x + offset.z * offset.z <= 1.5f * 1.5f;
+        if (distance <= magnetRadius || aboveShaft)
         {
             Rigidbody body = GetComponent<Rigidbody>();
             if (body != null && !body.isKinematic)

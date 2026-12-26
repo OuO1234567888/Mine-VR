@@ -39,7 +39,7 @@ public partial class GameManager
     private SaveData pendingRestore;
     public Minable.Visit VisitFor(string scene) =>
         pendingRestore?.scene == scene && pendingRestore.visit != null
-            ? pendingRestore.visit : new Minable.Visit { seed = UnityEngine.Random.Range(1, int.MaxValue) };
+            ? pendingRestore.visit : new Minable.Visit { layout = 1, seed = UnityEngine.Random.Range(1, int.MaxValue) };
 
     private bool runActive;
     private float nextSave;

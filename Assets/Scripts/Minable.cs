@@ -262,6 +262,8 @@ public partial class Minable : MonoBehaviour
     private void BreakVoxel(Vector3Int voxel)
     {
         CancelInvoke(nameof(StopMining));
+        if (visit != null && buried.TryGetValue(voxel + 2 * Vector3Int.down, out var deeper))
+            visit.Trace(CenterOf(voxel + Vector3Int.down), deeper.Mineral);
         Reveal(voxel);
         remainingVoxels.Remove(voxel);
         voxelHealth.Remove(voxel);
@@ -474,6 +476,7 @@ public partial class Minable : MonoBehaviour
     private void Break()
     {
         StopMining();
+        visit?.Trace(transform.position, Mineral);
         PlayBreakSound(transform.position);
         if (breakParticlePrefab != null)
             Instantiate(breakParticlePrefab, transform.position, Quaternion.identity);

@@ -7,6 +7,7 @@ public partial class GameHUD
     private float nextScan;
     private bool hasCover;
     private Vector3 cover;
+    private int coverLayers;
     private OreData wanted;
 
     private void DrawJournal(GameManager game)
@@ -53,10 +54,18 @@ public partial class GameHUD
         {
             nextScan = Time.unscaledTime + .25f;
             wanted = level.ProspectTarget;
-            float best = float.PositiveInfinity;
-            hasCover = false;
-            foreach (var chunk in deposits)
-                if (chunk != null && chunk.ClosestCover(pos, wanted, ref best, ref cover)) hasCover = true;
+            bool Scan(Vector3 origin, OreData ore, float best)
+            {
+                bool found = false;
+                foreach (var chunk in deposits)
+                    if (chunk != null && chunk.ClosestCover(origin, ore, ref best, ref cover, ref coverLayers)) found = true;
+                return found;
+            }
+            OreData mineral = null;
+            hasCover = level.LevelIndex > 1 && level.Visit != null &&
+                level.Visit.Follow(pos, wanted, out var signal, out mineral) && Scan(signal, mineral, 12f);
+            if (hasCover) wanted = mineral;
+            else hasCover = Scan(pos, wanted, float.PositiveInfinity);
         }
         if (!hasCover) return null;
         Vector3 offset = cover - pos;
@@ -70,10 +79,10 @@ public partial class GameHUD
             {
                 float x = p.x / uiScale, y = VH - p.y / uiScale;
                 Fill(new Rect(x - 6, y - 6, 12, 12), Color.black);
-                Fill(new Rect(x - 4, y - 4, 8, 8), new Color(1f, .75f, .22f));
+                Fill(new Rect(x - 4, y - 4, 8, 8), coverLayers == 2 ? Color.cyan : new Color(1f, .75f, .22f));
             }
         }
-        string direction = offset.magnitude < 1 ? "向下挖" : Bearing(angle);
+        string direction = offset.magnitude < 1 ? $"向下挖 {coverLayers} 層" : Bearing(angle);
         return $"{label}　{direction}　{offset.magnitude:0.0} m";
     }
 }
