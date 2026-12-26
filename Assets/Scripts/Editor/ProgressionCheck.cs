@@ -186,7 +186,7 @@ public static class ProgressionCheck
         while (!Ready("Tutorial")) yield return null;
         var game = GameManager.Instance;
         var gold = AssetDatabase.LoadAssetAtPath<OreData>("Assets/DataAsset/gold.asset");
-        Check(game.Debt == 6000 && game.NextUpgradeCost == 180 && gold.SellPrice == 140, "Economy defaults");
+        Check(game.Debt == 1_000_000 && game.NextUpgradeCost == 15_000 && gold.SellPrice == 10_000, "Economy defaults");
         CheckBurial(8, gold, 1);
         Check(Portal("Lobby").Prompt.Contains("先收集"), "Tutorial collection gate retained");
         CheckVeins();
@@ -322,7 +322,10 @@ public static class ProgressionCheck
         while (!Ready("Lobby")) yield return null;
         var recipes = UnityEngine.Object.FindObjectsByType<Machine>()
             .Select(m => new SerializedObject(m).FindProperty("recipes")).Single(r => r.arraySize > 0);
-        int[] prices = { 180, 420, 800, 1400 };
+        Check(ores.Where(ore => ore.ScannerTarget).Select(ore => ore.name).OrderBy(name => name)
+            .SequenceEqual(new[] { "daimond", "emerald", "gold" }), "Scanner targets only rare ore");
+        int[] prices = { 15_000, 40_000, 95_000, 170_000 };
+        int[] materialValues = { 10_400, 28_000, 67_000, 115_000 };
         for (int i = 0; i < 4; i++)
         {
             var costs = recipes.GetArrayElementAtIndex(i).FindPropertyRelative("ores");
@@ -333,12 +336,12 @@ public static class ProgressionCheck
                 var ore = (OreData)cost.FindPropertyRelative("ore").objectReferenceValue;
                 value += ore.SellPrice * cost.FindPropertyRelative("amount").intValue;
             }
-            Check(value > 0 && value < prices[i], $"Craft Lv.{i + 2} saves ${prices[i] - value}");
+            Check(value == materialValues[i] && value * 100 >= prices[i] * 65 && value * 100 <= prices[i] * 75, $"Craft Lv.{i + 2} saves ${prices[i] - value}");
         }
         Check(Portal("Level1").Prompt.Contains("尚未解鎖"), "Level1 locked before sale");
         Check(game.SellAllOre() == gold.SellPrice * 3, "Guide price matches sale");
         yield return null;
-        Check(game.RunGoalCount == 1 && game.SalesRevenue == 420, "First sale achievement and revenue");
+        Check(game.RunGoalCount == 1 && game.SalesRevenue == 30_000, "First sale achievement and revenue");
         Check(game.TutorialCompleted && game.State == GameState.Paused, "Tutorial results");
         UnityEngine.Object.FindAnyObjectByType<TutorialCompleteUI>().ContinueGame();
         Check(Portal("@last").Prompt.Contains("已封閉"), "Tutorial return sealed");
@@ -360,7 +363,7 @@ public static class ProgressionCheck
         Check(Portal("Lobby").IsLobbyExit, "Level1 exit guidance");
         Portal("Lobby").Interact();
         while (!Ready("Lobby")) yield return null;
-        game.AddMoney(2000);
+        game.AddMoney(55_000);
         Check(game.TryUpgradeEquipment(), "Buy Lv.2");
         yield return null;
         Check(Portal("Level2").Prompt.Contains("尚未解鎖"), "Lv.2 insufficient");
@@ -455,7 +458,7 @@ public static class ProgressionCheck
         Check(game.Money == savedMoney && game.Inventory.Count(gold) == 7 && game.DeliveredCount(3) == 5 &&
               game.EquipmentLevel == 3 && game.HasCompletedLevel(3) && GasSource.ActiveCount == 2,
               "Menu restores inventory, progress and valves");
-        Check(game.EventCount == events && game.OreUntilEvent == nextEvent && game.SalesRevenue == 420 &&
+        Check(game.EventCount == events && game.OreUntilEvent == nextEvent && game.SalesRevenue == 30_000 &&
               game.Knockouts == 1 && game.OreLost == 1, "Journal restored without reroll or payout");
         foreach (var source in UnityEngine.Object.FindObjectsByType<GasSource>())
             source.Seal();
@@ -478,7 +481,7 @@ public static class ProgressionCheck
         Check(game.State == GameState.Victory && game.HasCompletedLevel(4) && TutorialCompleteUI.ConsumesInput, "Victory");
         Check(game.Wins == 1 && game.Score == 89 && game.Rank == "A", "Victory rating and record");
         game.Win();
-        Check(game.Wins == 1 && game.BestRun.Contains("420"), "Victory recorded exactly once");
+        Check(game.Wins == 1 && game.BestRun.Contains(30_000.ToString("N0")), "Victory recorded exactly once");
         int lifetime = game.UnlockedCount;
         Check(lifetime == 6 && game.RunGoalCount == 6 && game.ResultsPage(2).Contains("重獲自由"),
             "Victory awards and results");
@@ -514,8 +517,8 @@ public static class ProgressionCheck
         string path = (string)typeof(GameManager).GetProperty("SavePath",
             System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).GetValue(null);
         System.IO.File.WriteAllText(path, @"{""version"":1,""scene"":""Tutorial"",""lastMine"":""Tutorial"",""money"":75,""debt"":8500,""equipment"":1,""highest"":1,""completed"":[],""valves"":[],""inventory"":[]}");
-        Check(game.TryContinue(out _) && game.Debt == 3000 && game.Money == 75 && game.EventCount == 0,
-            "Old save credits $1500 already repaid");
+        Check(game.TryContinue(out _) && game.Debt == 500_000 && game.Money == 12_500 && game.EventCount == 0,
+            "Legacy save retains the fraction repaid and converts wallet");
 
         // Exercise each persisted event deterministically, including the exact
         // pickup threshold. These fixtures are only written to the batch slot.
@@ -537,7 +540,7 @@ public static class ProgressionCheck
             game.CollectOre(gold, 1);
             Check(game.EventCount == 1 && game.OreUntilEvent >= 4 && game.OreUntilEvent <= 7 &&
                   game.Stock(Supply.Antidote) == (kind == 3 ? 1 : 0) &&
-                  game.Money == (kind == 0 ? 80 : 0) &&
+                  game.Money == (kind == 0 ? 2_000 : 0) &&
                   Mathf.Approximately(game.MiningSpeed, normalSpeed * (kind == 1 ? 1.5f : 1f)) &&
                   Mathf.Approximately(mineGas.CurrentRate, normalRate * (kind == 2 ? .5f : 1f)),
                   "Event effect " + kind);
@@ -570,7 +573,7 @@ public static class ProgressionCheck
         game.SellAllOre(); // The preceding event fixture collected two gold.
         game.TrySpend(game.Money);
         Check(!game.BuySupply(Supply.Insurance, out _) && game.Money == 0, "Insufficient funds do not issue a policy");
-        game.AddMoney(3000);
+        game.AddMoney(150_000);
         var shopPad = InputSystem.AddDevice<Gamepad>();
         try
         {
@@ -579,7 +582,7 @@ public static class ProgressionCheck
             Check(GameHUD.SuppliesOpen && ShopUI.IsOpen && game.State == GameState.Paused, "RB opens shop supplies");
             InputSystem.QueueStateEvent(shopPad, new GamepadState().WithButton(GamepadButton.South));
             yield return null;
-            Check(game.Stock(Supply.Antidote) == 1 && game.Money == 2900, "A buys exactly one item");
+            Check(game.Stock(Supply.Antidote) == 1 && game.Money == 148_000, "A buys exactly one item");
             InputSystem.QueueStateEvent(shopPad, new GamepadState().WithButton(GamepadButton.East));
             yield return null;
             Check(!GameHUD.SuppliesOpen && ShopUI.IsOpen, "B returns to shop without resuming");
@@ -587,14 +590,14 @@ public static class ProgressionCheck
         finally { InputSystem.RemoveDevice(shopPad); }
         foreach (var item in new[] { Supply.Oxygen, Supply.Charge, Supply.Scanner, Supply.Return, Supply.Insurance })
             Check(game.BuySupply(item, out _), "Buy " + item);
-        Check(game.Money == 1420 && !game.BuySupply(Supply.Insurance, out _) && game.Money == 1420,
+        Check(game.Money == 36_000 && !game.BuySupply(Supply.Insurance, out _) && game.Money == 36_000,
             "Six product prices and duplicate policy protection");
         for (int n = 1; n < 5; n++) game.BuySupply(Supply.Antidote, out _);
-        Check(!game.BuySupply(Supply.Antidote, out _) && game.Money == 1020 && game.Stock(Supply.Antidote) == 5,
+        Check(!game.BuySupply(Supply.Antidote, out _) && game.Money == 28_000 && game.Stock(Supply.Antidote) == 5,
             "Stack cap does not charge");
         ShopUI.Instance.Close();
         game.Inventory.Add(gold, 1);
-        Check(game.SellAllOre() == 140 && game.Stock(Supply.Antidote) == 5 &&
+        Check(game.SellAllOre() == 10_000 && game.Stock(Supply.Antidote) == 5 &&
               !game.UseSupply(Supply.Oxygen, out _), "Selling excludes supplies and lobby blocks use");
         Portal("Level1").Interact();
         while (!Ready("Level1")) yield return null;
@@ -680,14 +683,14 @@ public static class ProgressionCheck
         System.IO.File.WriteAllText(path, early.Replace(@"""inventory"":[]", @"""inventory"":[{""ore"":""MissingOre"",""count"":1}]"));
         Check(game.TryContinue(out _) && game.Inventory.TotalCount == 0, "Unknown ore falls back to backup");
         System.IO.File.WriteAllText(path, "{}");
-        Check(game.TryContinue(out _) && game.Debt == 4500, "Fallback to v2 backup without raising debt");
+        Check(game.TryContinue(out _) && game.Debt == 750_000, "Fallback preserves v2 principal and buying power");
         game.RepayDebt(0);
         SceneManager.LoadScene("Level3");
         while (!Ready("Level3")) yield return null;
         yield return null;
         Check(game.State == GameState.Playing && game.Debt == 0, "Early repayment cannot skip final mine");
-        // A v2 continue writes its first v3 autosave in LateUpdate on scene entry.
-        Check(System.IO.File.ReadAllText(path).Contains(@"""version"":3") &&
+        // A v2 continue writes its first v4 autosave in LateUpdate on scene entry.
+        Check(System.IO.File.ReadAllText(path).Contains(@"""version"":4") &&
               System.IO.File.ReadAllText(path + ".bak") == early,
               "First repair does not replace valid backup with corrupt primary");
         Check(game.SaveRun() && GameManager.HasSave, "Repaired slot remains writable");

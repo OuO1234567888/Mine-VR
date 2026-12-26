@@ -103,7 +103,7 @@ public partial class GameHUD
             GUI.Label(new Rect(x+w*.44f,top+5,w*.25f,26),
                 $"持有 {game.Stock(item)}/{GameManager.Capacity(item)}", centerStyle);
             GUI.Label(new Rect(x+w*.69f,top+5,w*.25f,26),
-                shop ? $"＄{product.price}" : item == Supply.Insurance ? "自動" : "消耗品", rightStyle);
+                shop ? $"＄{product.price:N0}" : item == Supply.Insurance ? "自動" : "消耗品", rightStyle);
             if (GUI.Button(rect, GUIContent.none, GUIStyle.none)) { selectedSupply = i; supplyNote = ""; }
         }
         GUI.Label(new Rect(x+14,y+300,w-28,46), GameManager.Products[selectedSupply].description, centerStyle);

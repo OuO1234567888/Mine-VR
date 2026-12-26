@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: redstone
   m_EditorClassIdentifier: Assembly-CSharp::OreData
   displayName: "\u7D05\u77F3\u7926"
-  sellPrice: 95
+  sellPrice: 6500

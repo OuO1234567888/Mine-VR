@@ -39,12 +39,12 @@ public partial class GameManager : MonoBehaviour
     }
 
     [Header("初始數值")]
-    [SerializeField] private int startingDebt = 6000;
+    [SerializeField] private int startingDebt = 1_000_000;
     [SerializeField] private int startingMoney = 0;
 
     [Header("裝備升級")]
     [Tooltip("第 N 個數字 = 從等級 N 升到等級 N+1 的價格。最高等級 = 陣列長度 + 1")]
-    [SerializeField] private int[] upgradeCosts = { 180, 420, 800, 1400 };
+    [SerializeField] private int[] upgradeCosts = { 15_000, 40_000, 95_000, 170_000 };
 
     [Header("死亡")]
     [Tooltip("被毒氣毒暈時，是否遺失身上的礦物")]
@@ -375,9 +375,9 @@ public partial class GameManager : MonoBehaviour
         }
 
         int earned = Inventory.TakeAll();
-        Money += earned;
+        Money = (int)System.Math.Min(int.MaxValue, (long)Money + earned);
         SellCount++;
-        journal.revenue += earned;
+        journal.revenue = (int)System.Math.Min(int.MaxValue, (long)journal.revenue + earned);
         CheckGoals();
         PlayFeedback(tradeSound);
         ShowMessage("賣出礦物，獲得 $" + earned);
@@ -390,7 +390,7 @@ public partial class GameManager : MonoBehaviour
         if (amount <= 0)
             return;
 
-        Money += amount;
+        Money = (int)System.Math.Min(int.MaxValue, (long)Money + amount);
         RaiseStatsChanged();
     }
 

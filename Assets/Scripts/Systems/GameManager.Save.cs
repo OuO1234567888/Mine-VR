@@ -92,7 +92,7 @@ public partial class GameManager
         if (player == null || (IsMine(scene) && (CurrentLevel == null || CurrentLevel.Visit == null))) return false;
         var data = new SaveData
         {
-            version = 3, originalDebt = originalDebt,
+            version = 4, originalDebt = originalDebt,
             position = player.transform.position, yaw = player.transform.eulerAngles.y, pitch = player.Pitch,
             visit = CurrentLevel != null ? CurrentLevel.Visit : null,
             spread = CurrentLevel != null && CurrentLevel.Gas != null ? CurrentLevel.Gas.SpreadSeconds : 0f,
@@ -148,11 +148,11 @@ public partial class GameManager
             try
             {
                 var data = JsonUtility.FromJson<SaveData>(File.ReadAllText(path));
-                if (data == null || (data.version < 1 || data.version > 3) ||
+                if (data == null || (data.version < 1 || data.version > 4) ||
                     (data.version >= 2 && data.journal == null) || data.completed == null ||
                     data.inventory == null || data.valves == null || !IsMine(data.lastMine) ||
                     (!IsMine(data.scene) && data.scene != "Lobby") || data.money < 0 ||
-                    (data.version == 3 && (data.originalDebt <= 0 || data.gas < 0 || data.gas > 1 ||
+                    (data.version >= 3 && (data.originalDebt <= 0 || data.gas < 0 || data.gas > 1 ||
                      (IsMine(data.scene) && (data.visit?.stones == null || data.visit.ores == null ||
                         data.visit.stones.Contains(null) || data.visit.ores.Contains(null))))) ||
                     data.debt < 0 || data.equipment < 1 || data.highest < 1 || data.highest > 4 ||
@@ -160,6 +160,7 @@ public partial class GameManager
                     data.goldDelivered < 0 || data.inventory.Exists(x => x.count <= 0 ||
                         string.IsNullOrEmpty(x.ore) || !byName.ContainsKey(x.ore)))
                     continue;
+                if (data.version < 4) ConvertLegacyEconomy(data);
                 backup = path != SavePath;
                 return data;
             }
@@ -171,6 +172,26 @@ public partial class GameManager
         return null;
     }
 
+    // Convert existing purchasing power once, before either preview or restore.
+    // Preserve the source version until saving so pre-v3 slots still skip pose restoration.
+    private static int ConvertLegacyMoney(long value) =>
+        (int)Math.Min(int.MaxValue, (Math.Max(0L, value) * 500L + 1L) / 3L);
+
+    private static void ConvertLegacyEconomy(SaveData data)
+    {
+        int principal = data.version < 3 ? 4500 : data.originalDebt;
+        int remaining = data.version == 1 ? Mathf.Clamp(data.debt - 5500, 0, principal) : data.debt;
+        data.originalDebt = ConvertLegacyMoney(principal);
+        data.debt = ConvertLegacyMoney(remaining);
+        data.money = ConvertLegacyMoney(data.money);
+        if (data.journal != null)
+        {
+            data.journal.revenue = ConvertLegacyMoney(data.journal.revenue);
+            data.journal.spent = ConvertLegacyMoney(data.journal.spent);
+            data.journal.bonusPaid = ConvertLegacyMoney((long)data.journal.bonuses * 80);
+        }
+    }
+
     public static string SavePreview()
     {
         var data = ReadSave();
@@ -180,8 +201,7 @@ public partial class GameManager
             "Level1" => "小礦坑", "Level2" => "中礦坑", "Level3" => "大礦坑",
             "Lobby" => "交易大廳", _ => "教學礦坑"
         };
-        int debt = data.version == 1 ? Mathf.Clamp(data.debt - 5500, 0, 4500) : data.debt;
-        return $"{location}　裝備 Lv.{data.equipment}　持有 ${data.money:N0}　欠款 ${debt:N0}";
+        return $"{location}　裝備 Lv.{data.equipment}　持有 ${data.money:N0}　欠款 ${data.debt:N0}";
     }
 
     public static bool HasSave => ReadSave() is { victory: false };
@@ -196,10 +216,9 @@ public partial class GameManager
         recoveredFromBackup = backup;
         if (backup) announcements.Enqueue("主存檔無法讀取，已恢復上一份備份");
         Money = data.money;
-        // Version 1 started at $10,000. Credit payments already made.
-        originalDebt = data.version < 3 ? 4500 : data.originalDebt;
-        Debt = data.version == 1 ? Mathf.Clamp(originalDebt - (10000 - data.debt), 0, originalDebt) : data.debt;
-        pendingRestore = data.version == 3 ? data : null;
+        originalDebt = data.originalDebt;
+        Debt = data.debt;
+        pendingRestore = data.version >= 3 ? data : null;
         EquipmentLevel = data.equipment;
         TotalOreCollected = data.collected;
         SellCount = data.sales;

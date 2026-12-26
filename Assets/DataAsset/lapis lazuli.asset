@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: lapis lazuli
   m_EditorClassIdentifier: Assembly-CSharp::OreData
   displayName: "\u9752\u91D1\u77F3\u7926"
-  sellPrice: 85
+  sellPrice: 5000

@@ -106,7 +106,7 @@ public sealed class ShopUI : MonoBehaviour
         var bag = manager.Inventory;
         var rows = new StringBuilder();
         foreach (var item in bag.Items)
-            rows.AppendLine($"{item.Key.DisplayName}　×{item.Value}　小計 ${item.Value * item.Key.SellPrice:N0}");
+            rows.AppendLine($"{item.Key.DisplayName}　×{item.Value}　小計 ${(long)item.Value * item.Key.SellPrice:N0}");
         inventory.text = bag.TotalCount == 0 ? "背包裡還沒有礦材" : rows.ToString().TrimEnd();
         saleTotal.text = $"出售總額　${bag.GetTotalValue():N0}";
         balance.text = $"持有金錢　${manager.Money:N0}";

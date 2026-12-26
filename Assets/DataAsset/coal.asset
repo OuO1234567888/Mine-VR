@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: coal
   m_EditorClassIdentifier: Assembly-CSharp::OreData
   displayName: "\u7164\u7926"
-  sellPrice: 30
+  sellPrice: 1000

@@ -57,11 +57,11 @@ public class PlayerInventory : MonoBehaviour
 
     public int GetTotalValue()
     {
-        int total = 0;
+        long total = 0;
         foreach (KeyValuePair<OreData, int> pair in ores)
-            total += pair.Key.SellPrice * pair.Value;
+            total += (long)pair.Key.SellPrice * pair.Value;
 
-        return total;
+        return (int)Math.Min(int.MaxValue, total);
     }
 
     /// <summary>清空並回傳這些礦物的總價值。</summary>

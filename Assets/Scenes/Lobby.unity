@@ -239,35 +239,39 @@ MonoBehaviour:
   recipes:
   - targetLevel: 2
     ores:
-    - ore: {fileID: 11400000, guid: a0969c489e21b744680389991b90e2d7, type: 2}
-      amount: 3
-    - ore: {fileID: 11400000, guid: e47f17db0277bf043b394c69b4ab7d25, type: 2}
-      amount: 1
-    money: 0
-  - targetLevel: 3
-    ores:
     - ore: {fileID: 11400000, guid: e47f17db0277bf043b394c69b4ab7d25, type: 2}
       amount: 4
     - ore: {fileID: 11400000, guid: 48630c5ed53a4924d97089badb00ea69, type: 2}
-      amount: 3
+      amount: 1
     money: 0
-  - targetLevel: 4
+  - targetLevel: 3
     ores:
     - ore: {fileID: 11400000, guid: 48630c5ed53a4924d97089badb00ea69, type: 2}
       amount: 5
     - ore: {fileID: 11400000, guid: 187e397c16e079a47809fc5194aca5ef, type: 2}
       amount: 2
-    - ore: {fileID: 11400000, guid: e095838ace2140a4cbc9907b5376131c, type: 2}
+    - ore: {fileID: 11400000, guid: a0969c489e21b744680389991b90e2d7, type: 2}
       amount: 2
+    money: 0
+  - targetLevel: 4
+    ores:
+    - ore: {fileID: 11400000, guid: e095838ace2140a4cbc9907b5376131c, type: 2}
+      amount: 4
+    - ore: {fileID: 11400000, guid: ce6e1bbb2e5da0044b1162ed5871118e, type: 2}
+      amount: 3
+    - ore: {fileID: 11400000, guid: 187e397c16e079a47809fc5194aca5ef, type: 2}
+      amount: 2
+    - ore: {fileID: 11400000, guid: a0969c489e21b744680389991b90e2d7, type: 2}
+      amount: 1
     money: 0
   - targetLevel: 5
     ores:
     - ore: {fileID: 11400000, guid: ce6e1bbb2e5da0044b1162ed5871118e, type: 2}
       amount: 4
     - ore: {fileID: 11400000, guid: 52eccb9326c03ef419d5cd45e57464ba, type: 2}
-      amount: 2
-    - ore: {fileID: 11400000, guid: b17c8cc31a440424f817eeadfc8403ec, type: 2}
       amount: 1
+    - ore: {fileID: 11400000, guid: b17c8cc31a440424f817eeadfc8403ec, type: 2}
+      amount: 3
     money: 0
   gasSource: {fileID: 0}
   targetScene: 

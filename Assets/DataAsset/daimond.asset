@@ -13,4 +13,5 @@ MonoBehaviour:
   m_Name: daimond
   m_EditorClassIdentifier: Assembly-CSharp::OreData
   displayName: "\u947D\u77F3\u7926"
-  sellPrice: 260
+  sellPrice: 20000
+  scannerTarget: 1
