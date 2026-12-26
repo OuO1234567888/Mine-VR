@@ -193,6 +193,7 @@ public static class ProgressionCheck
         var display = UnityEngine.Object.FindAnyObjectByType<GameplayHUD>();
         void RefreshCounters()
         {
+            display.SetObjective(game.CurrentLevel.GetObjectiveText());
             display.SetMoney(1234);
             display.SetOreCount(25);
             display.SetPoisonNormalized(.15f);
@@ -201,7 +202,7 @@ public static class ProgressionCheck
         long allocated = GC.GetAllocatedBytesForCurrentThread();
         for (int i = 0; i < 1000; i++) RefreshCounters();
         long bytes = GC.GetAllocatedBytesForCurrentThread() - allocated;
-        Check(bytes == 0, $"1000 unchanged HUD counter updates allocated {bytes} bytes");
+        Check(bytes == 0, $"1000 unchanged HUD counter and objective updates allocated {bytes} bytes");
         display.SetMoney(game.Money);
         display.SetOreCount(game.Inventory.TotalCount);
         display.SetPoisonNormalized(0f);
@@ -673,6 +674,11 @@ public static class ProgressionCheck
         SceneManager.LoadScene("MainMenu");
         while (!Ready("MainMenu")) yield return null;
         System.IO.File.WriteAllText(path + ".bak", early);
+        System.IO.File.WriteAllText(path, early.Replace(@"""equipment"":3", @"""equipment"":99"));
+        Check(GameManager.SavePreview().Contains("Lv.3") && game.TryContinue(out _) && game.EquipmentLevel == 3,
+              "Invalid equipment falls back in preview and continue");
+        System.IO.File.WriteAllText(path, early.Replace(@"""inventory"":[]", @"""inventory"":[{""ore"":""MissingOre"",""count"":1}]"));
+        Check(game.TryContinue(out _) && game.Inventory.TotalCount == 0, "Unknown ore falls back to backup");
         System.IO.File.WriteAllText(path, "{}");
         Check(game.TryContinue(out _) && game.Debt == 4500, "Fallback to v2 backup without raising debt");
         game.RepayDebt(0);
@@ -680,6 +686,11 @@ public static class ProgressionCheck
         while (!Ready("Level3")) yield return null;
         yield return null;
         Check(game.State == GameState.Playing && game.Debt == 0, "Early repayment cannot skip final mine");
+        // A v2 continue writes its first v3 autosave in LateUpdate on scene entry.
+        Check(System.IO.File.ReadAllText(path).Contains(@"""version"":3") &&
+              System.IO.File.ReadAllText(path + ".bak") == early,
+              "First repair does not replace valid backup with corrupt primary");
+        Check(game.SaveRun() && GameManager.HasSave, "Repaired slot remains writable");
         UnityEngine.Object.FindAnyObjectByType<GasSource>().Seal();
         yield return null;
         Check(game.State == GameState.Playing && !game.FinalGoalMet, "One valve is insufficient");

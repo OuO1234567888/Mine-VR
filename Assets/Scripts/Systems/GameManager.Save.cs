@@ -44,6 +44,7 @@ public partial class GameManager
     private bool runActive;
     private float nextSave;
     private string previousJson;
+    private bool recoveredFromBackup;
     private static bool IsMine(string name) => name is "Tutorial" or "Level1" or "Level2" or "Level3";
 
     private void LateUpdate()
@@ -114,8 +115,11 @@ public partial class GameManager
         {
             string path = SavePath;
             File.WriteAllText(path + ".tmp", json);
-            if (File.Exists(path)) File.Replace(path + ".tmp", path, path + ".bak");
+            // After recovering, keep the known-good backup until the repaired
+            // primary has itself survived a successful save.
+            if (File.Exists(path)) File.Replace(path + ".tmp", path, recoveredFromBackup ? null : path + ".bak");
             else File.Move(path + ".tmp", path);
+            recoveredFromBackup = false;
             previousJson = json;
             return true;
         }
@@ -127,8 +131,17 @@ public partial class GameManager
         }
     }
 
-    private static SaveData ReadSave()
+    private static SaveData ReadSave() => ReadSave(out _, out _);
+
+    private static SaveData ReadSave(out Dictionary<string, OreData> ores, out bool backup)
     {
+        backup = false;
+        var catalog = Resources.Load<OreCatalog>("OreCatalog");
+        var byName = ores = new Dictionary<string, OreData>();
+        if (catalog == null || catalog.ores == null) return null;
+        foreach (var ore in catalog.ores)
+            if (ore != null) byName[ore.name] = ore;
+
         foreach (string path in new[] { SavePath, SavePath + ".bak" })
         {
             if (!File.Exists(path)) continue;
@@ -143,8 +156,11 @@ public partial class GameManager
                      (IsMine(data.scene) && (data.visit?.stones == null || data.visit.ores == null ||
                         data.visit.stones.Contains(null) || data.visit.ores.Contains(null))))) ||
                     data.debt < 0 || data.equipment < 1 || data.highest < 1 || data.highest > 4 ||
-                    data.goldDelivered < 0 || data.inventory.Exists(x => x.count <= 0 || string.IsNullOrEmpty(x.ore)))
+                    data.equipment > Instance.MaxEquipmentLevel || !Application.CanStreamedLevelBeLoaded(data.scene) ||
+                    data.goldDelivered < 0 || data.inventory.Exists(x => x.count <= 0 ||
+                        string.IsNullOrEmpty(x.ore) || !byName.ContainsKey(x.ore)))
                     continue;
+                backup = path != SavePath;
                 return data;
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException)
@@ -173,18 +189,12 @@ public partial class GameManager
     public bool TryContinue(out string scene)
     {
         scene = null;
-        var data = ReadSave();
-        if (data == null || data.victory || data.equipment > MaxEquipmentLevel ||
-            !Application.CanStreamedLevelBeLoaded(data.scene)) return false;
-
-        var catalog = Resources.Load<OreCatalog>("OreCatalog");
-        if (catalog == null || catalog.ores == null) return false;
-        var ores = new Dictionary<string, OreData>();
-        foreach (var ore in catalog.ores)
-            if (ore != null) ores[ore.name] = ore;
-        if (data.inventory.Exists(x => !ores.ContainsKey(x.ore))) return false;
+        var data = ReadSave(out var ores, out bool backup);
+        if (data == null || data.victory) return false;
 
         ResetRun();
+        recoveredFromBackup = backup;
+        if (backup) announcements.Enqueue("主存檔無法讀取，已恢復上一份備份");
         Money = data.money;
         // Version 1 started at $10,000. Credit payments already made.
         originalDebt = data.version < 3 ? 4500 : data.originalDebt;

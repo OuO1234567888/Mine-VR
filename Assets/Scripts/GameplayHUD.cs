@@ -127,7 +127,10 @@ public sealed class GameplayHUD : MonoBehaviour
             fraction >= 0.5f ? ElevatedExposure : LowExposure;
     }
 
-    public void SetObjective(string description) => objective.text = description;
+    public void SetObjective(string description)
+    {
+        if (objective.text != description) objective.text = description;
+    }
     public void SetMoney(int balance)
     {
         if (displayedMoney == balance) return;

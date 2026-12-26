@@ -322,11 +322,25 @@ public class LevelController : MonoBehaviour
             gas.ResetGas();
     }
 
+    private (bool done, int first, int second) objectiveState;
+    private string cachedObjective;
+
     /// <summary>給 HUD 顯示的目標文字。</summary>
     public string GetObjectiveText()
     {
         GameManager manager = GameManager.Instance;
-        if (manager.HasCompletedLevel(levelIndex)) return levelTitle + "（已完成）";
+        var progress = objective switch
+        {
+            LevelObjectiveType.Tutorial => (Mathf.Min(tutorialOreRequired, manager.TotalOreCollected), Mathf.Min(1, manager.SellCount)),
+            LevelObjectiveType.UpgradeEquipment => (manager.EquipmentLevel, 0),
+            LevelObjectiveType.DeliverOre => (manager.DeliveredCount(levelIndex), manager.Inventory.Count(deliverOre)),
+            LevelObjectiveType.PayOffDebt => (manager.Debt, manager.SealedCount),
+            _ => (0, 0)
+        };
+        var state = (manager.HasCompletedLevel(levelIndex), progress.Item1, progress.Item2);
+        if (cachedObjective != null && state == objectiveState) return cachedObjective;
+        objectiveState = state;
+        if (objectiveState.done) return cachedObjective = levelTitle + "（已完成）";
         StringBuilder builder = new StringBuilder();
 
         switch (objective)
@@ -360,6 +374,6 @@ public class LevelController : MonoBehaviour
                 break;
         }
 
-        return builder.ToString();
+        return cachedObjective = builder.ToString();
     }
 }

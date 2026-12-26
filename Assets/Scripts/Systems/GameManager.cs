@@ -215,6 +215,7 @@ public partial class GameManager : MonoBehaviour
         OreLostOnDeath = 0;
         runActive = false;
         previousJson = null;
+        recoveredFromBackup = false;
         nextSave = 0f;
         finalDebtLevelIndex = null;
         pendingLevel = upgradeTarget = deliveryTarget = 0;

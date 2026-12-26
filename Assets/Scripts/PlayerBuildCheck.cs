@@ -146,6 +146,61 @@ public sealed class PlayerBuildCheck : MonoBehaviour
                         failed = true;
                 }
             }
+            if (scene == "Level3")
+            {
+                if (Preview)
+                {
+                    game.CurrentLevel.Gas.RestoreSpread(35f);
+                    yield return Snapshot("Mist");
+                }
+                var chunks = FindObjectsByType<Minable>();
+                int Count()
+                {
+                    int sum = 0;
+                    foreach (var piece in chunks) if (piece != null) sum += piece.BuriedCount;
+                    return sum;
+                }
+                int beforeStress = Count();
+                var watch = System.Diagnostics.Stopwatch.StartNew();
+                for (int i = 0; i < 100; i++)
+                {
+                    Vector3 point = default;
+                    float best = float.PositiveInfinity;
+                    int depth = 0;
+                    Minable rock = null;
+                    foreach (var chunk in chunks)
+                        if (chunk != null && chunk.ClosestCover(Vector3.zero, null, ref best, ref point, ref depth)) rock = chunk;
+                    if (rock == null) { failed = true; break; }
+                    for (int j = 0; j < depth; j++)
+                        rock.Hit(5, point + j * Vector3.down, Vector3.up);
+                    if (i % 5 == 0) yield return null;
+                }
+                watch.Stop();
+                int remaining = Count();
+                if (beforeStress - remaining != 100 || !game.SaveRun()) failed = true;
+                Debug.Log($"[PlayerCheck] Revealed {beforeStress - remaining} deposits in {watch.ElapsedMilliseconds} ms across 20 frames");
+                game.ResetRun();
+                if (!game.TryContinue(out string saved) || saved != scene) { Application.Quit(1); yield break; }
+                yield return SceneManager.LoadSceneAsync(saved);
+                while (!SceneManager.GetSceneByName("MainMenu").isLoaded) yield return null;
+                yield return null;
+                chunks = FindObjectsByType<Minable>();
+                if (Count() != remaining) failed = true;
+                Debug.Log($"[PlayerCheck] Remaining after reload {Count()}/{remaining}");
+                if (Preview)
+                {
+                    // Rendering fixture only. The editor suite plays through the actual gates.
+                    game.Win();
+                    yield return null;
+                    yield return Snapshot("Results");
+                    var results = FindAnyObjectByType<TutorialCompleteUI>();
+                    for (int page = 2; page <= 3; page++)
+                    {
+                        results.ContinueGame();
+                        yield return Snapshot("Results" + page);
+                    }
+                }
+            }
             yield return null;
             Debug.Log("[PlayerCheck] Loaded " + scene);
         }
