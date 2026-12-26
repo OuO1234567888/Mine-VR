@@ -32,7 +32,7 @@ public partial class GameManager
 
     // Batch tests must never open the player's save.
     private static readonly string TestId = Guid.NewGuid().ToString("N");
-    private static string SavePath => Application.isBatchMode
+    private static string SavePath => PlayerBuildCheck.IsTest
         ? Path.Combine(Application.temporaryCachePath, "mine-test-" + TestId + ".json")
         : Path.Combine(Application.persistentDataPath, "mine-run.json");
 
@@ -153,6 +153,19 @@ public partial class GameManager
             }
         }
         return null;
+    }
+
+    public static string SavePreview()
+    {
+        var data = ReadSave();
+        if (data == null || data.victory) return "";
+        string location = data.scene switch
+        {
+            "Level1" => "小礦坑", "Level2" => "中礦坑", "Level3" => "大礦坑",
+            "Lobby" => "交易大廳", _ => "教學礦坑"
+        };
+        int debt = data.version == 1 ? Mathf.Clamp(data.debt - 5500, 0, 4500) : data.debt;
+        return $"{location}　裝備 Lv.{data.equipment}　持有 ${data.money:N0}　欠款 ${debt:N0}";
     }
 
     public static bool HasSave => ReadSave() is { victory: false };

@@ -9,6 +9,16 @@ public partial class GameHUD
     private int selectedSupply;
     private string supplyNote;
 
+    public void OpenCounter()
+    {
+        if (ShopUI.IsOpen && !SuppliesOpen) ToggleSupplies();
+    }
+
+    public void CloseCounter()
+    {
+        if (ShopUI.IsOpen && SuppliesOpen) ToggleSupplies();
+    }
+
     private void ToggleSupplies()
     {
         SuppliesOpen = !SuppliesOpen;

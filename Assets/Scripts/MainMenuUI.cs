@@ -24,9 +24,37 @@ public class MainMenuUI : MonoBehaviour
     private MenuPage page;
     private string destination = GameplayScene;
 
+    private TMPro.TMP_Text shift;
+    private void SetBanner(MenuPage next)
+    {
+        if (shift == null)
+        {
+            var strip = new GameObject("班次資訊", typeof(RectTransform), typeof(Image));
+            var rect = (RectTransform)strip.transform;
+            rect.SetParent(startButton.transform.parent, false);
+            rect.sizeDelta = new Vector2(730, 70);
+            rect.anchoredPosition = new Vector2(0, 92);
+            var background = strip.GetComponent<Image>();
+            background.color = new Color(.04f, .075f, .09f, .88f);
+            background.raycastTarget = false;
+            shift = Instantiate(startButton.GetComponentInChildren<TMPro.TMP_Text>(true), rect);
+            shift.rectTransform.sizeDelta = new Vector2(-30, 0);
+            shift.fontSize = 29;
+            shift.enableAutoSizing = true;
+            shift.fontSizeMin = 18;
+            shift.fontSizeMax = 29;
+            shift.color = new Color(1f,.84f,.53f);
+            shift.raycastTarget = false;
+        }
+        string preview = GameManager.SavePreview();
+        shift.text = next == MenuPage.Confirm ? "確認後將從教學重新開始，原有進度會被取代" :
+            preview.Length > 0 ? preview : "第一班　挖掘礦脈・升級裝備・還清債務";
+    }
+
     private void SetPage(MenuPage next)
     {
         page = next;
+        SetBanner(next);
         var first = startButton.GetComponentInChildren<TMPro.TMP_Text>(true);
         var second = menuPresentation.transform.Find("QuitButton");
         if (second == null)
@@ -125,6 +153,7 @@ public class MainMenuUI : MonoBehaviour
         isLoading = false;
         gameplayHUD.gameObject.SetActive(false);
         menuPresentation.SetActive(true);
+        SetBanner(MenuPage.Home);
 
         if (music != null)
             audioSource.Play();

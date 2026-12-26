@@ -28,8 +28,8 @@ public partial class GameHUD
             return;
         }
 
-        float w = Mathf.Min(484f, VW - 24f);
-        float row = Mathf.Min(35f, (VH - 150f) / game.GoalCount);
+        float w = Mathf.Min(578f, VW - 24f);
+        float row = Mathf.Min(44f, (VH - 150f) / game.GoalCount);
         float h = 126 + row * game.GoalCount;
         float x = center - w / 2, y = (VH - h) / 2;
         Fill(new Rect(x, y, w, h), navy);
@@ -38,9 +38,14 @@ public partial class GameHUD
         y += 52;
         for (int i = 0; i < game.GoalCount; i++)
         {
+            var track = new Rect(x + 22, y + row - 7, w - 44, 3);
             string line = game.GoalLine(i);
             if (i % 2 == 0) Fill(new Rect(x + 12, y, w - 24, row), new Color(.12f,.23f,.31f,.7f));
             GUI.Label(new Rect(x + 22, y + 3, w - 44, row), line, labelStyle);
+            Fill(track, new Color(.19f,.26f,.31f));
+            float progress = game.GoalProgress(i);
+            track.width *= progress;
+            Fill(track, progress >= 1 ? gold : new Color(.34f,.83f,.76f));
             y += row;
         }
         GUI.Label(new Rect(x, y + 8, w, 26), $"本輪 {game.RunGoalCount} 項　事件 {game.EventCount} 次　營收 ${game.SalesRevenue:N0}", centerStyle);

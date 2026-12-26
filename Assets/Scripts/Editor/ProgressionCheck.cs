@@ -413,6 +413,8 @@ public static class ProgressionCheck
         game.CurrentLevel.Gas.RestoreSpread(17);
         Check(visit.ores.Count == 1 && visit.ores[0].dropped && visit.layout == 1 && visit.stones.Count == 3, "Terrain and loose ore captured");
         Check(game.SaveRun() && GameManager.HasSave, "Write save");
+        Check(GameManager.SavePreview().Contains("大礦坑") && GameManager.SavePreview().Contains("Lv.3"), "Menu shows current save");
+        Check(game.GoalProgress(2) == 1 && game.GoalProgress(5) > 0 && game.GoalProgress(5) < 1, "Goal progress bars");
         game.ResetRun();
         SceneManager.LoadScene("MainMenu");
         while (!Ready("MainMenu")) yield return null;

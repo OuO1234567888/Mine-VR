@@ -11,7 +11,7 @@ using UnityEngine.Video;
 public sealed class OpeningCinematic : MonoBehaviour
 {
     private const string SeenKey = "MineVR.FirstShift.Seen";
-    public static bool ShouldPlay(bool replay) => !Application.isBatchMode && (replay || PlayerPrefs.GetInt(SeenKey) == 0);
+    public static bool ShouldPlay(bool replay) => !PlayerBuildCheck.IsTest && (replay || PlayerPrefs.GetInt(SeenKey) == 0);
 
     public static void PlayBeforeLoading(string scene, TMP_FontAsset font)
     {

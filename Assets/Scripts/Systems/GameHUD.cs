@@ -283,7 +283,7 @@ public partial class GameHUD : MonoBehaviour
         if (!Application.isPlaying)
             return;
 
-        uiScale = Mathf.Clamp(Screen.height / 720f, 0.75f, 3f);
+        uiScale = Mathf.Clamp(Mathf.Min(Screen.height / 720f, Screen.width / 800f), .35f, 4f);
         Matrix4x4 oldMatrix = GUI.matrix;
         GUI.matrix = Matrix4x4.Scale(new Vector3(uiScale, uiScale, 1f));
         try { DrawAll(); }
@@ -296,12 +296,7 @@ public partial class GameHUD : MonoBehaviour
         GameManager manager = GameManager.Instance;
 
         if (SuppliesOpen) { DrawSupplies(manager); return; }
-        if (ShopUI.IsOpen)
-        {
-            if (GUI.Button(new Rect(VW / 2 - 126, VH - 43, 252, 36), "補給與保險（Q / RB）", buttonStyle))
-                ToggleSupplies();
-            return;
-        }
+        if (ShopUI.IsOpen) return;
 
         // 有隊友的 GameplayHUD 就交給它顯示，不要畫兩份
         if (teamHud == null)
@@ -354,6 +349,8 @@ public partial class GameHUD : MonoBehaviour
 
         float centerX = VW * 0.5f;
         float y = VH * 0.2f;
+        Fill(new Rect(centerX - 250, y - 16, 500, 452), new Color(.035f,.07f,.11f,.98f));
+        Fill(new Rect(centerX - 250, y - 16, 500, 4), new Color(.98f,.71f,.33f));
         GUI.Label(new Rect(centerX - 400f, y, 800f, 50f), title, bigStyle);
         y += 50f;
 

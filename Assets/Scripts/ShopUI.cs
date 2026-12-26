@@ -29,7 +29,28 @@ public sealed class ShopUI : MonoBehaviour
         close.Select();
     }
 
-    private void Awake() { Instance = this; panel.SetActive(false); }
+    private void Awake()
+    {
+        Instance = this;
+        panel.SetActive(false);
+        var supplies = Instantiate(close, close.transform.parent);
+        supplies.name = "補給櫃檯";
+        ((RectTransform)supplies.transform).anchoredPosition = new Vector2(-480, -309);
+        supplies.onClick = new Button.ButtonClickedEvent();
+        supplies.onClick.AddListener(() => GameManager.Instance.GetComponent<GameHUD>().OpenCounter());
+        supplies.navigation = new Navigation { mode = Navigation.Mode.Automatic };
+        var text = supplies.GetComponentInChildren<TMP_Text>(true);
+        text.text = "補給  Q / RB";
+        text.fontSize = 26;
+        receipt.rectTransform.anchoredPosition = new Vector2(0, -309);
+        receipt.rectTransform.sizeDelta = new Vector2(645, 76);
+        inventory.enableAutoSizing = true;
+        inventory.fontSizeMin = 19;
+        inventory.fontSizeMax = 26;
+        dialogue.enableAutoSizing = true;
+        dialogue.fontSizeMin = 18;
+        dialogue.fontSizeMax = 25;
+    }
 
     private void OnDestroy()
     {
@@ -53,7 +74,7 @@ public sealed class ShopUI : MonoBehaviour
         }
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
-        receipt.text = "Q / 手把 RB　購買補給與保險";
+        receipt.text = "出售不包含隨身補給與保單";
         Refresh();
         dialogue.text = equipmentFirst ? UpgradeAdvice() :
             manager.Inventory.TotalCount == 0 ? "空背包可賣不了錢。去敲塊礦石，記得把掉下來的礦材帶回來。" :
@@ -85,7 +106,7 @@ public sealed class ShopUI : MonoBehaviour
         var bag = manager.Inventory;
         var rows = new StringBuilder();
         foreach (var item in bag.Items)
-            rows.AppendLine($"{item.Key.DisplayName}　×{item.Value}　／　單價 ${item.Key.SellPrice:N0}");
+            rows.AppendLine($"{item.Key.DisplayName}　×{item.Value}　小計 ${item.Value * item.Key.SellPrice:N0}");
         inventory.text = bag.TotalCount == 0 ? "背包裡還沒有礦材" : rows.ToString().TrimEnd();
         saleTotal.text = $"出售總額　${bag.GetTotalValue():N0}";
         balance.text = $"持有金錢　${manager.Money:N0}";

@@ -6,14 +6,20 @@ using UnityEngine.SceneManagement;
 // Opt-in standalone smoke test. Batch mode isolates saves from the real player.
 public sealed class PlayerBuildCheck : MonoBehaviour
 {
+    public static bool IsTest => Application.isBatchMode || Preview;
+    private static readonly bool Preview =
+        Array.IndexOf(Environment.GetCommandLineArgs(), "-mineShots") >= 0 &&
+        Array.IndexOf(Environment.GetCommandLineArgs(), "-mineCheck") >= 0;
+
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
     private bool failed;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Boot()
     {
-        if (!Application.isBatchMode ||
+        if (!IsTest ||
             Array.IndexOf(Environment.GetCommandLineArgs(), "-mineCheck") < 0) return;
+        Application.runInBackground = true;
         var runner = new GameObject(nameof(PlayerBuildCheck));
         DontDestroyOnLoad(runner);
         runner.AddComponent<PlayerBuildCheck>();
@@ -32,6 +38,41 @@ public sealed class PlayerBuildCheck : MonoBehaviour
 
     private void Timeout() => Application.Quit(1);
 
+    private static IEnumerator Snapshot(string name)
+    {
+        if (!Preview || Application.isBatchMode) yield break;
+        // Minimized Windows swap chains can contain black frames. Render the scene
+        // and its overlay canvases offscreen for opt-in layout review.
+        var camera = Camera.main ?? FindAnyObjectByType<Camera>();
+        if (camera == null) yield break;
+        var canvases = Array.FindAll(FindObjectsByType<Canvas>(), c =>
+            c.isRootCanvas && c.renderMode == RenderMode.ScreenSpaceOverlay);
+        var target = RenderTexture.GetTemporary(1280, 720, 24);
+        var oldTarget = camera.targetTexture;
+        camera.targetTexture = target;
+        foreach (var canvas in canvases)
+        {
+            canvas.renderMode = RenderMode.ScreenSpaceCamera;
+            canvas.worldCamera = camera;
+            canvas.planeDistance = camera.nearClipPlane + .1f;
+        }
+        for (int i = 0; i < 8; i++) yield return null;
+        Canvas.ForceUpdateCanvases();
+        camera.Render();
+        var previous = RenderTexture.active;
+        RenderTexture.active = target;
+        var pixels = new Texture2D(1280, 720, TextureFormat.RGB24, false);
+        pixels.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0);
+        pixels.Apply();
+        RenderTexture.active = previous;
+        foreach (var canvas in canvases) canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        camera.targetTexture = oldTarget;
+        RenderTexture.ReleaseTemporary(target);
+        string dir = System.IO.Path.GetDirectoryName(Application.consoleLogPath);
+        System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir, "Render-" + name + ".png"), pixels.EncodeToPNG());
+        Destroy(pixels);
+    }
+
     private IEnumerator Start()
     {
         yield return null;
@@ -40,6 +81,7 @@ public sealed class PlayerBuildCheck : MonoBehaviour
             Application.Quit(1);
             yield break;
         }
+        yield return Snapshot("Menu");
         FindAnyObjectByType<MainMenuUI>().StartGame();
         foreach (string scene in new[] { "Tutorial", "Lobby", "Level1", "Level2", "Level3" })
         {
@@ -48,10 +90,18 @@ public sealed class PlayerBuildCheck : MonoBehaviour
                    !SceneManager.GetSceneByName("MainMenu").isLoaded) yield return null;
             yield return null;
             var game = GameManager.Instance;
+            yield return Snapshot(scene);
             if (scene == "Lobby")
             {
                 game.AddMoney(580);
                 ShopUI.Instance.Open(false);
+                yield return Snapshot("Shop");
+                if (Array.IndexOf(Environment.GetCommandLineArgs(), "-mineShots") >= 0)
+                {
+                    game.GetComponent<GameHUD>().OpenCounter();
+                    yield return Snapshot("Supplies");
+                    game.GetComponent<GameHUD>().CloseCounter();
+                }
                 if (!game.BuySupply(Supply.Oxygen, out _) || !game.BuySupply(Supply.Insurance, out _)) failed = true;
                 ShopUI.Instance.Close();
             }

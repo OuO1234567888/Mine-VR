@@ -12,7 +12,7 @@ public static class PlaySettings
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     public static void Load()
     {
-        if (Application.isBatchMode) { Defaults(); return; }
+        if (PlayerBuildCheck.IsTest) { Defaults(); return; }
         Apply(PlayerPrefs.GetInt(Prefix + "Volume", 100),
               PlayerPrefs.GetInt(Prefix + "Mouse", 100),
               PlayerPrefs.GetInt(Prefix + "Stick", 100),
@@ -32,7 +32,7 @@ public static class PlaySettings
 
     public static void Save()
     {
-        if (Application.isBatchMode) return;
+        if (PlayerBuildCheck.IsTest) return;
         PlayerPrefs.SetInt(Prefix + "Volume", Volume);
         PlayerPrefs.SetInt(Prefix + "Mouse", Mouse);
         PlayerPrefs.SetInt(Prefix + "Stick", Stick);

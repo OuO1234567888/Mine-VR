@@ -56,7 +56,7 @@ public partial class GameManager
 
     private void ResetJournal()
     {
-        if (!Application.isBatchMode) profile = PlayerPrefs.GetInt(ProfileKey, 0);
+        if (!PlayerBuildCheck.IsTest) profile = PlayerPrefs.GetInt(ProfileKey, 0);
         journal = new Journal();
         InsuredLastTime = 0;
         announcements.Clear();
@@ -102,7 +102,7 @@ public partial class GameManager
         int added = bits & ~profile;
         if (added == 0) return;
         profile |= added;
-        if (!Application.isBatchMode)
+        if (!PlayerBuildCheck.IsTest)
         {
             PlayerPrefs.SetInt(ProfileKey, profile);
             PlayerPrefs.Save();
@@ -110,6 +110,17 @@ public partial class GameManager
         if (notify)
             for (int i = 0; i < Goals.Length; i++)
                 if ((added & (1 << i)) != 0) announcements.Enqueue("解鎖成就　" + Goals[i]);
+    }
+
+    public float GoalProgress(int i)
+    {
+        if ((journal.goals & (1 << i)) != 0) return 1;
+        return Mathf.Clamp01(i switch
+        {
+            0 => SellCount, 1 => (EquipmentLevel - 1) / 2f, 2 => DeliveredCount(3) / 5f,
+            3 => EventCount, 4 => TotalOreCollected / 50f, 5 => SealedCount / 3f,
+            6 => (EquipmentLevel - 1) / 4f, _ => 1f - (float)Debt / Mathf.Max(1, originalDebt)
+        });
     }
 
     public string GoalLine(int i)
