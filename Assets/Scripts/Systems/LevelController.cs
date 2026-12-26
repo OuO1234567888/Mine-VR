@@ -251,6 +251,7 @@ public class LevelController : MonoBehaviour
         // 牆、柵欄馬上打開，讓玩家看得到「路通了」
         OpenPassages();
 
+        if (manager.MineNoticePending == levelIndex) return;
         switch (transition)
         {
             case LevelTransition.TeleportToNext:
@@ -277,6 +278,15 @@ public class LevelController : MonoBehaviour
                 manager.ShowMessage("第 " + levelIndex + " 關完成！");
                 break;
         }
+    }
+
+    public void AdvanceAfterNotice()
+    {
+        if (!completed) return;
+        if (transition == LevelTransition.LoadScene && !string.IsNullOrEmpty(nextSceneName))
+            LoadNextScene();
+        else if (transition == LevelTransition.TeleportToNext && nextLevel != null)
+            GoToNextLevel();
     }
 
     private void OpenPassages()

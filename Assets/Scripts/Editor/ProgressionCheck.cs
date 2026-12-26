@@ -428,7 +428,11 @@ public static class ProgressionCheck
         game.Resume();
         yield return null;
         Check(game.MiningDamage == 2 && Mathf.Approximately(game.MiningSpeed, 1.3f), "Upgrade applies mining stats");
-        Check(game.HasCompletedLevel(2) && game.State == GameState.Playing, "Lobby upgrade");
+        while (game.State != GameState.Paused) yield return null;
+        Check(game.HasCompletedLevel(2) && game.MineNoticePending == 2 && TutorialCompleteUI.ConsumesInput,
+            "Small mine completion pauses in lobby");
+        UnityEngine.Object.FindAnyObjectByType<TutorialCompleteUI>().ContinueGame();
+        Check(game.State == GameState.Playing && game.MineNoticePending == 0, "Continue after small mine");
         Portal("Level2").Interact();
         while (!Ready("Level2")) yield return null;
         CheckBurial(237, gold, 15);
@@ -444,7 +448,11 @@ public static class ProgressionCheck
         game.CollectOre(gold, 4);
         Portal("Lobby").Interact();
         while (!Ready("Lobby")) yield return null;
-        Check(game.HasCompletedLevel(3) && game.Inventory.Count(gold) == 1, "Delivery keeps surplus");
+        while (game.State != GameState.Paused) yield return null;
+        Check(game.HasCompletedLevel(3) && game.Inventory.Count(gold) == 1 && game.MineNoticePending == 3,
+            "Middle mine completion keeps surplus and opens results");
+        UnityEngine.Object.FindAnyObjectByType<TutorialCompleteUI>().ContinueGame();
+        Check(game.State == GameState.Playing && game.MineNoticePending == 0, "Continue after middle mine");
         Check(hud.LobbyTarget(game) == Portal("Level3"), "Route advances to final mine");
         Portal("Level3").Interact();
         while (!Ready("Level3")) yield return null;
@@ -866,5 +874,18 @@ public static class ProgressionCheck
         Check(partial > 0 && game.TryContinue(out _) && game.Debt == remainingDebt && game.Money == 0 &&
             game.EquipmentLevel == 3 && game.Inventory.TotalCount == 0 && game.Stock(Supply.Antidote) == 1,
             "Immediate reload retains partial payment, supplies, equipment and used materials");
+
+        game.ResetRun();
+        SceneManager.LoadScene("Level2");
+        while (!Ready("Level2") || game.CurrentLevel == null) yield return null;
+        game.Inventory.Add(gold, 5);
+        game.CurrentLevel.DepositDeliveryOre(game);
+        while (game.State != GameState.Paused) yield return null;
+        Check(game.MineNoticePending == 3 && game.HasCompletedLevel(3) &&
+            game.HighestLevelReached == 4 && Ready("Level2"), "In-mine hand-in waits for confirmation");
+        UnityEngine.Object.FindAnyObjectByType<TutorialCompleteUI>().ContinueGame();
+        while (!Ready("Level3")) yield return null;
+        Check(game.MineNoticePending == 0 && game.State == GameState.Playing,
+            "Continue from the mine enters the unlocked mine");
     }
 }
