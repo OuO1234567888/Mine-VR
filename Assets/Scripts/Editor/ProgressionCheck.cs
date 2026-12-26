@@ -475,6 +475,9 @@ public static class ProgressionCheck
         yield return null;
         Check(!GameManager.HasSave, "Finished game no longer offered");
         Check(game.State == GameState.Victory && game.HasCompletedLevel(4) && TutorialCompleteUI.ConsumesInput, "Victory");
+        Check(game.Wins == 1 && game.Score == 89 && game.Rank == "A", "Victory rating and record");
+        game.Win();
+        Check(game.Wins == 1 && game.BestRun.Contains("420"), "Victory recorded exactly once");
         int lifetime = game.UnlockedCount;
         Check(lifetime == 6 && game.RunGoalCount == 6 && game.ResultsPage(2).Contains("重獲自由"),
             "Victory awards and results");
@@ -491,7 +494,7 @@ public static class ProgressionCheck
         Check(game.HighestLevelReached == 1 && game.DeliveredCount(3) == 0 && game.Debt > 0 &&
               !game.TutorialCompleted && game.EquipmentLevel == 1, "New run");
         Check(game.UnlockedCount == lifetime && game.RunGoalCount == 0 && game.EventCount == 0 &&
-            game.SalesRevenue == 0 && game.Knockouts == 0, "New run retains profile only");
+            game.Wins == 1 && game.SalesRevenue == 0 && game.Knockouts == 0, "New run retains profile only");
         game.CollectOre(gold, 2);
         Check(game.SaveRun(), "Save before overwrite");
         game.ResetRun();
@@ -515,7 +518,7 @@ public static class ProgressionCheck
 
         // Exercise each persisted event deterministically, including the exact
         // pickup threshold. These fixtures are only written to the batch slot.
-        for (int kind = 0; kind < 3; kind++)
+        for (int kind = 0; kind < 4; kind++)
         {
             string fixture = @"{""version"":2,""scene"":""Level1"",""lastMine"":""Level1"",""debt"":4500,
                 ""equipment"":5,""collected"":49,""highest"":2,""completed"":[1,2],""valves"":[],""inventory"":[],
@@ -532,6 +535,7 @@ public static class ProgressionCheck
             Check(game.EventCount == 0 && game.OreUntilEvent == 1, "Event waits for threshold");
             game.CollectOre(gold, 1);
             Check(game.EventCount == 1 && game.OreUntilEvent >= 4 && game.OreUntilEvent <= 7 &&
+                  game.Stock(Supply.Antidote) == (kind == 3 ? 1 : 0) &&
                   game.Money == (kind == 0 ? 80 : 0) &&
                   Mathf.Approximately(game.MiningSpeed, normalSpeed * (kind == 1 ? 1.5f : 1f)) &&
                   Mathf.Approximately(mineGas.CurrentRate, normalRate * (kind == 2 ? .5f : 1f)),
@@ -539,6 +543,24 @@ public static class ProgressionCheck
             Check(game.UnlockedCount == 8, "All eight achievements reachable");
         }
 
+        Check(game.Stock(Supply.Antidote) == 1, "Supply cache grants a free antidote");
+        System.IO.File.WriteAllText(path, @"{""version"":2,""scene"":""Level1"",""lastMine"":""Level1"",""debt"":4500,
+            ""equipment"":5,""highest"":2,""completed"":[1,2],""valves"":[],""inventory"":[],
+            ""journal"":{""untilEvent"":2,""nextEvent"":3,""stock"":[5]}}");
+        Check(game.TryContinue(out var cacheMine), "Full supply cache fixture");
+        SceneManager.LoadScene(cacheMine);
+        yield return null;
+        while (!Ready("Level1")) yield return null;
+        game.CollectOre(gold, 2);
+        Check(game.Stock(Supply.Antidote) == 5 && game.BreezeSeconds == 20 && game.EventCount == 1,
+            "Full supply cache substitutes ventilation without exceeding capacity");
+        System.IO.File.WriteAllText(path, @"{""version"":2,""scene"":""Level1"",""lastMine"":""Level1"",""debt"":4500,
+            ""equipment"":5,""highest"":2,""completed"":[1,2],""valves"":[],""inventory"":[],""journal"":{}}");
+        Check(game.TryContinue(out var shopFixtureScene), "Legacy run before shop");
+        SceneManager.LoadScene(shopFixtureScene);
+        yield return null;
+        while (!Ready("Level1")) yield return null;
+        game.CollectOre(gold, 2);
         // Exercise the real shop and backpack in an isolated run.
         Portal("Lobby").Interact();
         while (!Ready("Lobby")) yield return null;

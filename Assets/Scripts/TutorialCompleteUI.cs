@@ -106,7 +106,10 @@ public sealed class TutorialCompleteUI : MonoBehaviour
 
     private void ShowResults()
     {
-        heading.text = page == 0 ? "礦坑通關　1/3" : page == 1 ? "探險紀錄　2/3" : "本輪成就　3/3";
+        heading.text = page == 0 ? $"通關 {manager.Rank}　{manager.Score} 分　1/3" : page == 1 ? "探險紀錄　2/3" : "本輪成就　3/3";
+        summary.enableAutoSizing = true;
+        summary.fontSizeMin = 19;
+        summary.fontSizeMax = 30;
         summary.text = manager.ResultsPage(page);
         pageButton.text = page == 2 ? "回到總覽" : "下一頁";
     }

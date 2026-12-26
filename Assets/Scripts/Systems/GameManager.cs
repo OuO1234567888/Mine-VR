@@ -312,6 +312,7 @@ public partial class GameManager : MonoBehaviour
             PlayFeedback(completionSound);
         SetState(GameState.Victory);
         CheckGoals(false);
+        RecordVictory();
         SaveRun();
     }
 

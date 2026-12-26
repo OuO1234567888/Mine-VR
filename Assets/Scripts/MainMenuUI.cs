@@ -48,7 +48,7 @@ public class MainMenuUI : MonoBehaviour
         }
         string preview = GameManager.SavePreview();
         shift.text = next == MenuPage.Confirm ? "確認後將從教學重新開始，原有進度會被取代" :
-            preview.Length > 0 ? preview : "第一班　挖掘礦脈・升級裝備・還清債務";
+            preview.Length > 0 ? preview : GameManager.Instance.Wins > 0 ? GameManager.Instance.BestRun : "第一班　挖掘礦脈・升級裝備・還清債務";
     }
 
     private void SetPage(MenuPage next)

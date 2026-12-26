@@ -21,7 +21,8 @@ public partial class GameManager
     private sealed class Journal
     {
         public int goals, revenue, knockouts, lost, bonuses, rushes, breezes;
-        public int untilEvent, nextEvent;
+        public int untilEvent, nextEvent, caches;
+        public bool recorded;
         public float seconds, rush, breeze;
         public int[] stock = new int[Products.Length];
         public int spent, protectedOre;
@@ -37,7 +38,7 @@ public partial class GameManager
     public int Knockouts => journal.knockouts;
     public int OreLost => journal.lost;
     public int BonusMoney => journal.bonuses * 80;
-    public int EventCount => journal.bonuses + journal.rushes + journal.breezes;
+    public int EventCount => journal.bonuses + journal.rushes + journal.breezes + journal.caches;
     public int OreUntilEvent => journal.untilEvent;
     public float ActiveSeconds => journal.seconds;
     public float RushSeconds => journal.rush;
@@ -57,6 +58,12 @@ public partial class GameManager
     private void ResetJournal()
     {
         if (!PlayerBuildCheck.IsTest) profile = PlayerPrefs.GetInt(ProfileKey, 0);
+        if (records == null && !PlayerBuildCheck.IsTest)
+        {
+            try { records = JsonUtility.FromJson<Records>(PlayerPrefs.GetString(RecordsKey, "{}")); }
+            catch (ArgumentException) { Debug.LogWarning("無法讀取歷史紀錄"); }
+        }
+        records ??= new Records();
         journal = new Journal();
         InsuredLastTime = 0;
         announcements.Clear();
@@ -68,7 +75,7 @@ public partial class GameManager
     private void RollEvent()
     {
         journal.untilEvent = UnityEngine.Random.Range(4, 8);
-        journal.nextEvent = UnityEngine.Random.Range(0, 3);
+        journal.nextEvent = UnityEngine.Random.Range(0, 4);
     }
 
     private void RestoreJournal(Journal saved)
@@ -80,7 +87,7 @@ public partial class GameManager
                 Array.Resize(ref journal.stock, Products.Length);
             for (int i = 0; i < journal.stock.Length; i++)
                 journal.stock[i] = Mathf.Clamp(journal.stock[i], 0, Capacity((Supply)i));
-            if (journal.untilEvent < 1 || journal.untilEvent > 7 || journal.nextEvent < 0 || journal.nextEvent > 2)
+            if (journal.untilEvent < 1 || journal.untilEvent > 7 || journal.nextEvent < 0 || journal.nextEvent > 3)
                 RollEvent();
         }
         else journal.partialHistory = true;
@@ -152,6 +159,19 @@ public partial class GameManager
                     journal.rush += 20;
                     announcements.Enqueue("順手好鎬　採礦速度提高 50%，持續 20 秒");
                     break;
+                case 3:
+                    journal.caches++;
+                    if (Stock(Supply.Antidote) < Capacity(Supply.Antidote))
+                    {
+                        journal.stock[(int)Supply.Antidote]++;
+                        announcements.Enqueue("礦道補給箱　獲得解毒劑 ×1");
+                    }
+                    else
+                    {
+                        journal.breeze += 20;
+                        announcements.Enqueue("補給已滿　改為通風減毒 20 秒");
+                    }
+                    break;
                 default:
                     journal.breezes++;
                     journal.breeze += 20;
@@ -180,9 +200,37 @@ public partial class GameManager
         if (CurrentNotice != null) noticeTime = 2.8f;
     }
 
+    private const string RecordsKey = "MineVR.Records.1";
+    [Serializable]
+    private class Records
+    {
+        public int wins, fastest, revenue, bestScore;
+    }
+    private Records records;
+    public int Wins => records?.wins ?? 0;
+    public int Score => Mathf.Clamp(70 + 3 * RunGoalCount + (SealedCount == 3 ? 6 : 0)
+        - Mathf.Min(45, Knockouts * 5), 0, 100);
+    public string Rank => Score >= 94 ? "S" : Score >= 85 ? "A" : Score >= 70 ? "B" : "C";
+    public string BestRun => Wins == 0 ? "" :
+        $"通關 {Wins} 次　最快 {records.fastest / 60:00}:{records.fastest % 60:00}　最高營收 ${records.revenue:N0}　最佳 {records.bestScore} 分";
+
+    private void RecordVictory()
+    {
+        if (journal.recorded) return;
+        journal.recorded = true;
+        int seconds = Mathf.Max(1, Mathf.CeilToInt(ActiveSeconds));
+        records.wins++;
+        records.fastest = records.fastest == 0 ? seconds : Mathf.Min(seconds, records.fastest);
+        records.revenue = Mathf.Max(records.revenue, SalesRevenue);
+        records.bestScore = Mathf.Max(records.bestScore, Score);
+        if (PlayerBuildCheck.IsTest) return;
+        PlayerPrefs.SetString(RecordsKey, JsonUtility.ToJson(records));
+        PlayerPrefs.Save();
+    }
+
     public string ResultsPage(int page)
     {
-        int elapsed = Mathf.FloorToInt(journal.seconds);
+        int elapsed = Mathf.Max(1, Mathf.CeilToInt(journal.seconds));
         string note = journal.partialHistory ? "（部分統計自更新起）" : "";
         if (page == 0)
             return $"還款 ${originalDebt - Debt:N0}　餘額 ${Money:N0}　裝備 Lv.{EquipmentLevel}\n" +
@@ -190,11 +238,11 @@ public partial class GameManager
                 $"營收 ${SalesRevenue:N0}　獎金 ${BonusMoney:N0}　補給 ${journal.spent:N0}{note}";
         if (page == 1)
             return $"關閉閥門 {sealedValves.Count}/3　中毒 {Knockouts} 次　遺失 {OreLost}　理賠 {journal.protectedOre}\n" +
-                $"隨機事件 {EventCount} 次　獎金 {journal.bonuses}　加速 {journal.rushes}　通風 {journal.breezes}\n" +
+                $"事件 {EventCount}　獎金 {journal.bonuses}　加速 {journal.rushes}　通風 {journal.breezes}　補給 {journal.caches}\n" +
                 $"本輪成就 {RunGoalCount}/{GoalCount}　累計解鎖 {UnlockedCount}/{GoalCount}{note}";
         var earned = new List<string>();
         for (int i = 0; i < Goals.Length; i++)
             if ((journal.goals & (1 << i)) != 0) earned.Add(Goals[i]);
-        return earned.Count == 0 ? "本輪尚未獲得成就" : string.Join("　", earned);
+        return (earned.Count == 0 ? "本輪尚未獲得成就" : string.Join("　", earned)) + "\n" + BestRun;
     }
 }
