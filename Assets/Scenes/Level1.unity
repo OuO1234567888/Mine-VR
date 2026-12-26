@@ -10861,7 +10861,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 6, y: 8, z: 6}
+  m_Size: {x: 6, y: 25.71, z: 6}
   m_Center: {x: 0, y: 1.2, z: 0}
 --- !u!1 &706267740
 GameObject:
@@ -32474,7 +32474,7 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
