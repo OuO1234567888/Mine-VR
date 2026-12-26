@@ -5,7 +5,7 @@ public partial class GameHUD
 {
     private bool settingsOpen;
     private int selection;
-    private static readonly string[] OptionNames = { "遊戲音量", "滑鼠靈敏度", "手把靈敏度", "出口指引" };
+    private static readonly string[] OptionNames = { "遊戲音量", "滑鼠靈敏度", "手把靈敏度", "出口指引", "手把震動" };
     private PlayerController explorer;
     private Machine exitPortal;
     private LevelController trackedLevel;
@@ -24,6 +24,7 @@ public partial class GameHUD
 
     private void Adjust(int direction)
     {
+        if (selection == 4) { PlaySettings.Vibration = direction > 0; return; }
         PlaySettings.Apply(PlaySettings.Volume + (selection == 0 ? direction * 5 : 0),
             PlaySettings.Mouse + (selection == 1 ? direction * 5 : 0),
             PlaySettings.Stick + (selection == 2 ? direction * 5 : 0),
@@ -56,8 +57,8 @@ public partial class GameHUD
     {
         Fill(new Rect(0, 0, VW, VH), new Color(0, 0, 0, .72f));
         float width = Mathf.Min(460, VW - 20);
-        float x = (VW - width) / 2, y = VH / 2 - 174;
-        Fill(new Rect(x, y, width, 348), new Color(.045f,.085f,.13f,.98f));
+        float x = (VW - width) / 2, y = VH / 2 - 198;
+        Fill(new Rect(x, y, width, 396), new Color(.045f,.085f,.13f,.98f));
         Fill(new Rect(x, y, width, 4), new Color(1f,.76f,.36f));
         GUI.Label(new Rect(x, y + 10, width, 38), "遊戲設定", bigStyle);
         for (int i = 0; i < OptionNames.Length; i++)
@@ -71,6 +72,7 @@ public partial class GameHUD
                 0 => PlaySettings.Volume + "%",
                 1 => PlaySettings.Mouse + "%",
                 2 => PlaySettings.Stick + "%",
+                4 => PlaySettings.Vibration ? "開啟" : "關閉",
                 _ => PlaySettings.Guide ? "開啟" : "關閉"
             };
             GUI.Label(new Rect(x + width - 151, top + 8, 88, 28), value, centerStyle);
@@ -85,10 +87,10 @@ public partial class GameHUD
                 Adjust(1);
             }
         }
-        GUI.Label(new Rect(x, y + 252, width, 26), "方向鍵上下選擇，左右調整", centerStyle);
-        if (GUI.Button(new Rect(x + 14, y + 288, width / 2 - 20, 42), "恢復預設（R / X）", buttonStyle))
+        GUI.Label(new Rect(x, y + 300, width, 26), "方向鍵上下選擇，左右調整", centerStyle);
+        if (GUI.Button(new Rect(x + 14, y + 336, width / 2 - 20, 42), "恢復預設（R / X）", buttonStyle))
             PlaySettings.Defaults();
-        if (GUI.Button(new Rect(x + width / 2 + 6, y + 288, width / 2 - 20, 42), "儲存返回（Esc / B）", buttonStyle))
+        if (GUI.Button(new Rect(x + width / 2 + 6, y + 336, width / 2 - 20, 42), "儲存返回（Esc / B）", buttonStyle))
             CloseSettings();
     }
 

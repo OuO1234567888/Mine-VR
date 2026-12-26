@@ -79,7 +79,10 @@ public sealed class GameplayHUD : MonoBehaviour
         bool canAim = !hasPlayer || stereo || Cursor.lockState == CursorLockMode.Locked;
         bool onOre = hasPlayer && player.IsAimingAtOre;
         crosshair.enabled = canAim;
-        crosshair.color = onOre ? TargetColor : (Color32)Color.white;
+        float impact = hasPlayer ? player.Impact : 0;
+        crosshair.rectTransform.localScale = Vector3.one * (1f + .28f * impact);
+        crosshair.color = impact > 0 && player.OreImpact ? new Color(.34f, 1f, .88f) :
+            onOre ? (Color)TargetColor : Color.white;
 
         // End the lesson on the first swing, even if the player already knew the controls.
         if (hasPlayer && player.IsMining)

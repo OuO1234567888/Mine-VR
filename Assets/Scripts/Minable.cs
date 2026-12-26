@@ -7,6 +7,25 @@ using UnityEngine.Rendering;
 public partial class Minable : MonoBehaviour
 {
     private static AudioClip strikeSound;
+    private static readonly AudioSource[] voices = new AudioSource[6];
+    private static int nextVoice;
+
+    private static void PlayAt(AudioClip clip, Vector3 position, float pitch)
+    {
+        if (clip == null || !Application.isPlaying) return;
+        int slot = nextVoice++ % voices.Length;
+        var source = voices[slot];
+        if (!source)
+        {
+            source = voices[slot] = new GameObject("採掘音效").AddComponent<AudioSource>();
+            source.spatialBlend = 1;
+            source.playOnAwake = false;
+        }
+        source.transform.position = position;
+        source.clip = clip;
+        source.pitch = pitch;
+        source.Play();
+    }
     private static AudioClip breakSound;
 
     private static void PlayBreakSound(Vector3 position)
@@ -14,7 +33,7 @@ public partial class Minable : MonoBehaviour
         if (breakSound == null)
             breakSound = Resources.Load<AudioClip>("RockBreak");
         if (breakSound != null)
-            AudioSource.PlayClipAtPoint(breakSound, position);
+            PlayAt(breakSound, position, .95f);
     }
     private const float MiningIdleTimeout = 0.5f;
 
@@ -408,7 +427,7 @@ public partial class Minable : MonoBehaviour
         if (strikeSound == null)
             strikeSound = Resources.Load<AudioClip>("MineVRPickStrike");
         if (strikeSound != null)
-            AudioSource.PlayClipAtPoint(strikeSound, hitPoint);
+            PlayAt(strikeSound, hitPoint, Mineral == null ? .94f : 1.14f);
 
         if (mineParticlePrefab == null)
             return;

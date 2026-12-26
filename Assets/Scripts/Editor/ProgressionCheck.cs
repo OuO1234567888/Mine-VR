@@ -76,6 +76,15 @@ public static class ProgressionCheck
 
     static void CheckBurial(int count, OreData gold, int goldCount)
     {
+        var view = Camera.main;
+        Physics.SyncTransforms();
+        var feet = UnityEngine.Object.FindAnyObjectByType<PlayerController>().transform.position;
+        Check(view.transform.IsChildOf(UnityEngine.Object.FindAnyObjectByType<PlayerController>().transform) &&
+              Physics.RaycastAll(feet + Vector3.up * .3f, Vector3.down, .65f)
+                  .Any(hit => hit.collider.GetComponent<Minable>() != null),
+              SceneManager.GetActiveScene().name + " camera attached and spawn grounded");
+
+
         var parts = UnityEngine.Object.FindObjectsByType<Minable>();
         var healthField = typeof(Minable).GetField("voxelHealth",
             System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
@@ -259,6 +268,11 @@ public static class ProgressionCheck
             InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.DpadLeft));
             yield return null;
             Check(PlaySettings.Volume == 95, "Gamepad opens settings and adjusts volume");
+            InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.DpadUp));
+            yield return null;
+            InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.DpadLeft));
+            yield return null;
+            Check(!PlaySettings.Vibration && PlaySettings.Volume == 95, "Gamepad disables vibration independently");
             InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.East));
             yield return null;
             Check(game.State == GameState.Paused && Ready("Tutorial"), "Settings returns to pause");
@@ -428,6 +442,7 @@ public static class ProgressionCheck
         Check(game.CurrentLevel.Gas.SpreadSeconds >= 17 && game.CurrentLevel.Gas.SpreadSeconds < 22,
               "Reload retains fog front");
         var loadedMiner = UnityEngine.Object.FindAnyObjectByType<PlayerController>();
+        Debug.Log($"[Pose] saved={pose}, restored={loadedMiner.transform.position}, tilt={loadedMiner.Pitch}, gas={game.CurrentLevel.Gas.Normalized}");
         Check(Vector3.Distance(loadedMiner.transform.position, pose) < 1f &&
               Mathf.Abs(loadedMiner.Pitch - 19f) < .1f && game.CurrentLevel.Gas.Normalized > .3f,
               "Restore position, look and gas");

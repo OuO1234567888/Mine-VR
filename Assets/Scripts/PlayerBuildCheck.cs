@@ -91,6 +91,17 @@ public sealed class PlayerBuildCheck : MonoBehaviour
             yield return null;
             var game = GameManager.Instance;
             yield return Snapshot(scene);
+            if (scene != "Lobby")
+            {
+                var player = FindAnyObjectByType<PlayerController>();
+                var view = player.GetComponentInChildren<Camera>();
+                Physics.SyncTransforms();
+                var feet = player.transform.position;
+                var below = Physics.RaycastAll(feet + Vector3.up * .3f, Vector3.down, .65f);
+                bool grounded = Array.Exists(below, hit => hit.collider.GetComponent<Minable>() != null);
+                Debug.Log($"[PlayerCheck] {scene} camera={view.transform.position}, feet={feet}, grounded={grounded}");
+                if (!grounded || Camera.main != view) failed = true;
+            }
             if (scene == "Lobby")
             {
                 game.AddMoney(580);

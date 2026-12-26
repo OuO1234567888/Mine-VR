@@ -30,6 +30,22 @@ public class PlayerController : MonoBehaviour
     private float pitch;
     private float verticalVelocity;
     private float nextMiningTime;
+    private Gamepad vibratingPad;
+    private float pulseUntil;
+    public float Impact => Mathf.Clamp01((pulseUntil - Time.unscaledTime) / .12f);
+    public bool OreImpact { get; private set; }
+
+    private void EndPulse()
+    {
+        if (vibratingPad != null && vibratingPad.added) vibratingPad.SetMotorSpeeds(0, 0);
+        vibratingPad = null;
+        pulseUntil = 0;
+    }
+
+    private void OnApplicationFocus(bool focused)
+    {
+        if (!focused) EndPulse();
+    }
     private Minable currentMiningTarget;
     private Minable aimedTarget;
     public bool IsAimingAtOre => aimedTarget != null;
@@ -189,6 +205,8 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
+        if (pulseUntil > 0 && (Time.unscaledTime >= pulseUntil || GameManager.Instance.State != GameState.Playing ||
+            GameHUD.SupplyInput || !Application.isFocused)) EndPulse();
         if (GameHUD.SupplyInput || ShopUI.ConsumesInput || TutorialCompleteUI.ConsumesInput) { StopCurrentMining(); return; }
         if (GameManager.Instance.State != GameState.Playing) { StopCurrentMining(); return; }
         // 以最後站穩的高度為準，往下走階梯不會誤判為掉出地圖。
@@ -317,6 +335,14 @@ public class PlayerController : MonoBehaviour
 
         var manager = GameManager.Instance;
         nextMiningTime = Time.time + miningInterval / manager.MiningSpeed;
+        OreImpact = target.Mineral != null;
+        pulseUntil = Time.unscaledTime + .12f;
+        if (PlaySettings.Vibration && Application.isFocused && !PlayerBuildCheck.IsTest &&
+            attackAction.activeControl?.device is Gamepad pad && pad.added)
+        {
+            vibratingPad = pad;
+            pad.SetMotorSpeeds(OreImpact ? .24f : .12f, OreImpact ? .5f : .22f);
+        }
         target.Hit(manager.MiningDamage, hit.point, hit.normal);
     }
 
@@ -379,10 +405,36 @@ public class PlayerController : MonoBehaviour
         if (floorCollider == null)
             return;
 
-        transform.position = new Vector3(
-            shellBounds.center.x,
-            floorCollider.bounds.max.y + 0.05f,
-            shellBounds.center.z);
+        // The highest voxel in a chunk can be several metres above the floor
+        // under its centre. Use the local surface and sync the controller.
+        Vector3 origin = shellBounds.center;
+        origin.y = floorCollider.bounds.max.y + .5f;
+        bool PlaceAt(Vector3 point)
+        {
+            float surface = float.NegativeInfinity;
+            var ray = new Ray(point, Vector3.down);
+            foreach (var part in minables)
+            {
+                if (!part.IsVoxelChunk || part.transform.parent != mineRoot) continue;
+                var mesh = part.GetComponent<MeshCollider>();
+                if (mesh != null && mesh.Raycast(ray, out var hit, shellBounds.size.y + 1f))
+                    surface = Mathf.Max(surface, hit.point.y);
+            }
+            if (!float.IsFinite(surface)) return false;
+            point.y = surface + .05f;
+            if (Blocked(point)) return false;
+            PlayerUtil.Teleport(transform, point);
+            return true;
+        }
+
+        Physics.SyncTransforms();
+        bool placed = PlaceAt(origin);
+        for (int ring = 1; !placed && ring <= 4; ring++)
+            for (int x = -ring; !placed && x <= ring; x++)
+                for (int z = -ring; !placed && z <= ring; z++)
+                    if (Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)) == ring)
+                        placed = PlaceAt(origin + new Vector3(x, 0, z) * .5f);
+        if (!placed) PlayerUtil.Teleport(transform, origin);
         yaw = 90f;
         pitch = 25f;
         ApplyLookRotation();
@@ -402,6 +454,7 @@ public class PlayerController : MonoBehaviour
 
     private void OnDisable()
     {
+        EndPulse();
         StopCurrentMining();
         if (playerActionMap != null)
             playerActionMap.Disable();
