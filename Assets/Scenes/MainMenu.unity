@@ -1357,7 +1357,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   startingDebt: 1000000
   startingMoney: 0
-  upgradeCosts: 3075000070110100580f020080a90300
+  upgradeCosts: 983a0000409c00001873010010980200
   loseOreOnDeath: 1
 --- !u!4 &1825762175
 Transform:

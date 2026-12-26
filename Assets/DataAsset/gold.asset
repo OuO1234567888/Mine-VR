@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: gold
   m_EditorClassIdentifier: Assembly-CSharp::OreData
   displayName: "\u91D1\u7926"
-  sellPrice: 24000
+  sellPrice: 10000
   scannerTarget: 1

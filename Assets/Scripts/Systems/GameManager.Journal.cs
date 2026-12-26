@@ -37,7 +37,7 @@ public partial class GameManager
     public int SalesRevenue => journal.revenue;
     public int Knockouts => journal.knockouts;
     public int OreLost => journal.lost;
-    private const int BonusPayout = 13_000;
+    private const int BonusPayout = 2_000;
     public int BonusMoney => journal.bonusPaid;
     public int EventCount => journal.bonuses + journal.rushes + journal.breezes + journal.caches;
     public int OreUntilEvent => journal.untilEvent;

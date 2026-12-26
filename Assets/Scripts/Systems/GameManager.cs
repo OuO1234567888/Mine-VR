@@ -44,7 +44,7 @@ public partial class GameManager : MonoBehaviour
 
     [Header("裝備升級")]
     [Tooltip("第 N 個數字 = 從等級 N 升到等級 N+1 的價格。最高等級 = 陣列長度 + 1")]
-    [SerializeField] private int[] upgradeCosts = { 30_000, 70_000, 135_000, 240_000 };
+    [SerializeField] private int[] upgradeCosts = { 15_000, 40_000, 95_000, 170_000 };
 
     [Header("死亡")]
     [Tooltip("被毒氣毒暈時，是否遺失身上的礦物")]
