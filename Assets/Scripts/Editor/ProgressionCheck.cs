@@ -569,8 +569,25 @@ public static class ProgressionCheck
         Portal("Lobby").Interact();
         while (!Ready("Lobby")) yield return null;
         Check(game.Stock(Supply.Insurance) == 0 && !game.BuySupply(Supply.Antidote, out _), "Old save starts empty, purchase requires shop");
-        ShopUI.Instance.Open(false);
-        game.SellAllOre(); // The preceding event fixture collected two gold.
+        var shop = ShopUI.Instance;
+        var shopFields = new SerializedObject(shop);
+        var salePage = (GameObject)shopFields.FindProperty("salePage").objectReferenceValue;
+        var workshopPage = (GameObject)shopFields.FindProperty("workshopPage").objectReferenceValue;
+        var stations = UnityEngine.Object.FindObjectsByType<Machine>();
+        Machine Station(Machine.MachineType type) => stations.Single(machine =>
+            new SerializedObject(machine).FindProperty("type").enumValueIndex == (int)type);
+        Station(Machine.MachineType.UpgradeEquipment).Interact();
+        int bagBefore = game.Inventory.TotalCount;
+        shop.Sell();
+        Check(workshopPage.activeInHierarchy && !salePage.activeSelf && bagBefore > 0 &&
+            game.Inventory.TotalCount == bagBefore, "Workshop hides and blocks mineral sales");
+        game.GetComponent<GameHUD>().OpenCounter();
+        game.GetComponent<GameHUD>().CloseCounter();
+        Check(workshopPage.activeInHierarchy && !salePage.activeSelf, "Supplies returns to workshop");
+        shop.Close();
+        Station(Machine.MachineType.SellOre).Interact();
+        Check(salePage.activeInHierarchy && !workshopPage.activeSelf, "Sale machine opens mineral sales only");
+        shop.Sell(); // The preceding event fixture collected two gold.
         game.TrySpend(game.Money);
         Check(!game.BuySupply(Supply.Insurance, out _) && game.Money == 0, "Insufficient funds do not issue a policy");
         game.AddMoney(150_000);
