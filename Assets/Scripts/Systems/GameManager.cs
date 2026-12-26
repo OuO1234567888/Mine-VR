@@ -151,6 +151,14 @@ public partial class GameManager : MonoBehaviour
     public const int TutorialOreRequired = 3;
 
     /// <summary>收集與販售條件均成立時，通知跨場景的教學結算面板。</summary>
+    public int MineNoticePending { get; private set; }
+
+    public void AcknowledgeMineNotice()
+    {
+        MineNoticePending = 0;
+        SaveRun();
+    }
+
     public bool TutorialNoticePending { get; private set; }
     public void AcknowledgeTutorialNotice() => TutorialNoticePending = false;
     public bool TutorialCompleted { get; private set; }
@@ -255,6 +263,7 @@ public partial class GameManager : MonoBehaviour
         TotalOreCollected = 0;
         HighestLevelReached = 1;
         LastMineScene = "Tutorial";
+        MineNoticePending = 0;
         TutorialCompleted = false;
         TutorialNoticePending = false;
         SellCount = 0;
@@ -293,11 +302,7 @@ public partial class GameManager : MonoBehaviour
 
         int level = pendingLevel;
         pendingLevel = 0;
-        if (!completedLevels.Add(level)) return;
-        HighestLevelReached = Mathf.Max(HighestLevelReached, level + 1);
-        PlayFeedback(completionSound);
-        ShowMessage($"第 {level} 關完成！已解鎖第 {level + 1} 關");
-        LevelCompleted?.Invoke(level);
+        CompleteLevel(level);
     }
 
     // ---------- 關卡 ----------
@@ -325,8 +330,15 @@ public partial class GameManager : MonoBehaviour
     public void CompleteLevel(int levelIndex)
     {
         if (pendingLevel == levelIndex) pendingLevel = 0;
-        completedLevels.Add(levelIndex);
-        SetState(GameState.LevelComplete);
+        if (!completedLevels.Add(levelIndex)) return;
+        if (levelIndex == 2 || levelIndex == 3)
+        {
+            HighestLevelReached = Mathf.Max(HighestLevelReached, levelIndex + 1);
+            MineNoticePending = levelIndex;
+            PlayFeedback(completionSound);
+            SaveRun();
+        }
+        else SetState(GameState.LevelComplete);
         if (LevelCompleted != null)
             LevelCompleted(levelIndex);
     }
