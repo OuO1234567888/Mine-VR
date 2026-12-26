@@ -1617,7 +1617,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "礦坑補給站"
+  m_text: "礦材販售"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: ffb4f37f84883874ab0a29dd808383d0, type: 2}
   m_sharedMaterial: {fileID: 4700402707170620571, guid: ffb4f37f84883874ab0a29dd808383d0, type: 2}
@@ -1893,7 +1893,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u7926\u6750\u8ca9\u552e"
+  m_text: "背包礦材"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: ffb4f37f84883874ab0a29dd808383d0, type: 2}
   m_sharedMaterial: {fileID: 4700402707170620571, guid: ffb4f37f84883874ab0a29dd808383d0, type: 2}
@@ -2287,7 +2287,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "裝備工坊"
+  m_text: "裝備升級"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: ffb4f37f84883874ab0a29dd808383d0, type: 2}
   m_sharedMaterial: {fileID: 4700402707170620571, guid: ffb4f37f84883874ab0a29dd808383d0, type: 2}
@@ -3181,8 +3181,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 30, y: 0}
-  m_SizeDelta: {x: 442, y: 496}
+  m_AnchoredPosition: {x: 192, y: 0}
+  m_SizeDelta: {x: 852, y: 496}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1815000060
 GameObject:
@@ -3201,7 +3201,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1815000061
 RectTransform:
   m_ObjectHideFlags: 0
@@ -3221,8 +3221,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 444, y: 0}
-  m_SizeDelta: {x: 350, y: 496}
+  m_AnchoredPosition: {x: 192, y: 0}
+  m_SizeDelta: {x: 852, y: 496}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1815000070
 GameObject:
@@ -3259,7 +3259,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 197}
-  m_SizeDelta: {x: 392, y: 62}
+  m_SizeDelta: {x: 788, y: 62}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1815000080
 GameObject:
@@ -3296,7 +3296,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 22}
-  m_SizeDelta: {x: 392, y: 264}
+  m_SizeDelta: {x: 788, y: 264}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1815000090
 GameObject:
@@ -3335,7 +3335,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: -188}
-  m_SizeDelta: {x: 392, y: 68}
+  m_SizeDelta: {x: 788, y: 68}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1815000100
 GameObject:
@@ -3372,7 +3372,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 374, y: 60}
+  m_SizeDelta: {x: 788, y: 60}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1815000110
 GameObject:
@@ -3409,7 +3409,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 197}
-  m_SizeDelta: {x: 302, y: 62}
+  m_SizeDelta: {x: 788, y: 62}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1815000120
 GameObject:
@@ -3446,7 +3446,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 20}
-  m_SizeDelta: {x: 302, y: 236}
+  m_SizeDelta: {x: 788, y: 236}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1815000130
 GameObject:
@@ -3485,7 +3485,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: -188}
-  m_SizeDelta: {x: 302, y: 68}
+  m_SizeDelta: {x: 788, y: 68}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1815000140
 GameObject:
@@ -3522,7 +3522,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 286, y: 60}
+  m_SizeDelta: {x: 788, y: 60}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1815000150
 GameObject:
@@ -3651,6 +3651,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShopUI
   panel: {fileID: 1815000000}
   canvas: {fileID: 1815000002}
+  stationTitle: {fileID: 1815000033}
+  salePage: {fileID: 1815000050}
+  workshopPage: {fileID: 1815000060}
   balance: {fileID: 1815000043}
   inventory: {fileID: 1815000083}
   equipment: {fileID: 1815000123}
@@ -4349,7 +4352,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: -116}
-  m_SizeDelta: {x: 392, y: 44}
+  m_SizeDelta: {x: 788, y: 44}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1815000272
 CanvasRenderer:
