@@ -40,6 +40,7 @@ public partial class GameHUD
             return null;
         }
 
+        if (!game.TutorialCompleted && !game.TutorialManualOpened) return null;
         if (!game.TutorialCompleted)
             return game.Inventory.TotalCount > 0
                 ? Find(Machine.MachineType.SellOre, "賣礦機")

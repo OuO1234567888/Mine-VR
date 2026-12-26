@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// 第 1 關的教學提示：依序教移動、挖礦、賣礦。每一步完成後自動換下一句，
+/// 第 1 關的教學提示：依序教手冊、移動、挖礦、賣礦。每一步完成後自動換下一句，
 /// 提示文字由 GameHUD 顯示在畫面下方。
 /// 放在第 1 關的任何空物件上，並把 Level 指定為第 1 關的 LevelController
 /// （指定後，只有那一關進行中才會顯示提示）。
@@ -56,11 +56,13 @@ public class TutorialGuide : MonoBehaviour
 
         if (manager.TutorialCompleted)
             CurrentHint = "";
+        else if (!manager.TutorialManualOpened)
+            CurrentHint = "教學 1/4　按 F1 或手把 LB 開啟礦工手冊，查看基本操作";
         else if (!manager.TutorialMoved && manager.TotalOreCollected == 0)
-            CurrentHint = "教學 1/3　用左搖桿（WASD）移動，右搖桿（滑鼠）轉視角";
+            CurrentHint = "教學 2/4　用左搖桿（WASD）移動，右搖桿（滑鼠）轉視角";
         else if (manager.TotalOreCollected < GameManager.TutorialOreRequired)
-            CurrentHint = $"教學 2/3　根據位置提示尋找礦物。接近時會出現橘色小點提示位置，按住滑鼠左鍵（手把 X）挖掘（{manager.TotalOreCollected}/{GameManager.TutorialOreRequired}）";
+            CurrentHint = $"教學 3/4　根據位置提示尋找礦物。接近時會出現橘色小點提示位置，按住滑鼠左鍵（手把 X）挖掘（{manager.TotalOreCollected}/{GameManager.TutorialOreRequired}）";
         else
-            CurrentHint = "教學 3/3　靠近紫色傳送點回交易大廳，在販賣機賣出礦物";
+            CurrentHint = "教學 4/4　靠近紫色傳送點回交易大廳，在販賣機賣出礦物";
     }
 }
