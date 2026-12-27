@@ -55,6 +55,11 @@ public partial class GasSystem
 
     private void RefreshFront()
     {
+        if (AllValvesSealed)
+        {
+            if (surface != null && surface.activeSelf) surface.SetActive(false);
+            return;
+        }
         if (valves == null) return;
         for (int i = 0; i < leaks.Length; i++)
         {
@@ -74,6 +79,7 @@ public partial class GasSystem
 
     public bool ContainsMist(Vector3 point)
     {
+        if (AllValvesSealed) return false;
         float edge = Mathf.Max(Mathf.Abs(point.x - refuge.x) - refuge.z,
             Mathf.Abs(point.z - refuge.y) - refuge.w);
         if (edge <= 0) return false;
@@ -85,7 +91,7 @@ public partial class GasSystem
     }
 
     private void OnDisable() { if (surface != null) surface.SetActive(false); }
-    private void OnEnable() { if (surface != null) surface.SetActive(true); }
+    private void OnEnable() { if (surface != null && !AllValvesSealed) surface.SetActive(true); }
     private void OnDestroy()
     {
         if (surface != null) Destroy(surface);
