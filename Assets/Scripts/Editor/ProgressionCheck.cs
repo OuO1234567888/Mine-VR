@@ -258,7 +258,12 @@ public static class ProgressionCheck
         var block = sample.GetComponent<Minable>();
         block.Hit(2, Vector3.zero);
         Check(Mathf.Approximately(block.MiningProgress, .4f), "Mining progress after hit");
-        UnityEngine.Object.Destroy(sample);
+        Check(block.MatchesScan(Vector3.zero, Vector3.up, sample.transform.position), "Live ore accepts the reticle");
+        block.enabled = false;
+        Check(!block.MatchesScan(Vector3.zero, Vector3.up, sample.transform.position), "Disabled ore has no dig prompt");
+        block.enabled = true;
+        block.Hit(3, Vector3.zero);
+        Check(!block.MatchesScan(Vector3.zero, Vector3.up, sample.transform.position), "Broken ore rejects the reticle before deferred destruction");
         var hud = game.GetComponent<GameHUD>();
         bool Scan(out string label) => hud.TryScan(game.CurrentLevel, PlayerUtil.GetPlayer().position, out _, out _, out label);
         Check(!Scan(out _), "No built-in ore markers in tutorial");

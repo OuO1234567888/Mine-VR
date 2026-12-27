@@ -228,14 +228,28 @@ public partial class Minable : MonoBehaviour
         return TryFindNearestVoxel(localGridPosition, out voxel);
     }
 
-    // Compare with the same cell that HitVoxel would damage, including hits on a pit wall.
-    public bool MatchesScan(Vector3 hitPoint, Vector3 hitNormal, Vector3 target)
+    // Resolve the same cell as HitVoxel, including a hit on the side of a shaft.
+    public bool TryMiningCenter(Vector3 hitPoint, Vector3 hitNormal, out Vector3 center, out float progress)
     {
-        if (!voxelChunkMode) return (transform.position - target).sqrMagnitude < .0001f;
+        center = default;
+        progress = 0;
+        if (!isActiveAndEnabled) return false;
+        if (!voxelChunkMode)
+        {
+            center = transform.position;
+            progress = MiningProgress;
+            return health > 0;
+        }
         if (!ResolveVoxel(hitPoint, hitNormal, out var voxel)) return false;
-        Vector3 center = transform.TransformPoint(((Vector3)voxel + Vector3.one * .5f) * voxelSize);
-        return (center - target).sqrMagnitude < .0001f;
+        center = CenterOf(voxel);
+        // StopMining hides the cracks but keeps the actual damage on this cell.
+        if (voxelHealth.TryGetValue(voxel, out int hp))
+            progress = Mathf.Clamp01(1f - (float)hp / maxHealth);
+        return true;
     }
+
+    public bool MatchesScan(Vector3 hitPoint, Vector3 hitNormal, Vector3 target) =>
+        TryMiningCenter(hitPoint, hitNormal, out var center, out _) && (center - target).sqrMagnitude < .0001f;
 
     private void HitVoxel(int damage, Vector3 hitPoint, Vector3 hitNormal)
     {

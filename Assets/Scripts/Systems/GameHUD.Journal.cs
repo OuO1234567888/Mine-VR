@@ -10,6 +10,9 @@ public partial class GameHUD
     private int coverLayers;
     private bool nearbyMode;
     private bool scanUnderPanel;
+    private int surfaceFrame = -1;
+    private Vector3 oreSurface;
+    private bool surfaceVisible;
     private LevelController scanLevel;
     private OreData wanted;
 
@@ -147,7 +150,21 @@ public partial class GameHUD
         bool collecting = level.LevelIndex == 1 && level.Visit?.trainingDrop != null;
         if (offset.magnitude < 5 && Camera.main != null)
         {
-            var p = Camera.main.WorldToScreenPoint(coverLayers == 0 ? target : target + Vector3.up * .5f);
+            bool aligned = !collecting && explorer.AimsAtScan(target);
+            var marker = collecting ? target : target + Vector3.up * .5f;
+            bool obstructed = false;
+            if (!collecting && coverLayers == 0 && level.Visit?.exposedSample != null)
+            {
+                // OnGUI can run several times per frame. Probe the exposed faces only once.
+                if (surfaceFrame != Time.frameCount)
+                {
+                    surfaceFrame = Time.frameCount;
+                    surfaceVisible = explorer.TryVisibleOreSurface(level.Visit.exposedSample, out oreSurface);
+                }
+                marker = oreSurface;
+                obstructed = !surfaceVisible;
+            }
+            var p = Camera.main.WorldToScreenPoint(marker);
             string edge = ScanEdge(new Vector3(p.x / Screen.width, p.y / Screen.height, p.z), angle);
             if (edge != null)
             {
@@ -163,10 +180,13 @@ public partial class GameHUD
             {
                 float dx = p.x - Screen.width * .5f, dy = p.y - Screen.height * .5f;
                 if (collecting) aiming = "走近撿取";
-                else if (explorer.AimsAtScan(target))
-                    aiming = "按住 X／左鍵";
+                else if (explorer.WaitingForRelease) aiming = "先放開 X／左鍵";
+                else if (aligned) aiming = explorer.IsMining
+                    ? $"挖掘中 {explorer.AimedPercent}%" : "按住 X／左鍵";
+                else if (!explorer.InMiningRange(marker)) aiming = "走近礦點";
+                else if (obstructed) aiming = "靠近坑口或側移";
                 else if (Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dy)) < Screen.height * .038f)
-                    aiming = "往前靠近一步";
+                    aiming = "換個角度往下瞄";
                 else if (Mathf.Abs(dy) > Mathf.Abs(dx))
                     aiming = dy < 0 ? "往下瞄" : "往上瞄";
                 else
@@ -182,23 +202,26 @@ public partial class GameHUD
                 }
                 Color tint = collecting ? Color.green : coverLayers == 2 ? Color.cyan : new Color(1f, .75f, .22f);
                 bool underBanner = level.LevelIndex == 1 && BehindTutorialBanner(y, VW / VH);
-                if (!underBanner)
+                if (!underBanner && !(aligned && Mathf.Abs(x - VW / 2) < 12 && Mathf.Abs(y - VH / 2) < 12))
                 {
                     Fill(new Rect(x - 6, y - 6, 12, 12), Color.black);
                     Fill(new Rect(x - 4, y - 4, 8, 8), tint);
                 }
-                if (level.LevelIndex == 1 || explorer.AimsAtScan(target))
+                if (level.LevelIndex == 1 || aligned)
                 {
                     float left = Mathf.Clamp(x - 84, 0, VW - 428);
                     float safeTop = VW / VH >= 1.65f ? 116 : 194;
                     float top = underBanner ? safeTop : y < safeTop + 50 ? y + 19 : y - 50;
+                    // Keep the prompt and its underline clear of the reticle and progress bar.
+                    if (Mathf.Abs(x - VW / 2) < 110 && Mathf.Abs(y - VH / 2) < 100)
+                        top = Mathf.Min(top, VH / 2 - 68);
                     Fill(new Rect(left, top, 168, 31), new Color(.02f,.05f,.07f,.94f));
                     GUI.Label(new Rect(left, top + 4, 168, 26), aiming, centerStyle);
-                    Fill(new Rect(x - 20, underBanner ? top - 3 : Mathf.Max(safeTop - 4, y - 19), 40, 3), tint);
+                    Fill(new Rect(left + 64, top + 31, 40, 3), tint);
                 }
             }
         }
-        string direction = aiming ?? (offset.magnitude < 1 && coverLayers > 0 ? $"向下挖 {coverLayers} 層" : Bearing(angle));
+        string direction = aiming ?? Bearing(angle);
         return $"{label}　{direction}　{offset.magnitude:0.0} m";
     }
 }

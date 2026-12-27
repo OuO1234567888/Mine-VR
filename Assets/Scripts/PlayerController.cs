@@ -26,8 +26,11 @@ public class PlayerController : MonoBehaviour
     private InputAction sprintAction;
     private HeldItemController heldItemController;
     private bool releaseAfterUse;
-    public string HeldHint => heldItemController == null ? null : heldItemController.CurrentItem switch
+    public bool WaitingForRelease => releaseAfterUse && attackAction.IsPressed();
+    public string HeldHint => WaitingForRelease ? "先放開左鍵或手把 X，再用礦鎬挖掘" :
+        heldItemController == null ? null : heldItemController.CurrentItem switch
     {
+        HeldItemController.Item.Pickaxe => TutorialGuide.MiningHint(this),
         HeldItemController.Item.Scanner => "已裝備探測器　按左鍵／X 啟用定位",
         HeldItemController.Item.Oxygen => "已裝備氧氣瓶　按左鍵／X 開啟防護",
         HeldItemController.Item.Antidote => "已裝備解毒劑　按左鍵／X 解毒",
@@ -57,10 +60,14 @@ public class PlayerController : MonoBehaviour
     }
     private Minable currentMiningTarget;
     private Minable aimedTarget;
-    private Vector3 aimedPoint, aimedNormal;
-    public bool AimsAtScan(Vector3 target) => aimedTarget != null &&
-        aimedTarget.MatchesScan(aimedPoint, aimedNormal, target);
-    public bool IsAimingAtOre => aimedTarget != null;
+    private Vector3 aimedCenter;
+    private float aimedProgress;
+    public int AimedPercent => IsAimingAtOre ? Mathf.RoundToInt(aimedProgress * 100) : 0;
+    public bool AimsAtScan(Vector3 target) => IsAimingAtOre && (aimedCenter - target).sqrMagnitude < .0001f;
+    public bool IsAimingAtOre => aimedTarget != null && isActiveAndEnabled &&
+        !GameHUD.SupplyInput && GameManager.Instance.State == GameState.Playing;
+    public bool InMiningRange(Vector3 point) =>
+        (point - playerCamera.position).sqrMagnitude <= miningDistance * miningDistance;
     public float MiningProgress => IsMining ? currentMiningTarget.MiningProgress : 0f;
     public bool IsMining => currentMiningTarget != null;
     private readonly RaycastHit[] miningHits = new RaycastHit[32];
@@ -224,6 +231,8 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
+        // A gated input frame (including a resume click) must not reuse the last ray.
+        aimedTarget = null;
         if (pulseUntil > 0 && (Time.unscaledTime >= pulseUntil || GameManager.Instance.State != GameState.Playing ||
             GameHUD.SupplyInput || !Application.isFocused)) EndPulse();
         if (GameHUD.SupplyInput || ShopUI.ConsumesInput || TutorialCompleteUI.ConsumesInput) { StopCurrentMining(); return; }
@@ -244,7 +253,6 @@ public class PlayerController : MonoBehaviour
         if (Cursor.lockState != CursorLockMode.Locked && !Application.isBatchMode)
         {
             StopCurrentMining();
-            aimedTarget = null;
             if (attackAction.WasPressedThisFrame())
                 LockCursor();
             return;
@@ -319,6 +327,34 @@ public class PlayerController : MonoBehaviour
         characterController.Move(velocity * Time.deltaTime);
     }
 
+    private RaycastHit CrosshairHit(Vector3 direction, float range)
+    {
+        var origin = playerCamera.position + direction * .1f;
+        int count = Physics.RaycastNonAlloc(origin, direction, miningHits, range,
+            Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        return ClosestMiningHit(count);
+    }
+
+    // Aiming at the centre of a buried cube can hit the lip of the shaft.
+    // These probes only position the marker. They never redirect a pickaxe swing.
+    public bool TryVisibleOreSurface(Minable ore, out Vector3 surface)
+    {
+        var center = ore.transform.position;
+        var top = center + Vector3.up * .49f;
+        var across = Vector3.ProjectOnPlane(center - playerCamera.position, Vector3.up).normalized;
+        bool Visible(Vector3 point, out Vector3 result)
+        {
+            Vector3 offset = point - playerCamera.position;
+            var hit = CrosshairHit(offset.normalized, offset.magnitude);
+            result = hit.point;
+            return hit.collider != null && hit.collider.GetComponentInParent<Minable>() == ore;
+        }
+        if (Visible(top, out surface) || Visible(top + across * .38f, out surface) ||
+            Visible(center, out surface)) return true;
+        surface = top;
+        return false;
+    }
+
     private void UpdateMining()
     {
         if (releaseAfterUse)
@@ -329,7 +365,6 @@ public class PlayerController : MonoBehaviour
         if (heldItemController != null &&
             heldItemController.CurrentItem != HeldItemController.Item.Pickaxe)
         {
-            aimedTarget = null;
             StopCurrentMining();
 
             if (!attackAction.WasPressedThisFrame())
@@ -368,23 +403,26 @@ public class PlayerController : MonoBehaviour
             return;
         }
         Vector3 direction = playerCamera.forward;
-        Vector3 origin = playerCamera.position + direction * 0.1f;
         // Prefer the crosshair. A wider cast alone can clip the edge of an adjacent block.
-        int hitCount = Physics.RaycastNonAlloc(origin, direction, miningHits, miningDistance,
-            Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-        RaycastHit hit = ClosestMiningHit(hitCount);
+        RaycastHit hit = CrosshairHit(direction, miningDistance);
         if (hit.collider == null)
         {
-            hitCount = Physics.SphereCastNonAlloc(origin, miningAimRadius, direction, miningHits,
+            Vector3 origin = playerCamera.position + direction * .1f;
+            int hitCount = Physics.SphereCastNonAlloc(origin, miningAimRadius, direction, miningHits,
                 miningDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             hit = ClosestMiningHit(hitCount);
         }
         Minable target = hit.collider != null ? hit.collider.GetComponentInParent<Minable>() : null;
-        aimedTarget = target;
-        aimedPoint = hit.point;
-        aimedNormal = hit.normal;
+        if (target != null && target.TryMiningCenter(hit.point, hit.normal, out aimedCenter, out aimedProgress))
+        {
+            aimedTarget = target;
+            // A pit wall may expose an ore's side before the rock above it breaks.
+            // Use only a real hit. The scanner still enforces its timer and ore filter.
+            if (!target.IsVoxelChunk && target.Mineral != null && GameManager.Instance.CurrentLevel?.Visit is { } visit)
+                visit.exposedSample = target;
+        }
 
-        if (!attackAction.IsPressed() || target == null)
+        if (!attackAction.IsPressed() || aimedTarget == null)
         {
             StopCurrentMining();
             return;
@@ -408,6 +446,10 @@ public class PlayerController : MonoBehaviour
             pad.SetMotorSpeeds(OreImpact ? .24f : .12f, OreImpact ? .5f : .22f);
         }
         target.Hit(manager.MiningDamage, hit.point, hit.normal);
+        // Breaking a cell rebuilds its collider. Reacquire the new surface next frame.
+        if (!target.TryMiningCenter(hit.point, hit.normal, out var remaining, out aimedProgress) ||
+            (remaining - aimedCenter).sqrMagnitude >= .0001f)
+            aimedTarget = null;
     }
 
     private void StopCurrentMining()

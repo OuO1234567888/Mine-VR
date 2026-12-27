@@ -75,6 +75,157 @@ public sealed class PlayerBuildCheck : MonoBehaviour
         Destroy(pixels);
     }
 
+    // Start with X still down after using the scanner. Exercise the live cast and
+    // both input bindings against this run's real cover, then the ore beneath it.
+    private IEnumerator CheckMiningControls(Gamepad pad, GameHUD hud)
+    {
+        var player = FindAnyObjectByType<PlayerController>();
+        var level = GameManager.Instance.CurrentLevel;
+        var labels = FindAnyObjectByType<GameplayHUD>().GetComponentsInChildren<TMPro.TMP_Text>(true);
+        bool Shown(string text) => Array.Exists(labels, t => t.isActiveAndEnabled && t.text.Contains(text));
+        void Verify(bool ok, string step)
+        {
+            Debug.Log($"[PlayerCheck] Mining {step}={ok}");
+            if (!ok) failed = true;
+        }
+
+        if (!hud.TryScan(level, player.transform.position, out var cover, out var layers, out _) || layers != 1)
+        {
+            Verify(false, "find tutorial cover");
+            yield break;
+        }
+        // Some random deposits are under a low ceiling. RestorePose sends an
+        // invalid stand back to spawn, so verify a real standing position first.
+        Vector3 feet = default;
+        bool StandOver(Vector3 cell)
+        {
+            feet = cell + .65f * Vector3.up - .2f * Vector3.forward;
+            var stand = feet + .1f * Vector3.up;
+            player.RestorePose(stand, 0, 85);
+            return (player.transform.position - stand).sqrMagnitude < .001f;
+        }
+        bool positioned = StandOver(cover);
+        if (!positioned)
+        {
+            foreach (var ore in FindObjectsByType<Minable>())
+            {
+                if (!ore.IsBuried || ore.gameObject.scene != level.gameObject.scene) continue;
+                cover = ore.transform.position + Vector3.up;
+                positioned = StandOver(cover);
+                if (positioned) break;
+            }
+        }
+        // Wait for gravity and the scanner's quarter-second refresh. Check the
+        // actual supporting cell instead of relying on a fixed number of frames.
+        bool StandingOnTarget()
+        {
+            var pos = player.transform.position;
+            if (!hud.TryScan(level, pos, out var selected, out _, out _) ||
+                (cover - selected).sqrMagnitude >= .001f) return false;
+            var below = Physics.RaycastAll(pos + Vector3.up * .3f, Vector3.down, .5f);
+            return Array.Exists(below, hit => hit.collider.TryGetComponent<Minable>(out var rock) &&
+                rock.MatchesScan(hit.point, hit.normal, cover));
+        }
+        float settleBy = Time.realtimeSinceStartup + 2;
+        while (positioned && !StandingOnTarget() && Time.realtimeSinceStartup < settleBy) yield return null;
+        yield return null;
+        yield return null;
+        bool supported = positioned && StandingOnTarget();
+        if (!supported) Debug.Log($"[PlayerCheck] Requested cover {cover}, actual feet {player.transform.position}");
+        Verify(supported, "standing above scanner-selected cover");
+        Verify(player.WaitingForRelease && !player.IsMining && !player.AimsAtScan(cover) &&
+            Shown("先放開") && !Shown("按住滑鼠左鍵"), "held scanner button blocked");
+
+        yield return Snapshot("Borrowed");
+        InputSystem.QueueStateEvent(pad, new GamepadState());
+        // Isolate the distance check from the mine ceiling and other rock faces.
+        // A longer ray must hit the probe while the real pickaxe cannot reach it.
+        var probe = new GameObject("Mining distance test", typeof(BoxCollider), typeof(Minable));
+        probe.transform.position = cover + Vector3.up * 20;
+        player.RestorePose(probe.transform.position + Vector3.up * 6 - Vector3.forward * .65f, 0, 85);
+        Physics.SyncTransforms();
+        yield return null;
+        yield return null;
+        yield return null;
+        var view = Camera.main.transform;
+        bool inLine = probe.GetComponent<BoxCollider>().Raycast(new Ray(view.position, view.forward), out var farHit, 10);
+        Verify(inLine && !player.InMiningRange(farHit.point) && !player.IsAimingAtOre &&
+            !Shown("按住滑鼠左鍵") && Shown("橘點"), "outside reach");
+        probe.SetActive(false);
+        Destroy(probe);
+
+        // Lay a thin shield on the cover. Keep the player's head clear of the mine ceiling.
+        var barrier = new GameObject("Mining occlusion test").AddComponent<BoxCollider>();
+        barrier.transform.position = cover + .59f * Vector3.up;
+        barrier.size = new Vector3(1, .08f, 1);
+        Physics.SyncTransforms();
+        player.RestorePose(feet + .1f * Vector3.up, 0, 85);
+        InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.West));
+        yield return null;
+        yield return null;
+        var camera = Camera.main.transform;
+        bool obstructed = barrier.Raycast(new Ray(camera.position, camera.forward), out _, 5);
+        if (!obstructed || player.IsMining)
+            Debug.Log($"[PlayerCheck] Obstruction ray={obstructed} at {camera.position} facing {camera.forward}, barrier={barrier.bounds}, mining={player.IsMining}");
+        Verify(obstructed && !player.IsAimingAtOre && !player.IsMining && !Shown("按住滑鼠左鍵"), "blocked by nearer surface");
+        barrier.enabled = false;
+        Destroy(barrier.gameObject);
+        InputSystem.QueueStateEvent(pad, new GamepadState());
+        player.RestorePose(feet, 0, 85);
+        yield return new WaitForSecondsRealtime(.3f);
+        yield return null;
+        yield return null;
+        Verify(player.AimsAtScan(cover) && !player.AimsAtScan(cover + Vector3.right) &&
+            Shown("按住滑鼠左鍵"), "ready on marked cell only");
+        yield return Snapshot("MiningReady");
+
+        InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.West));
+        yield return null;
+        Verify(player.IsMining && player.MiningProgress > 0 && player.AimsAtScan(cover), "X damages cover");
+        int chipped = player.AimedPercent;
+        InputSystem.QueueStateEvent(pad, new GamepadState());
+        yield return null;
+        yield return null;
+        Verify(chipped > 0 && !player.IsMining && player.AimedPercent == chipped &&
+            Shown($"覆岩已挖掘 {chipped}%"), "cover damage on release");
+        InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.West));
+        float deadline = Time.realtimeSinceStartup + 4;
+        while (level.Visit.exposedSample == null && Time.realtimeSinceStartup < deadline) yield return null;
+        InputSystem.QueueStateEvent(pad, new GamepadState());
+        yield return null;
+        yield return null;
+        var sample = level.Visit.exposedSample;
+        Verify(sample != null && !player.AimsAtScan(cover) && player.AimsAtScan(sample.transform.position) &&
+            Shown("已瞄準礦石"), "retarget after cover breaks");
+        if (sample == null) yield break;
+        Verify(player.TryVisibleOreSurface(sample, out var surface) && surface.y > sample.transform.position.y,
+            "marker on visible ore face");
+        // A visible side has no previous Reveal notification. Direct contact must
+        // still select the ore instead of guiding the player back to its cover.
+        level.Visit.exposedSample = null;
+        yield return null;
+        yield return null;
+        Verify(level.Visit.exposedSample == sample &&
+            hud.TryScan(level, player.transform.position, out var point, out var depth, out _) &&
+            depth == 0 && point == sample.transform.position && Shown("已瞄準礦石"),
+            "direct ore contact without a reveal notification");
+        var mouse = InputSystem.AddDevice<Mouse>();
+        try
+        {
+            var before = sample.MiningProgress;
+            InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left));
+            deadline = Time.realtimeSinceStartup + 1;
+            while (sample.MiningProgress == before && Time.realtimeSinceStartup < deadline) yield return null;
+            Verify(player.IsMining && sample.MiningProgress > before, "left mouse damages exposed ore");
+            InputSystem.QueueStateEvent(mouse, new MouseState());
+            yield return null;
+            yield return null;
+            Verify(Shown($"已挖掘 {Mathf.RoundToInt(sample.MiningProgress * 100)}%"), "actual damage remains visible on release");
+            yield return Snapshot("MiningProgress");
+        }
+        finally { InputSystem.RemoveDevice(mouse); }
+    }
+
     private IEnumerator CheckValveControls()
     {
         var actor = PlayerUtil.GetPlayer().GetComponent<CharacterController>();
@@ -232,18 +383,13 @@ public sealed class PlayerBuildCheck : MonoBehaviour
                     yield return null;
                     if (hand == null || hand.CurrentItem != HeldItemController.Item.Pickaxe ||
                         FindAnyObjectByType<PlayerController>().IsMining) failed = true;
-                    InputSystem.QueueStateEvent(pad, new GamepadState());
-                    yield return null;
-                    bool borrowed = game.ScannerSeconds > 0 && TutorialGuide.CurrentHint.Contains("橘點") &&
-                        hud.TryScan(game.CurrentLevel, Vector3.zero, out _, out _, out _);
+                    bool borrowed = game.ScannerSeconds > 0 && TutorialGuide.CurrentHint.Contains("橘點");
                     if (!borrowed) failed = true;
-                    for (int settle = 0; settle < 4; ++settle) yield return null;
-                    var labels = FindAnyObjectByType<GameplayHUD>().GetComponentsInChildren<TMPro.TMP_Text>();
-                    bool visible = Array.Exists(labels, t => t.text.Contains("按住滑鼠左鍵"));
-                    Debug.Log($"[PlayerCheck] Tutorial digging hint visible={visible}");
-                    if (!visible) failed = true;
                     Debug.Log($"[PlayerCheck] Tutorial prompts and RB + A + X scanner loan={borrowed}");
-                    yield return Snapshot("Borrowed");
+                    yield return CheckMiningControls(pad, hud);
+                    // The mouse was the last device used. Re-select the gamepad before disconnecting it.
+                    Press(GamepadButton.West);
+                    yield return null;
                 }
                 finally { InputSystem.RemoveDevice(pad); }
                 if (game.State != GameState.Paused || Time.timeScale != 0) failed = true;
