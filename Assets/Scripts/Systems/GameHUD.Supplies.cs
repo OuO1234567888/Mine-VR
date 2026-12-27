@@ -309,7 +309,7 @@ public partial class GameHUD
             Supply item = (Supply)supplyIndex;
 
             description = game.TrainingMine && item == Supply.Scanner
-                ? "裝備後按左鍵／X 定位 30 秒，自動換回礦鎬"
+                ? "裝備後按左鍵／X 定位 60 秒，自動換回礦鎬"
                 : GameManager.Products[supplyIndex].description;
         }
 
