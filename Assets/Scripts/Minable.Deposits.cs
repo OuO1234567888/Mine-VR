@@ -160,7 +160,7 @@ public partial class Minable
 
         ore.coveringRock = null;
         ore.gameObject.SetActive(true);
-        if (visit != null && GameManager.Instance.TrainingMine) visit.exposedSample = ore;
+        if (visit != null) visit.exposedSample = ore;
     }
 
     public static bool Blast(Vector3 origin)

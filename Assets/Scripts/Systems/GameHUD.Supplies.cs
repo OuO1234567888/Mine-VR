@@ -85,6 +85,14 @@ public partial class GameHUD
         }
     }
 
+    public static string SupplyStatus(GameManager game, Supply item)
+    {
+        if ((item == Supply.Scanner && game.ScannerSeconds > 0) ||
+            (item == Supply.Oxygen && game.OxygenSeconds > 0)) return "生效中";
+        if (game.Stock(item) == 0) return "未持有";
+        return item == Supply.Insurance ? "已投保" : "可裝備";
+    }
+
     private void ChooseSupply(GameManager game)
     {
         if (ShopUI.IsOpen)
@@ -124,7 +132,7 @@ public partial class GameHUD
 
         if (supply == Supply.Insurance)
         {
-            supplyNote = "背包保險會自動生效，不需裝備";
+            supplyNote = game.Stock(supply) == 0 ? "尚未投保，請到大廳購買" : "背包保險會自動生效，不需裝備";
             return;
         }
 
@@ -142,7 +150,7 @@ public partial class GameHUD
         }
         if (!trainingScanner && game.Stock(supply) <= 0)
         {
-            supplyNote = "沒有這個道具";
+            supplyNote = "未持有，請到賣礦機或升級機按 Q／RB 購買";
             return;
         }
 
@@ -283,7 +291,7 @@ public partial class GameHUD
                     ? $"＄{game.SupplyPrice(item):N0}"
                     : game.TrainingMine
                         ? item == Supply.Scanner ? "免費" : "未開放"
-                        : item == Supply.Insurance ? "自動" : "可裝備";
+                        : SupplyStatus(game, item);
             }
 
             GUI.Label(new Rect(x + 26, top + 5, w * .42f, 26), name, labelStyle);

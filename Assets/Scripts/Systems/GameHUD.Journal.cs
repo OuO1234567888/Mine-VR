@@ -9,6 +9,7 @@ public partial class GameHUD
     private Vector3 cover;
     private int coverLayers;
     private bool nearbyMode;
+    private bool scanUnderPanel;
     private LevelController scanLevel;
     private OreData wanted;
 
@@ -75,11 +76,16 @@ public partial class GameHUD
             nextScan = 0;
             return true;
         }
-        if (game.TrainingMine && TutorialGuide.SampleInReach(level, pos))
+        // Keep the visible ore selected until it breaks. Do not reveal another buried
+        // mineral while the player is still aiming at this one.
+        var sample = level.Visit?.exposedSample;
+        if (TutorialGuide.SampleInReach(level, pos) &&
+            (game.TrainingMine || nearbyMode || (level.ProspectTarget != null
+                ? sample.Mineral == level.ProspectTarget : sample.Mineral.ScannerTarget)))
         {
             point = cover = level.Visit.exposedSample.transform.position;
             coverLayers = 0;
-            label = "礦石";
+            label = game.TrainingMine ? "礦石" : sample.Mineral.DisplayName;
             nextScan = 0;
             return true;
         }
@@ -144,6 +150,7 @@ public partial class GameHUD
                 aiming = edge;
                 float ex = p.z <= 0 ? (angle < 0 ? 70 : VW - 70) : Mathf.Clamp(p.x / uiScale, 70, VW - 70);
                 float ey = p.z <= 0 ? VH * .5f : Mathf.Clamp(VH - p.y / uiScale, 150, VH - 155);
+                if (ey >= VH * .30f - 20) ex = Mathf.Min(ex, VW - 320);
                 Fill(new Rect(ex - 56, ey - 16, 112, 32), new Color(.02f,.05f,.07f,.94f));
                 Fill(new Rect(ex - 56, ey + 16, 112, 3), collecting ? Color.green : coverLayers == 2 ? Color.cyan : new Color(1f,.75f,.22f));
                 GUI.Label(new Rect(ex - 56, ey - 12, 112, 26), edge, centerStyle);
@@ -164,12 +171,17 @@ public partial class GameHUD
             if (p.z > 0 && p.x > 0 && p.x < Screen.width && p.y > 0 && p.y < Screen.height)
             {
                 float x = p.x / uiScale, y = VH - p.y / uiScale;
+                if (x > VW - 258 && y > VH * .30f - 12)
+                {
+                    // Keep the point at its actual projection and clear the side panel around it.
+                    scanUnderPanel = true;
+                }
                 Color tint = collecting ? Color.green : coverLayers == 2 ? Color.cyan : new Color(1f, .75f, .22f);
                 Fill(new Rect(x - 6, y - 6, 12, 12), Color.black);
                 Fill(new Rect(x - 4, y - 4, 8, 8), tint);
                 if (level.LevelIndex == 1 || explorer.AimsAtScan(target))
                 {
-                    float left = Mathf.Clamp(x - 84, 0, VW - 168);
+                    float left = Mathf.Clamp(x - 84, 0, VW - 428);
                     float top = y < 165 ? Mathf.Max(114, y + 19) : y - 50;
                     Fill(new Rect(left, top, 168, 31), new Color(.02f,.05f,.07f,.94f));
                     GUI.Label(new Rect(left, top + 4, 168, 26), aiming, centerStyle);

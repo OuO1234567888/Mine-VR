@@ -475,10 +475,12 @@ public static class ProgressionCheck
         UnityEngine.Object.FindAnyObjectByType<TutorialCompleteUI>().ContinueGame();
         Check(Portal("@last").Prompt.Contains("已封閉"), "Tutorial return sealed");
         Check(hud.LobbyTarget(game) == Portal("Level1"), "Route to unlocked first mine");
+        Check(Portal("Level1").Prompt.Contains("未帶探測器"), "First mine warns before entering without a scanner");
         Portal("Level1").Interact();
         while (!Ready("Level1")) yield return null;
         CheckBurial(138, gold, 13);
         Check(!Scan(out _), "No ore overlay in first working mine");
+        Check(GameHUD.SupplyStatus(game, Supply.Scanner) == "未持有", "Empty supplies never offered as equippable");
         var fog = game.CurrentLevel.Gas;
         var zone = UnityEngine.Object.FindAnyObjectByType<SafeZone>().GetComponent<Collider>().bounds;
         var fringe = zone.center + Vector3.right * (zone.extents.x + 6);
@@ -833,6 +835,9 @@ public static class ProgressionCheck
         game.Pause();
         yield return null;
         Check(game.OxygenSeconds == 20 && game.ScannerSeconds == 60, "Pause freezes timed supplies");
+        Check(GameHUD.SupplyStatus(game, Supply.Scanner) == "生效中" &&
+            GameHUD.SupplyStatus(game, Supply.Charge) == "可裝備" &&
+            GameHUD.SupplyStatus(game, Supply.Insurance) == "已投保", "Supply labels reflect timers, equipment and coverage");
         game.Resume();
         var miner11 = UnityEngine.Object.FindAnyObjectByType<PlayerController>();
         Vector3 rock = default;
@@ -1107,6 +1112,13 @@ public static class ProgressionCheck
                     for (int hp = Health(stone); hp > 0; hp -= damage) { stone.Hit(damage, point, Vector3.up); swings++; }
                 }
                 if (ore.IsBuried) throw new Exception("Unbroken cover in " + mine);
+                if (mine == "Level1" && count == 0)
+                {
+                    var anchor = ore.transform.position;
+                    Check(game.GetComponent<GameHUD>().TryScan(game.CurrentLevel, anchor + Vector3.up * 2,
+                        out var pointNow, out var depthNow, out _) && pointNow == anchor && depthNow == 0,
+                        "Scanner stays on exposed rare ore until mined");
+                }
                 for (int hp = Health(ore); hp > 0; hp -= damage) { ore.Hit(damage, ore.transform.position); swings++; }
                 count++;
                 if (mine == "Tutorial" && count == 3 || mine == "Level2" && count == 5 || count % 6 == 0 || count == ores.Length)

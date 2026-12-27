@@ -121,12 +121,16 @@ public partial class GameHUD
             Fill(new Rect(center - 72, VH / 2 + 30, 144, 8), Color.black);
             Fill(new Rect(center - 71, VH / 2 + 31, 142 * explorer.MiningProgress, 6), new Color(1,.76f,.36f));
         }
+        bool finishedTraining = level.LevelIndex == 1 && !GameManager.Instance.LearningToMine;
+        scanUnderPanel = false;
+        string prospect = finishedTraining ? null : Prospect(level);
+        float panelX = scanUnderPanel ? 17 : VW - 249;
         float y = VH * .30f;
         void Line(string text, Color accent)
         {
-            Fill(new Rect(VW - 249, y, 232, 32), new Color(.03f,.06f,.1f,.88f));
-            Fill(new Rect(VW - 249, y, 4, 32), accent);
-            GUI.Label(new Rect(VW - 244, y + 4, 223, 26), text, centerStyle);
+            Fill(new Rect(panelX, y, 232, 32), new Color(.03f,.06f,.1f,.88f));
+            Fill(new Rect(panelX, y, 4, 32), accent);
+            GUI.Label(new Rect(panelX + 5, y + 4, 223, 26), text, centerStyle);
             y += 35;
         }
         if (PlaySettings.Guide && exitPortal != null && !GameManager.Instance.LearningToMine)
@@ -153,8 +157,6 @@ public partial class GameHUD
                 else if (!manager.NeedsOxygen) Line("按 E 或手把 Y 關閉閥門", accent);
             }
         }
-        bool finishedTraining = level.LevelIndex == 1 && !GameManager.Instance.LearningToMine;
-        string prospect = finishedTraining ? null : Prospect(level);
         if (prospect != null)
         {
             Color signal = coverLayers == 2 ? Color.cyan : new Color(1f, .75f, .22f);
@@ -162,7 +164,7 @@ public partial class GameHUD
             if (level.LevelIndex > 1)
             {
                 string zone = level.LevelIndex == 2 ? "淺層短脈" : level.LevelIndex == 3 ? "金礦帶" : "外圍深脈";
-                Line($"{zone}　覆岩 {coverLayers} 層", signal);
+                Line(coverLayers == 0 ? "礦石已露出，對準後挖掘" : $"{zone}　覆岩 {coverLayers} 層", signal);
             }
         }
         var game = GameManager.Instance;

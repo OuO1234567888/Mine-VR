@@ -58,7 +58,7 @@ public sealed class TutorialCompleteUI : MonoBehaviour
                 if (manager.TutorialNoticePending)
                 {
                     heading.text = tutorialHeading;
-                    summary.text = tutorialSummary + "\n教學探測器已歸還。賣礦機或升級機按 Q／RB 購買，進礦坑再按 Q／RB 使用。";
+                    summary.text = tutorialSummary + "\n教學探測器已歸還。下坑前可在賣礦機按 Q／RB 買首台（$6,000）。";
                     pageButton.text = continueLabel;
                 }
                 else

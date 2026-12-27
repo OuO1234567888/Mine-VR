@@ -114,6 +114,9 @@ public class Machine : MonoBehaviour
                     }
                     if (IsSealedTutorial(manager, ResolveScene(manager)))
                         return label + "（教學礦坑已封閉）";
+                    if (manager.TutorialCompleted && ResolveScene(manager) == "Level1" &&
+                        manager.Stock(Supply.Scanner) == 0 && manager.ScannerSeconds <= 0)
+                        return $"E／Y 進小礦坑　未帶探測器，賣礦機 Q／RB 可買（＄{manager.SupplyPrice(Supply.Scanner):N0}）";
                     if (manager.HasCompletedLevel(3) && ResolveScene(manager) == "Level3" && manager.MissingBottle)
                         return "E／Y 進大礦坑　關閉閥門需氧氣瓶，建議先補給";
                     return manager.HighestLevelReached < requiredLevel
@@ -130,6 +133,14 @@ public class Machine : MonoBehaviour
         if (!PlayerUtil.IsPlayer(other))
             return;
 
+        playerInside = true;
+        Nearby = this;
+    }
+
+    // Leaving an overlapping trigger can clear Nearby while still in this station.
+    private void OnTriggerStay(Collider other)
+    {
+        if (Nearby != null || !PlayerUtil.IsPlayer(other)) return;
         playerInside = true;
         Nearby = this;
     }
@@ -165,14 +176,14 @@ public class Machine : MonoBehaviour
     /// <summary>使用機台。VR 的按鈕、UI Button 的 OnClick 都可以直接呼叫這個。</summary>
     public void Interact()
     {
-        if (Time.time < nextUseTime)
+        if (Time.unscaledTime < nextUseTime)
             return;
 
         GameManager manager = GameManager.Instance;
         if (manager.State != GameState.Playing)
             return;
 
-        nextUseTime = Time.time + cooldown;
+        nextUseTime = Time.unscaledTime + cooldown;
         switch (type)
         {
             case MachineType.SellOre:
