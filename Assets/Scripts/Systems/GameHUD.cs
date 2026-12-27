@@ -339,7 +339,12 @@ public partial class GameHUD : MonoBehaviour
         EnsureStyles();
         GameManager manager = GameManager.Instance;
 
-        if (SuppliesOpen) { DrawSupplies(manager); return; }
+        if (SuppliesOpen)
+        {
+            DrawSupplies(manager);
+            if (SuppliesOpen && ShopUI.OffersSupplies) DrawPurchaseHint(manager);
+            return;
+        }
         if (ShopUI.IsOpen) return;
 
         // 有隊友的 GameplayHUD 就交給它顯示，不要畫兩份

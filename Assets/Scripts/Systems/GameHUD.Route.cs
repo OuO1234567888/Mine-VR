@@ -86,16 +86,50 @@ public partial class GameHUD
         return $"{name}　{heading}　{distance:0} m";
     }
 
+    // Read-only interaction hint. Transactions remain entirely with the supply counter.
+    public static string PurchaseHint(GameManager game, Supply item)
+    {
+        if ((uint)item >= GameManager.Products.Length) return "";
+        int stock = game.Stock(item);
+        int cap = GameManager.Capacity(item);
+        if (stock >= cap)
+            return item == Supply.Insurance ? "已有有效保單，無須重複投保" : $"已達攜帶上限　{stock}/{cap}";
+        string action = stock > 0 ? "再買一件" : "買一件";
+        int balance = game.Money - game.SupplyPrice(item);
+        if (balance < 0) return $"{action}還差 ${-balance:N0}　可先賣礦";
+        if (game.HasCompletedLevel(3) && game.MissingBottle && item != Supply.Oxygen &&
+            balance < game.SupplyPrice(Supply.Oxygen))
+            return $"{action}後剩 ${balance:N0}　不足再買氧氣瓶";
+        return $"{action}後剩 ${balance:N0}　將持有 {stock + 1}/{cap}";
+    }
+
+    private void DrawPurchaseHint(GameManager game)
+    {
+        if (Event.current.type != EventType.Repaint) return;
+        string hint = PurchaseHint(game, (Supply)selectedSupply);
+        if (hint.Length == 0) return;
+        float w = Mathf.Min(520, VW - 24);
+        float x = (VW - w) / 2, y = VH / 2 + 246;
+        Fill(new Rect(x, y, w, 36), new Color(.035f, .07f, .12f, .98f));
+        Fill(new Rect(x, y, 4, 36), new Color(.97f, .73f, .3f));
+        GUI.Label(new Rect(x + 6, y + 6, w - 12, 26), hint, centerStyle);
+    }
+
     private void DrawLobbyRoute()
     {
         if (!PlaySettings.Guide || SceneManager.GetActiveScene().name != "Lobby") return;
         if (Event.current.type != EventType.Repaint) return;
         var game = GameManager.Instance;
         var station = LobbyTarget(game);
-        if (station == null || lobbyPlayer == null || Machine.Nearby == station) return;
+        if (station == null || lobbyPlayer == null) return;
+        bool inReach = Machine.Nearby == station;
+        if (inReach && !(game.HasCompletedLevel(3) && game.MissingBottle && station.Kind == Machine.MachineType.SellOre))
+            return;
+        string text = inReach ? "按 E／Y 開啟，再按 Q／RB 補給" :
+            RouteLine(lobbyPlayer, station.transform, routeLabel);
         float x = VW - 272, y = VH * .30f;
         Fill(new Rect(x, y, 255, 36), new Color(.03f,.06f,.1f,.9f));
         Fill(new Rect(x, y, 4, 36), new Color(.97f,.73f,.3f));
-        GUI.Label(new Rect(x+4, y+6, 250, 26), RouteLine(lobbyPlayer, station.transform, routeLabel), centerStyle);
+        GUI.Label(new Rect(x+4, y+6, 250, 26), text, centerStyle);
     }
 }

@@ -547,6 +547,8 @@ public static class ProgressionCheck
         Check(hud.LobbyTarget(game) == Station(Machine.MachineType.SellOre) && game.LobbyGoal().Contains("氧氣瓶")
             && Portal("Level3").Prompt.Contains("氧氣瓶"), "Warn and route to oxygen before final mine");
         Station(Machine.MachineType.SellOre).Interact();
+        Check(GameHUD.PurchaseHint(game, Supply.Charge).Contains("不足再買氧氣瓶") &&
+            !GameHUD.PurchaseHint(game, Supply.Oxygen).Contains("不足再買氧氣瓶"), "Warn before spending the oxygen reserve");
         Check(game.BuySupply(Supply.Oxygen, out _) && game.BuySupply(Supply.Oxygen, out _), "Budget two oxygen bottles for separate visits");
         ShopUI.Instance.Close();
         Check(hud.LobbyTarget(game) == Portal("Level3"), "Route advances to final mine");
@@ -804,7 +806,11 @@ public static class ProgressionCheck
             game.Inventory.TotalCount == 0, "Sale saved immediately without waiting for the timer");
         game.TrySpend(game.Money);
         Check(!game.BuySupply(Supply.Insurance, out _) && game.Money == 0, "Insufficient funds do not issue a policy");
+        Check(GameHUD.PurchaseHint(game, Supply.Oxygen).Contains(15_000.ToString("N0")) &&
+            GameHUD.PurchaseHint(game, (Supply)(-1)) == "", "Counter hint shows oxygen shortfall and ignores invalid selection");
         game.AddMoney(150_000);
+        Check(GameHUD.PurchaseHint(game, Supply.Scanner).Contains(144_000.ToString("N0")) &&
+              game.Money == 150_000 && game.Stock(Supply.Scanner) == 0, "First scanner preview changes neither money nor stock");
         var shopPad = InputSystem.AddDevice<Gamepad>();
         try
         {
@@ -813,6 +819,7 @@ public static class ProgressionCheck
             Check(GameHUD.SuppliesOpen && ShopUI.IsOpen && game.State == GameState.Paused, "RB opens shop supplies");
             InputSystem.QueueStateEvent(shopPad, new GamepadState().WithButton(GamepadButton.South));
             yield return null;
+            Check(GameHUD.PurchaseHint(game, Supply.Antidote).Contains("再買一件後剩"), "Repeat preview is explicitly separate from receipt");
             Check(game.Stock(Supply.Antidote) == 1 && game.Money == 148_000, "A buys exactly one item");
             InputSystem.QueueStateEvent(shopPad, new GamepadState().WithButton(GamepadButton.East));
             yield return null;
@@ -822,9 +829,13 @@ public static class ProgressionCheck
         foreach (var item in new[] { Supply.Oxygen, Supply.Charge, Supply.Scanner, Supply.Return, Supply.Insurance })
             Check(game.BuySupply(item, out _), "Buy " + item);
         Check(game.SupplyPrice(Supply.Scanner) == 25_000, "Scanner discount ends after first purchase");
+        Check(GameHUD.PurchaseHint(game, Supply.Scanner).Contains(2_000.ToString("N0")) &&
+              GameHUD.PurchaseHint(game, Supply.Insurance).Contains("有效保單"), "Preview reflects regular price and existing policy");
         Check(game.Money == 27_000 && !game.BuySupply(Supply.Insurance, out _) && game.Money == 27_000,
             "Six product prices and duplicate policy protection");
         for (int n = 1; n < 5; n++) game.BuySupply(Supply.Antidote, out _);
+        Check(GameHUD.PurchaseHint(game, Supply.Antidote).Contains("上限"), "Counter hint shows full stacks");
+        Check(GameHUD.PurchaseHint(game, Supply.Scanner).Contains("再買一件還差") && GameHUD.PurchaseHint(game, Supply.Scanner).Contains(6_000.ToString("N0")), "Discounted scanner receipt never looks like a failed purchase");
         Check(!game.BuySupply(Supply.Antidote, out _) && game.Money == 19_000 && game.Stock(Supply.Antidote) == 5,
             "Stack cap does not charge");
         ShopUI.Instance.Close();
