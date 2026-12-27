@@ -179,7 +179,7 @@ public class LevelController : MonoBehaviour
 
         manager.ShowMessage("第 " + levelIndex + " 關：" + levelTitle);
         if (!completed && IsFinalDebtLevel && manager.MissingBottle)
-            manager.ShowMessage("關第二座閥門需氧氣瓶。可回大廳賣礦機按 Q／RB 購買。");
+            manager.ShowMessage("關閉閥門需氧氣瓶。可回大廳賣礦機按 Q／RB 購買。");
         else if (!completed && !string.IsNullOrEmpty(openingMessage))
             manager.ShowMessage(openingMessage);
     }

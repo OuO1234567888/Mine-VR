@@ -22,7 +22,7 @@ public partial class GameManager
     public static readonly Product[] Products =
     {
         new("解毒劑", 2000, "立即降低 50 個百分點的毒氣累積量"),
-        new("氧氣瓶", 5000, "防毒 20 秒。關閉大礦坑第二座閥門前必須啟用"),
+        new("氧氣瓶", 15000, "防毒 20 秒。關閉大礦坑任一座閥門前必須啟用"),
         new("炸藥", 30000, "以瞄準點為中心，炸開半徑 3 公尺內的岩石並炸出礦物"),
         new("礦物探測器", 25000, "定位 60 秒。T／十字鍵右切換稀有與附近礦脈。每輪首台 $6,000"),
         new("緊急傳送器", 30000, "立即返回交易大廳，照常繳交任務金礦"),
@@ -32,7 +32,7 @@ public partial class GameManager
     public const float ScanDuration = 60f;
     public bool TrainingMine => CurrentLevel != null && CurrentLevel.LevelIndex == 1;
     public float ScannerSeconds => TrainingMine ? CurrentLevel.TrainingScanSeconds : journal.scanner;
-    public bool NeedsOxygen => SealedCount == RequiredValves - 1 && OxygenSeconds <= 0;
+    public bool NeedsOxygen => SealedCount < 3 && OxygenSeconds <= 0;
     public bool MissingBottle => SealedCount < RequiredValves && OxygenSeconds <= 0 && Stock(Supply.Oxygen) == 0;
     public int SupplyPrice(Supply item) => item == Supply.Scanner && !journal.boughtScanner
         ? 6000 : Products[(int)item].price;

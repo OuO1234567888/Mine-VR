@@ -90,7 +90,7 @@ public class GasSource : MonoBehaviour
             var game = GameManager.Instance;
             int count = game.SealedCount;
             string next = count < GameManager.RequiredValves ?
-                (game.NeedsOxygen ? "第二座有高壓毒氣，先使用氧氣瓶" : "趁氧氣防護有效，關閉第二座閥門") :
+                (game.NeedsOxygen ? "高壓毒氣，先使用氧氣瓶" : "趁氧氣防護有效，繼續關閉閥門") :
                 game.Debt > 0 ? "閥門任務完成，回大廳還清欠款" : "閥門任務完成";
             game.ShowMessage($"閥門 {Number} 已關閉（{count}/3）　{next}");
         }
