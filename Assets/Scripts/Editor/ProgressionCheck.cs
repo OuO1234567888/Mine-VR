@@ -262,6 +262,8 @@ public static class ProgressionCheck
         var hud = game.GetComponent<GameHUD>();
         bool Scan(out string label) => hud.TryScan(game.CurrentLevel, PlayerUtil.GetPlayer().position, out _, out _, out label);
         Check(!Scan(out _), "No built-in ore markers in tutorial");
+        Check(GameHUD.BehindTutorialBanner(80, 16f / 9) && !GameHUD.BehindTutorialBanner(220, 16f / 9) &&
+            GameHUD.BehindTutorialBanner(140, 4f / 3), "Tutorial banner has clearance for wide and standard screens");
         Check(GameHUD.ScanEdge(new Vector3(.5f,.5f,1),0) == null &&
               GameHUD.ScanEdge(new Vector3(.5f,-.1f,1),0) == "往下瞄" &&
               GameHUD.ScanEdge(new Vector3(1.1f,.5f,1),0) == "往右瞄" &&
@@ -476,6 +478,9 @@ public static class ProgressionCheck
         yield return null;
         Check(game.RunGoalCount == 1 && game.SalesRevenue == 30_000, "First sale achievement and revenue");
         Check(game.TutorialCompleted && game.State == GameState.Paused, "Tutorial results");
+        var tutorialPanel = UnityEngine.Object.FindAnyObjectByType<TutorialCompleteUI>();
+        Check(((TMPro.TMP_Text)new SerializedObject(tutorialPanel).FindProperty("summary").objectReferenceValue).text.Contains("手把 A 確認"),
+            "Teaching results explain navigation and submit");
         UnityEngine.Object.FindAnyObjectByType<TutorialCompleteUI>().ContinueGame();
         Check(Portal("@last").Prompt.Contains("已封閉"), "Tutorial return sealed");
         Check(hud.LobbyTarget(game) == Portal("Level1"), "Route to unlocked first mine");

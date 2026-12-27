@@ -121,6 +121,10 @@ public partial class GameHUD
         return true;
     }
 
+    // Leave the tutorial banner readable without moving the mineral's projected point.
+    public static bool BehindTutorialBanner(float y, float aspect) =>
+        y < (aspect >= 1.65f ? 112f : 190f);
+
     public static string ScanEdge(Vector3 viewport, float angle)
     {
         if (viewport.z <= 0) return angle < 0 ? "往左轉身" : "往右轉身";
@@ -177,15 +181,20 @@ public partial class GameHUD
                     scanUnderPanel = true;
                 }
                 Color tint = collecting ? Color.green : coverLayers == 2 ? Color.cyan : new Color(1f, .75f, .22f);
-                Fill(new Rect(x - 6, y - 6, 12, 12), Color.black);
-                Fill(new Rect(x - 4, y - 4, 8, 8), tint);
+                bool underBanner = level.LevelIndex == 1 && BehindTutorialBanner(y, VW / VH);
+                if (!underBanner)
+                {
+                    Fill(new Rect(x - 6, y - 6, 12, 12), Color.black);
+                    Fill(new Rect(x - 4, y - 4, 8, 8), tint);
+                }
                 if (level.LevelIndex == 1 || explorer.AimsAtScan(target))
                 {
                     float left = Mathf.Clamp(x - 84, 0, VW - 428);
-                    float top = y < 165 ? Mathf.Max(114, y + 19) : y - 50;
+                    float safeTop = VW / VH >= 1.65f ? 116 : 194;
+                    float top = underBanner ? safeTop : y < safeTop + 50 ? y + 19 : y - 50;
                     Fill(new Rect(left, top, 168, 31), new Color(.02f,.05f,.07f,.94f));
                     GUI.Label(new Rect(left, top + 4, 168, 26), aiming, centerStyle);
-                    Fill(new Rect(x - 20, y - 19, 40, 3), tint);
+                    Fill(new Rect(x - 20, underBanner ? top - 3 : Mathf.Max(safeTop - 4, y - 19), 40, 3), tint);
                 }
             }
         }

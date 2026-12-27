@@ -16,7 +16,6 @@ public sealed class TutorialCompleteUI : MonoBehaviour
     private TMP_Text pageButton;
     private string continueLabel;
     private string tutorialHeading;
-    private string tutorialSummary;
     private GameManager manager;
     private static TutorialCompleteUI current;
     private bool changingScene;
@@ -31,7 +30,6 @@ public sealed class TutorialCompleteUI : MonoBehaviour
         pageButton = continueButton.GetComponentInChildren<TMP_Text>(true);
         continueLabel = pageButton.text;
         tutorialHeading = heading.text;
-        tutorialSummary = summary.text;
         panel.gameObject.SetActive(false);
     }
 
@@ -58,7 +56,7 @@ public sealed class TutorialCompleteUI : MonoBehaviour
                 if (manager.TutorialNoticePending)
                 {
                     heading.text = tutorialHeading;
-                    summary.text = tutorialSummary + "\n教學探測器已歸還。下坑前可在賣礦機按 Q／RB 買首台（$6,000）。";
+                    summary.text = $"已採集 {GameManager.TutorialOreRequired} 顆並完成首次販售，小礦坑已解鎖。\n教學探測器已歸還，賣礦機 Q／RB 可買首台（$6,000）。\n左右選擇　Enter／手把 A 確認";
                     pageButton.text = continueLabel;
                 }
                 else
