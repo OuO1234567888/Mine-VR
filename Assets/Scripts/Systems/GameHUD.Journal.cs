@@ -115,6 +115,16 @@ public partial class GameHUD
         return true;
     }
 
+    public static string ScanEdge(Vector3 viewport, float angle)
+    {
+        if (viewport.z <= 0) return angle < 0 ? "往左轉身" : "往右轉身";
+        if (viewport.x < 0) return "往左瞄";
+        if (viewport.x > 1) return "往右瞄";
+        if (viewport.y < 0) return "往下瞄";
+        if (viewport.y > 1) return "往上瞄";
+        return null;
+    }
+
     private string Prospect(LevelController level)
     {
         var pos = explorer.transform.position;
@@ -128,7 +138,17 @@ public partial class GameHUD
         if (offset.magnitude < 5 && Camera.main != null)
         {
             var p = Camera.main.WorldToScreenPoint(coverLayers == 0 ? target : target + Vector3.up * .5f);
-            if (level.LevelIndex == 1 && p.z > 0)
+            string edge = ScanEdge(new Vector3(p.x / Screen.width, p.y / Screen.height, p.z), angle);
+            if (edge != null)
+            {
+                aiming = edge;
+                float ex = p.z <= 0 ? (angle < 0 ? 70 : VW - 70) : Mathf.Clamp(p.x / uiScale, 70, VW - 70);
+                float ey = p.z <= 0 ? VH * .5f : Mathf.Clamp(VH - p.y / uiScale, 150, VH - 155);
+                Fill(new Rect(ex - 56, ey - 16, 112, 32), new Color(.02f,.05f,.07f,.94f));
+                Fill(new Rect(ex - 56, ey + 16, 112, 3), collecting ? Color.green : coverLayers == 2 ? Color.cyan : new Color(1f,.75f,.22f));
+                GUI.Label(new Rect(ex - 56, ey - 12, 112, 26), edge, centerStyle);
+            }
+            else if (p.z > 0)
             {
                 float dx = p.x - Screen.width * .5f, dy = p.y - Screen.height * .5f;
                 if (collecting) aiming = "走近撿取";
@@ -147,7 +167,7 @@ public partial class GameHUD
                 Color tint = collecting ? Color.green : coverLayers == 2 ? Color.cyan : new Color(1f, .75f, .22f);
                 Fill(new Rect(x - 6, y - 6, 12, 12), Color.black);
                 Fill(new Rect(x - 4, y - 4, 8, 8), tint);
-                if (level.LevelIndex == 1)
+                if (level.LevelIndex == 1 || explorer.AimsAtScan(target))
                 {
                     float left = Mathf.Clamp(x - 84, 0, VW - 168);
                     float top = y < 165 ? Mathf.Max(114, y + 19) : y - 50;

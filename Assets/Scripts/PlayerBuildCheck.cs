@@ -116,7 +116,7 @@ public sealed class PlayerBuildCheck : MonoBehaviour
                 bool task = Array.Exists(labels, label => label.text == GameManager.Instance.CurrentLevel.GetObjectiveText());
                 Debug.Log($"[PlayerCheck] Valve {valve.Number} HUD prompt={prompt}, task={task}");
                 if (!prompt || !task) { failed = true; yield break; }
-                if (i == 1)
+                if (i == 0)
                 {
                     var game = GameManager.Instance;
                     if (!Machine.Nearby.Prompt.Contains("氧氣瓶") || !game.NeedsOxygen) failed = true;
@@ -253,7 +253,7 @@ public sealed class PlayerBuildCheck : MonoBehaviour
             if (scene == "Lobby")
             {
                 if (game.ScannerSeconds != 0 || game.Stock(Supply.Scanner) != 0) failed = true;
-                game.AddMoney(51_000);
+                game.AddMoney(61_000);
                 var machines = FindObjectsByType<Machine>();
                 foreach (var kind in new[] { Machine.MachineType.CraftEquipment, Machine.MachineType.RepayDebt,
                                              Machine.MachineType.UpgradeEquipment, Machine.MachineType.SellOre })
@@ -262,7 +262,7 @@ public sealed class PlayerBuildCheck : MonoBehaviour
                     if (station == null) { failed = true; continue; }
                     station.Interact();
                     bool shop = kind == Machine.MachineType.UpgradeEquipment || kind == Machine.MachineType.SellOre;
-                    if (!ShopUI.IsOpen || ShopUI.OffersSupplies != shop || game.Money != 51_000 ||
+                    if (!ShopUI.IsOpen || ShopUI.OffersSupplies != shop || game.Money != 61_000 ||
                         game.Debt != 1_000_000 || game.EquipmentLevel != 1) failed = true;
                     if (kind == Machine.MachineType.SellOre) break;
                     yield return Snapshot(kind.ToString());

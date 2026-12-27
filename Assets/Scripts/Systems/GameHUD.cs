@@ -178,17 +178,17 @@ public partial class GameHUD : MonoBehaviour
             lastState = state;
         }
 
-        // 手把操作：A 繼續／重新開始，B 回主選單（商店開著時 A 是商店的按鈕，不處理）
-        if ((state == GameState.Paused && !ShopUI.IsOpen) || state == GameState.Victory)
+        // 手把操作：暫停時 A／B 繼續，Select 回主選單（商店開著時 A 是商店的按鈕，不處理）
+        if ((state == GameState.Paused && !ShopUI.ConsumesInput && !pausePressed) || state == GameState.Victory)
         {
             Gamepad pad = Gamepad.current;
             if (pad != null)
             {
                 if (state == GameState.Paused && pad.buttonWest.wasPressedThisFrame)
                     Rescue(manager);
-                else if (pad.buttonSouth.wasPressedThisFrame)
+                else if (pad.buttonSouth.wasPressedThisFrame || (state == GameState.Paused && pad.buttonEast.wasPressedThisFrame))
                     PrimaryAction(manager);
-                else if (pad.buttonEast.wasPressedThisFrame)
+                else if (state == GameState.Paused ? pad.selectButton.wasPressedThisFrame : pad.buttonEast.wasPressedThisFrame)
                     BackToMenu(manager);
             }
         }
@@ -417,10 +417,10 @@ public partial class GameHUD : MonoBehaviour
             centerStyle);
         y += 90f;
 
-        if (GUI.Button(new Rect(centerX - 120f, y, 240f, 44f), primaryText + "（手把 A）", buttonStyle))
+        if (GUI.Button(new Rect(centerX - 120f, y, 240f, 44f), primaryText + (manager.State == GameState.Paused ? "（手把 A / B）" : "（手把 A）"), buttonStyle))
             PrimaryAction(manager);
 
-        if (GUI.Button(new Rect(centerX - 120f, y + 56f, 240f, 44f), "回主選單（手把 B）", buttonStyle))
+        if (GUI.Button(new Rect(centerX - 120f, y + 56f, 240f, 44f), manager.State == GameState.Paused ? "回主選單（Select）" : "回主選單（手把 B）", buttonStyle))
             BackToMenu(manager);
 
         if (manager.State == GameState.Paused &&

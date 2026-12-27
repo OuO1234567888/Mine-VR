@@ -49,6 +49,11 @@ public sealed class ShopUI : MonoBehaviour
     {
         Instance = this;
         panel.SetActive(false);
+        var sellLabel = sell.GetComponentInChildren<TMP_Text>(true);
+        sellLabel.enableAutoSizing = true;
+        sellLabel.fontSizeMin = 18;
+        sellLabel.fontSizeMax = 28;
+        sellLabel.text = "全部出售（手把 A）";
         supplies = Instantiate(close, close.transform.parent);
         supplies.name = "補給櫃檯";
         ((RectTransform)supplies.transform).anchoredPosition = new Vector2(-480, -309);
@@ -158,6 +163,9 @@ public sealed class ShopUI : MonoBehaviour
         {
             int amount = terminal.Payment(manager);
             repay.interactable = amount > 0;
+            int bottlePrice = manager.SupplyPrice(Supply.Oxygen);
+            if (manager.HasCompletedLevel(3) && manager.MissingBottle && manager.Money - amount < bottlePrice)
+                dialogue.text = $"閥門需要氧氣防護。建議先到賣礦機買氧氣瓶（${bottlePrice:N0}），再還款。";
             account.text = manager.Debt == 0 ? manager.DebtPaidHint :
                 $"目前欠款　${manager.Debt:N0}\n本次還款　${amount:N0}\n付款後欠款　${manager.Debt - amount:N0}\n付款後現金　${manager.Money - amount:N0}";
             return;

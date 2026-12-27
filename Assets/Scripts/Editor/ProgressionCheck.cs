@@ -30,7 +30,7 @@ public static class ProgressionCheck
     {
         if (!SessionState.GetBool(Key, false)) return;
         SessionState.EraseBool(Key);
-        deadline = EditorApplication.timeSinceStartup + 120;
+        deadline = EditorApplication.timeSinceStartup + 190;
         steps = Play();
         Application.logMessageReceived += (_, _, type) =>
         {
@@ -215,6 +215,12 @@ public static class ProgressionCheck
         while (!Ready("Tutorial")) yield return null;
         var game = GameManager.Instance;
         var gold = AssetDatabase.LoadAssetAtPath<OreData>("Assets/DataAsset/gold.asset");
+        if (Environment.GetCommandLineArgs().Contains("-earnedOnly"))
+        {
+            var earned = EarnVictory(game, gold);
+            while (earned.MoveNext()) yield return null;
+            yield break;
+        }
         Check(game.Debt == 1_000_000 && game.NextUpgradeCost == 15_000 && gold.SellPrice == 10_000, "Economy defaults");
         // Keep tutorial terrain intact until after testing the portal and scanner.
         Check(Portal("Lobby").Prompt.Contains("先收集"), "Tutorial collection gate retained");
@@ -252,6 +258,10 @@ public static class ProgressionCheck
         var hud = game.GetComponent<GameHUD>();
         bool Scan(out string label) => hud.TryScan(game.CurrentLevel, PlayerUtil.GetPlayer().position, out _, out _, out label);
         Check(!Scan(out _), "No built-in ore markers in tutorial");
+        Check(GameHUD.ScanEdge(new Vector3(.5f,.5f,1),0) == null &&
+              GameHUD.ScanEdge(new Vector3(.5f,-.1f,1),0) == "往下瞄" &&
+              GameHUD.ScanEdge(new Vector3(1.1f,.5f,1),0) == "往右瞄" &&
+              GameHUD.ScanEdge(new Vector3(.9f,.5f,-1),-170) == "往左轉身", "Scanner edge cues distinguish visible, low, right and behind");
         // Send synthetic keys to the Play Mode buffer. Without a focused
         // Game view the Editor consumes queued keyboard events on its own.
         var keyboard = InputSystem.AddDevice<Keyboard>();
@@ -304,9 +314,11 @@ public static class ProgressionCheck
             Press(GamepadButton.East);
             yield return null;
             Check(hud.ManualPage == -1 && game.State == GameState.Paused && Ready("Tutorial"), "B returns to pause, not main menu");
-            Press(GamepadButton.South);
+            InputSystem.QueueStateEvent(pad, new GamepadState());
             yield return null;
-            Check(game.State == GameState.Playing, "Resume after manual");
+            Press(GamepadButton.East);
+            yield return null;
+            Check(game.State == GameState.Playing && Ready("Tutorial"), "Second B resumes tutorial without leaving to title");
             InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.DpadUp));
             yield return null;
             Check(hud.ShowingGoals, "Gamepad toggles achievements");
@@ -317,6 +329,7 @@ public static class ProgressionCheck
             yield return null;
             Check(game.State == GameState.Paused && game.SaveStatus.StartsWith("已儲存") && GameManager.HasSave &&
                 !GameHUD.SuppliesOpen, "Paused RB saves without opening supplies");
+            Check(GameManager.SavePreview().Contains("教學採礦 0/3"), "Save preview shows tutorial progress after reading manual");
             InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.North));
             yield return null;
             InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.DpadLeft));
@@ -523,7 +536,7 @@ public static class ProgressionCheck
         Check(hud.LobbyTarget(game) == Station(Machine.MachineType.SellOre) && game.LobbyGoal().Contains("氧氣瓶")
             && Portal("Level3").Prompt.Contains("氧氣瓶"), "Warn and route to oxygen before final mine");
         Station(Machine.MachineType.SellOre).Interact();
-        Check(game.BuySupply(Supply.Oxygen, out _), "Buy oxygen for high-pressure valve");
+        Check(game.BuySupply(Supply.Oxygen, out _) && game.BuySupply(Supply.Oxygen, out _), "Budget two oxygen bottles for separate visits");
         ShopUI.Instance.Close();
         Check(hud.LobbyTarget(game) == Portal("Level3"), "Route advances to final mine");
         Portal("Level3").Interact();
@@ -546,8 +559,13 @@ public static class ProgressionCheck
         Check(nearestValve != null && UnityEngine.Object.FindObjectsByType<GasSource>().All(v =>
             (v.transform.position - origin).sqrMagnitude >= (nearestValve.transform.position - origin).sqrMagnitude),
             "Guide points at the closest live valve");
+        nearestValve.Seal();
+        Check(game.SealedCount == 0 && game.Stock(Supply.Oxygen) == 2 && game.NeedsOxygen, "First valve requires active protection even with stock");
+        Check(game.UseSupply(Supply.Oxygen, out _), "Activate first bottle");
         var walk = WalkToValve(nearestValve);
         while (walk.MoveNext()) yield return null;
+        var oxygenClock = typeof(GameManager).GetField("journal", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(game);
+        oxygenClock.GetType().GetField("oxygen").SetValue(oxygenClock, 0f);
         GasSource.Nearest(origin).Seal();
         Check(game.SealedCount == 1 && game.Stock(Supply.Oxygen) == 1 && GasSource.ActiveCount == 2,
             "Carrying an unused oxygen bottle cannot close the second valve");
@@ -581,7 +599,7 @@ public static class ProgressionCheck
         game.CurrentLevel.Gas.RestoreSpread(17);
         Check(visit.ores.Count == 1 && visit.ores[0].dropped && visit.layout == 1 && visit.stones.Count == 3, "Terrain and loose ore captured");
         Check(game.SaveRun() && GameManager.HasSave, "Write save");
-        Check(GameManager.SavePreview().Contains("大礦坑") && GameManager.SavePreview().Contains("Lv.3"), "Menu shows current save");
+        Check(GameManager.SavePreview().Contains("大礦坑") && GameManager.SavePreview().Contains("Lv.3") && GameManager.SavePreview().Contains("閥門 1/2"), "Menu shows current save and valve progress");
         Check(game.GoalProgress(2) == 1 && game.GoalProgress(5) > 0 && game.GoalProgress(5) < 1, "Goal progress bars");
         game.ResetRun();
         SceneManager.LoadScene("MainMenu");
@@ -618,6 +636,15 @@ public static class ProgressionCheck
             while (walk.MoveNext()) yield return null;
         }
         Check(GasSource.ActiveCount == 0 && GasSource.Nearest(origin) == null, "Valves sealed and guide hidden");
+        Portal("Lobby").Interact();
+        while (!Ready("Lobby")) yield return null;
+        Portal("Level3").Interact();
+        while (!Ready("Level3")) yield return null;
+        yield return null;
+        var clearMine = game.CurrentLevel.Gas;
+        clearMine.RestoreSpread(90);
+        Check(GasSource.ActiveCount == 0 && !clearMine.InMist && !clearMine.ContainsMist(origin),
+              "All three valves keep the final mine clear on re-entry");
         Portal("Lobby").Interact();
         while (!Ready("Lobby")) yield return null;
         Check(game.SaveRun(), "Save in lobby");
@@ -784,10 +811,10 @@ public static class ProgressionCheck
         foreach (var item in new[] { Supply.Oxygen, Supply.Charge, Supply.Scanner, Supply.Return, Supply.Insurance })
             Check(game.BuySupply(item, out _), "Buy " + item);
         Check(game.SupplyPrice(Supply.Scanner) == 25_000, "Scanner discount ends after first purchase");
-        Check(game.Money == 55_000 && !game.BuySupply(Supply.Insurance, out _) && game.Money == 55_000,
+        Check(game.Money == 27_000 && !game.BuySupply(Supply.Insurance, out _) && game.Money == 27_000,
             "Six product prices and duplicate policy protection");
         for (int n = 1; n < 5; n++) game.BuySupply(Supply.Antidote, out _);
-        Check(!game.BuySupply(Supply.Antidote, out _) && game.Money == 47_000 && game.Stock(Supply.Antidote) == 5,
+        Check(!game.BuySupply(Supply.Antidote, out _) && game.Money == 19_000 && game.Stock(Supply.Antidote) == 5,
             "Stack cap does not charge");
         ShopUI.Instance.Close();
         game.Inventory.Add(gold, 1);
@@ -915,21 +942,30 @@ public static class ProgressionCheck
         Check(game.SaveRun() && GameManager.HasSave, "Repaired slot remains writable");
         UnityEngine.Object.FindAnyObjectByType<GasSource>().Seal();
         yield return null;
-        Check(game.State == GameState.Playing && !game.FinalGoalMet, "One valve is insufficient");
+        Check(game.State == GameState.Playing && game.SealedCount == 0 && !game.FinalGoalMet, "No free first valve after early payment");
         UnityEngine.Object.FindAnyObjectByType<GasSource>().Seal();
         yield return null;
-        Check(game.State == GameState.Playing && game.SealedCount == 1 && game.MissingBottle && !game.FinalGoalMet,
+        Check(game.State == GameState.Playing && game.SealedCount == 0 && game.MissingBottle && !game.FinalGoalMet,
             "Early repayment and zero supplies cannot bypass pressure");
         Portal("Lobby").Interact();
         while (!Ready("Lobby")) yield return null;
+        Check(hud.LobbyTarget(game) == Portal("Level1") && game.LobbyGoal().Contains("15,000"),
+              "Cashless route points to safe mine and actual oxygen shortfall");
         game.Inventory.Add(gold, 1);
         Station(Machine.MachineType.SellOre).Interact();
+        ShopUI.Instance.Sell();
+        Check(!game.BuySupply(Supply.Oxygen, out _) && game.Money == 10_000 && game.LobbyGoal().Contains("5,000"),
+              "One gold cannot buy oxygen and a declined purchase costs nothing");
+        game.Inventory.Add(gold, 1);
         ShopUI.Instance.Sell();
         Check(game.BuySupply(Supply.Oxygen, out _), "Cashless player can sell ore for oxygen after early repayment");
         ShopUI.Instance.Close();
         Portal("Level3").Interact();
         while (!Ready("Level3")) yield return null;
         Check(game.UseSupply(Supply.Oxygen, out _), "Emergency purchase usable in mine");
+        UnityEngine.Object.FindAnyObjectByType<GasSource>().Seal();
+        yield return null;
+        Check(game.SealedCount == 1 && game.State == GameState.Playing, "One protected valve is insufficient");
         UnityEngine.Object.FindAnyObjectByType<GasSource>().Seal();
         yield return null;
         Check(game.State == GameState.Victory && game.SealedCount == 2, "Oxygen, two valves and early repayment win");
@@ -1013,5 +1049,118 @@ public static class ProgressionCheck
         game.ResetRun();
         Check(game.TryContinue(out var manualScene) && manualScene == "Lobby" && game.TutorialManualOpened,
             "Opening the manual checkpoints the task before resuming");
+
+        var run = EarnVictory(game, gold);
+        while (run.MoveNext()) yield return null;
+    }
+
+    // Accelerate walking and swings only. The generated deposits, pickups, sale prices,
+    // stock, unlocks and debt are real. Never seed this run with money or inventory.
+    static IEnumerator EarnVictory(GameManager game, OreData gold)
+    {
+        game.ResetRun();
+        SceneManager.LoadScene("Tutorial");
+        yield return null;
+        while (!Ready("Tutorial") || game.CurrentLevel == null) yield return null;
+        Check(game.Money == 0 && game.Debt == 1_000_000 && game.Inventory.TotalCount == 0,
+            "Earned run starts empty with full debt");
+        game.MarkTutorialManualOpened();
+        int swings = 0;
+        int Health(Minable block) => new SerializedObject(block).FindProperty("maxHealth").intValue;
+        foreach (string mine in new[] { "Tutorial", "Level1", "Level2", "Level3" })
+        {
+            if (mine != "Tutorial")
+            {
+                Portal(mine).Interact();
+                while (!Ready(mine) || game.CurrentLevel == null) yield return null;
+            }
+            if (mine == "Level1") Check(game.UseSupply(Supply.Scanner, out _), "Earned scanner works");
+            if (mine == "Level3")
+            {
+                Check(game.UseSupply(Supply.Oxygen, out _), "Earned oxygen works");
+                foreach (var valve in UnityEngine.Object.FindObjectsByType<GasSource>())
+                {
+                    var walk = WalkToValve(valve);
+                    while (walk.MoveNext()) yield return null;
+                }
+            }
+            var parts = UnityEngine.Object.FindObjectsByType<Minable>();
+            var chunks = parts.Where(m => m.IsVoxelChunk).ToArray();
+            var ores = parts.Where(m => m.Mineral != null && m.IsBuried)
+                .OrderByDescending(m => m.Mineral.SellPrice).ToArray();
+            int count = 0;
+            int initial = game.TotalOreCollected;
+            yield return null;
+            foreach (var ore in ores)
+            {
+                if (mine == "Tutorial" && count == 3 ||
+                    mine == "Level1" && game.Inventory.GetTotalValue() >= 70_000 ||
+                    mine == "Level2" && game.DeliveredCount(3) + game.Inventory.Count(gold) >= 5 ||
+                    mine == "Level3" && game.Inventory.GetTotalValue() + game.Money >= game.Debt) break;
+                if (mine == "Level2" && ore.Mineral != gold) continue;
+                int damage = game.MiningDamage;
+                for (int layer = 2; layer > 0 && ore.IsBuried; layer--)
+                {
+                    Vector3 point = ore.transform.position + Vector3.up * layer;
+                    var stone = chunks.FirstOrDefault(c => c.MatchesScan(point, Vector3.up, point));
+                    if (stone == null) continue;
+                    for (int hp = Health(stone); hp > 0; hp -= damage) { stone.Hit(damage, point, Vector3.up); swings++; }
+                }
+                if (ore.IsBuried) throw new Exception("Unbroken cover in " + mine);
+                for (int hp = Health(ore); hp > 0; hp -= damage) { ore.Hit(damage, ore.transform.position); swings++; }
+                count++;
+                if (mine == "Tutorial" && count == 3 || mine == "Level2" && count == 5 || count % 6 == 0 || count == ores.Length)
+                {
+                    float until = Time.realtimeSinceStartup + 4;
+                    while (game.TotalOreCollected < initial + count && Time.realtimeSinceStartup < until)
+                    {
+                        foreach (var drop in UnityEngine.Object.FindObjectsByType<OrePickup>())
+                        {
+                            if (drop.TryGetComponent<Rigidbody>(out var body)) body.isKinematic = true;
+                            drop.transform.position = PlayerUtil.GetPlayer().position + Vector3.up;
+                        }
+                        yield return null;
+                    }
+                    if (game.TotalOreCollected != initial + count)
+                        throw new Exception($"Pickup mismatch in {mine} {game.TotalOreCollected}/{initial+count}, drops={UnityEngine.Object.FindObjectsByType<OrePickup>().Length}, {game.State}, timescale={Time.timeScale}");
+                }
+            }
+            Check(count > 0, $"Earned run {mine} collected {count}, cumulative swings {swings}");
+            if (mine == "Level2" && game.State == GameState.Paused)
+            {
+                UnityEngine.Object.FindAnyObjectByType<TutorialCompleteUI>().ContinueGame();
+                while (!Ready("Level3")) yield return null;
+            }
+            Portal("Lobby").Interact();
+            while (!Ready("Lobby")) yield return null;
+            if (mine == "Level2")
+            {
+                while (game.State != GameState.Paused && !game.HasCompletedLevel(3)) yield return null;
+                yield return null;
+                if (game.State == GameState.Paused)
+                    UnityEngine.Object.FindAnyObjectByType<TutorialCompleteUI>().ContinueGame();
+                Check(game.DeliveredCount(3) == 5, "Five mined gold delivered");
+                continue;
+            }
+            Machine Station(Machine.MachineType kind) => UnityEngine.Object.FindObjectsByType<Machine>().Single(m => new SerializedObject(m).FindProperty("type").enumValueIndex == (int)kind);
+            Station(Machine.MachineType.SellOre).Interact();
+            ShopUI.Instance.Sell();
+            if (mine == "Tutorial") Check(game.BuySupply(Supply.Scanner, out _), "First sale funds scanner");
+            if (mine == "Level1") Check(game.BuySupply(Supply.Oxygen, out _), "Mined income funds oxygen");
+            ShopUI.Instance.Close();
+            if (mine == "Level1") Check(game.TryUpgradeEquipment() && game.TryUpgradeEquipment(), "Mined income funds Lv.3");
+            if (mine == "Level3")
+            {
+                Station(Machine.MachineType.RepayDebt).Interact();
+                ShopUI.Instance.ConfirmPayment();
+                yield return null;
+                Check(game.State == GameState.Victory && game.Debt == 0 &&
+                      game.Money == game.SalesRevenue + game.BonusMoney - 1_076_000,
+                      $"Earned victory: revenue={game.SalesRevenue} bonuses={game.BonusMoney} cash={game.Money}");
+                break;
+            }
+            while (game.State != GameState.Paused) yield return null;
+            UnityEngine.Object.FindAnyObjectByType<TutorialCompleteUI>().ContinueGame();
+        }
     }
 }

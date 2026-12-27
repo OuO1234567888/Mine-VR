@@ -95,7 +95,7 @@ public partial class GameManager : MonoBehaviour
             sealedValves.Contains(id)) return false;
         if (NeedsOxygen)
         {
-            ShowMessage(MissingBottle ? "高壓毒氣！回大廳賣礦機按 Q／RB 購買氧氣瓶" :
+            ShowMessage(Stock(Supply.Oxygen) == 0 ? "高壓毒氣！回大廳賣礦機按 Q／RB 購買氧氣瓶" :
                 "高壓毒氣！Q／RB 選氧氣瓶，Enter／A 裝備，左鍵／X 使用");
             return false;
         }
@@ -126,7 +126,7 @@ public partial class GameManager : MonoBehaviour
         (int phase, int value) step = !TutorialCompleted ? (0, Inventory.TotalCount) :
             !HasCompletedLevel(2) ? (LastMineScene == "Level1" ? 2 : 1, EquipmentLevel) :
             !HasCompletedLevel(3) ? (3, DeliveredCount(3)) :
-            MissingBottle ? (6, Money >= SupplyPrice(Supply.Oxygen) || Inventory.TotalCount > 0 ? 1 : 0) :
+            MissingBottle ? (6, Money >= SupplyPrice(Supply.Oxygen) ? 0 : Inventory.TotalCount > 0 ? -1 : SupplyPrice(Supply.Oxygen) - Money) :
             SealedCount < RequiredValves ? (4, SealedCount) : (5, Debt);
         if (cachedLobbyGoal != null && step == lastLobbyStep) return cachedLobbyGoal;
         lastLobbyStep = step;
@@ -136,7 +136,8 @@ public partial class GameManager : MonoBehaviour
             1 => "前往小礦坑　目標裝備 Lv.3",
             2 => $"用現金或材料升至 Lv.{upgradeTarget}　目前 Lv.{step.value}",
             3 => $"前往中礦坑　已繳交金礦 {step.value}/{(deliveryTarget > 0 ? deliveryTarget : 5)}",
-            6 => step.value == 1 ? "賣礦機 Q／RB 買氧氣瓶" : "先採礦籌氧氣瓶費用",
+            6 => step.value == 0 ? "賣礦機 Q／RB 買氧氣瓶" :
+                step.value < 0 ? "先賣礦，再買氧氣瓶" : $"回小礦坑採礦　氧氣瓶還差 ${step.value:N0}",
             4 => $"前往大礦坑　已關閉閥門 {step.value}/{RequiredValves}",
             _ => $"閥門任務完成　剩餘債務 ${step.value:N0}"
         };

@@ -251,6 +251,21 @@ public partial class GameManager
         }
     }
 
+    private static string SavedObjective(SaveData data)
+    {
+        bool Done(int index) => Array.IndexOf(data.completed, index) >= 0;
+        if (!Done(1))
+        {
+            if (!data.manualOpened) return "開啟礦工手冊（F1 / LB）";
+            if (data.collected < TutorialOreRequired) return $"教學採礦 {data.collected}/{TutorialOreRequired}";
+            if (data.sales == 0) return "到交易大廳的賣礦機出售礦物";
+        }
+        if (!Done(2)) return $"小礦坑　將裝備升至 Lv.{(data.upgrade > 0 ? data.upgrade : 3)}";
+        if (!Done(3)) return $"中礦坑　已繳交金礦 {data.goldDelivered}/{(data.delivery > 0 ? data.delivery : 5)}";
+        if (data.valves.Length < RequiredValves) return $"大礦坑　已關閉閥門 {data.valves.Length}/{RequiredValves}";
+        return data.debt > 0 ? "到交易大廳的還款機還清欠款" : "返回大礦坑完成任務";
+    }
+
     public static string SavePreview()
     {
         var data = ReadSave();
@@ -260,7 +275,7 @@ public partial class GameManager
             "Level1" => "小礦坑", "Level2" => "中礦坑", "Level3" => "大礦坑",
             "Lobby" => "交易大廳", _ => "教學礦坑"
         };
-        return $"{location}　裝備 Lv.{data.equipment}　持有 ${data.money:N0}　欠款 ${data.debt:N0}";
+        return $"{location}　裝備 Lv.{data.equipment}　持有 ${data.money:N0}　欠款 ${data.debt:N0}\n任務　{SavedObjective(data)}";
     }
 
     public static bool HasSave => ReadSave() is { victory: false };

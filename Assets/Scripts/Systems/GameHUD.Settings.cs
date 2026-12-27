@@ -148,10 +148,9 @@ public partial class GameHUD
                 string label = (optional ? "額外閥門 " : "毒氣閥門 ") + valve.Number;
                 var manager = GameManager.Instance;
                 if (manager.NeedsOxygen)
-                    Line(manager.MissingBottle ? "回大廳購買氧氣瓶" : "氧氣瓶　Q／RB 開補給", accent);
-                else
-                    Line(valve.InReach ? "按 E 或手把 Y 關閉閥門" :
-                        RouteLine(explorer.transform, valve.transform, label), accent);
+                    Line(manager.Stock(Supply.Oxygen) == 0 ? "回大廳購買氧氣瓶" : "氧氣瓶　Q／RB 開補給", accent);
+                if (!valve.InReach) Line(RouteLine(explorer.transform, valve.transform, label), accent);
+                else if (!manager.NeedsOxygen) Line("按 E 或手把 Y 關閉閥門", accent);
             }
         }
         bool finishedTraining = level.LevelIndex == 1 && !GameManager.Instance.LearningToMine;

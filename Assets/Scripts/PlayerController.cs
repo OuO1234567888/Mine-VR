@@ -350,35 +350,17 @@ public class PlayerController : MonoBehaviour
         }
         Vector3 direction = playerCamera.forward;
         Vector3 origin = playerCamera.position + direction * 0.1f;
-        int hitCount = Physics.SphereCastNonAlloc(
-            origin,
-            miningAimRadius,
-            direction,
-            miningHits,
-            miningDistance,
-            Physics.DefaultRaycastLayers,
-            QueryTriggerInteraction.Ignore);
-
-        RaycastHit hit = default(RaycastHit);
-        float nearestHitDistance = float.MaxValue;
-        for (int i = 0; i < hitCount; i++)
+        // Prefer the crosshair. A wider cast alone can clip the edge of an adjacent block.
+        int hitCount = Physics.RaycastNonAlloc(origin, direction, miningHits, miningDistance,
+            Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        RaycastHit hit = ClosestMiningHit(hitCount);
+        if (hit.collider == null)
         {
-            RaycastHit candidate = miningHits[i];
-            Transform hitTransform = candidate.collider.transform;
-            if (hitTransform == transform || hitTransform.IsChildOf(transform))
-                continue;
-
-            if (candidate.distance < nearestHitDistance)
-            {
-                nearestHitDistance = candidate.distance;
-                hit = candidate;
-            }
+            hitCount = Physics.SphereCastNonAlloc(origin, miningAimRadius, direction, miningHits,
+                miningDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            hit = ClosestMiningHit(hitCount);
         }
-
-        bool hitSomething = nearestHitDistance < float.MaxValue;
-        Minable target = hitSomething
-            ? hit.collider.GetComponentInParent<Minable>()
-            : null;
+        Minable target = hit.collider != null ? hit.collider.GetComponentInParent<Minable>() : null;
         aimedTarget = target;
         aimedPoint = hit.point;
         aimedNormal = hit.normal;
@@ -527,5 +509,25 @@ public class PlayerController : MonoBehaviour
     private void OnDestroy()
     {
         playerActionMap?.Dispose();
+    }
+    private RaycastHit ClosestMiningHit(int hitCount)
+    {
+        RaycastHit hit = default(RaycastHit);
+        float nearestHitDistance = float.MaxValue;
+        for (int i = 0; i < hitCount; i++)
+        {
+            RaycastHit candidate = miningHits[i];
+            Transform hitTransform = candidate.collider.transform;
+            if (hitTransform == transform || hitTransform.IsChildOf(transform))
+                continue;
+
+            if (candidate.distance < nearestHitDistance)
+            {
+                nearestHitDistance = candidate.distance;
+                hit = candidate;
+            }
+        }
+
+        return hit;
     }
 }
