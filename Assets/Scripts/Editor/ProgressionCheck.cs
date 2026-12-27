@@ -74,6 +74,62 @@ public static class ProgressionCheck
     static bool Ready(string name) => SceneManager.GetActiveScene().name == name &&
         SceneManager.GetSceneByName("MainMenu").isLoaded;
 
+    // Freeze movement above the random terrain so the temporary test location
+    // cannot become the player's safe position for the later rescue checks.
+    static IEnumerator CheckLedgePickup(PlayerController player, OrePickup drop)
+    {
+        var game = GameManager.Instance;
+        var start = player.transform.position;
+        var feet = start + Vector3.up * 30;
+        player.enabled = false;
+        PlayerUtil.Teleport(player.transform, feet);
+        if (drop.TryGetComponent<Rigidbody>(out var body)) body.isKinematic = true;
+        int initial = game.TotalOreCollected;
+        var entry = game.CurrentLevel.Visit.ores.Single(edit => edit.dropped);
+        var far = feet + new Vector3(0, 1.1f, 3.7f);
+        drop.transform.position = far;
+        float wait = Time.time + .6f;
+        while (Time.time < wait) yield return null;
+        Check(drop != null && drop.transform.position == far && !drop.Pulling, "No pull beyond ledge reach");
+
+        var high = feet + new Vector3(0, 5.4f, 2);
+        drop.transform.position = high;
+        yield return null;
+        Check(drop != null && drop.transform.position == high, "No pull from a different floor");
+        var flat = feet + new Vector3(0, .1f, 2.9f);
+        drop.transform.position = flat;
+        yield return null;
+        Check(drop != null && drop.transform.position == flat, "Open flat ground retains normal radius");
+
+        var wall = new GameObject("Pickup test wall").AddComponent<BoxCollider>();
+        wall.transform.position = feet + new Vector3(0, 1, 1.5f);
+        wall.size = new Vector3(4, 6, .5f);
+        Physics.SyncTransforms();
+        var ledge = feet + new Vector3(0, 1.1f, 2.9f);
+        drop.transform.position = ledge;
+        yield return null;
+        yield return null;
+        Check(drop != null && drop.Blocked && drop.transform.position == ledge &&
+            TutorialGuide.CurrentHint.Contains("繞到開口"), "Solid wall blocks pickup and gives a detour hint");
+        game.Pause();
+        drop.transform.position = player.transform.position + Vector3.up;
+        yield return null;
+        Check(drop != null && game.TotalOreCollected == initial && entry.dropped, "Pause cannot grant a nearby pickup");
+        drop.transform.position = ledge;
+        wall.transform.position = feet + new Vector3(0, .5f, 1.5f);
+        wall.size = new Vector3(4, 1, .5f);
+        Physics.SyncTransforms();
+        game.Resume();
+        float deadline = Time.realtimeSinceStartup + 3;
+        while (drop != null && Time.realtimeSinceStartup < deadline) yield return null;
+        Check(drop == null && !entry.dropped && game.TotalOreCollected == initial + 1 &&
+            Mathf.Abs(player.transform.position.y - feet.y) < .15f, "Collect once across a 2.9 m step without jumping");
+        UnityEngine.Object.Destroy(wall.gameObject);
+        PlayerUtil.Teleport(player.transform, start);
+        player.enabled = true;
+        yield return null;
+    }
+
     static void CheckBurial(int count, OreData gold, int goldCount)
     {
         var view = Camera.main;
@@ -415,11 +471,8 @@ public static class ProgressionCheck
         var drop = game.CurrentLevel.Visit.trainingDrop;
         Check(drop != null && hud.TryScan(game.CurrentLevel, entry, out var dropPoint, out _, out var dropLabel) &&
             dropLabel == "掉落物" && dropPoint == drop.transform.position, "Tutorial tracks loose ore before the next vein");
-        drop.transform.position = player.transform.position + Vector3.up;
-        if (drop.TryGetComponent<Rigidbody>(out var body)) body.isKinematic = true;
-        float pickupBy = Time.realtimeSinceStartup + 2;
-        while (game.Inventory.Count(gold) == 0 && Time.realtimeSinceStartup < pickupBy) yield return null;
-        yield return null;
+        var ledgeCheck = CheckLedgePickup(player, drop);
+        while (ledgeCheck.MoveNext()) yield return null;
         Check(game.Inventory.Count(gold) == 1 && Scan(out var nextLabel) && nextLabel != "掉落物",
             "Collecting the sample advances the scanner to a new deposit");
         var ores = Resources.Load<OreCatalog>("OreCatalog").ores;

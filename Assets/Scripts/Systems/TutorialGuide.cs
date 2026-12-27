@@ -91,7 +91,12 @@ public class TutorialGuide : MonoBehaviour
         else if (!manager.TutorialManualOpened)
             CurrentHint = "教學 1/4　按 F1 或手把 LB 開啟礦工手冊，查看基本操作";
         else if (manager.LearningToMine && manager.CurrentLevel.Visit?.trainingDrop != null)
-            CurrentHint = "礦石已掉落，走近就會自動撿取\n確認右上角礦物數量增加再找下一顆";
+        {
+            var drop = manager.CurrentLevel.Visit.trainingDrop;
+            CurrentHint = drop.Blocked ? "岩壁擋住了礦石，往側邊繞到開口\n靠近後就會自動撿取"
+                : drop.Pulling ? "礦石吸取中\n確認右上角礦物數量增加再找下一顆"
+                : "礦石已掉落，走近台階或坑口\n有高低差也能自動吸取";
+        }
         else if (manager.LearningToMine && SampleInReach(manager.CurrentLevel, player.position))
             CurrentHint = "瞄準坑內的彩色礦紋\n若被坑緣擋住，靠近坑口或往側邊移動";
         else if (!manager.TutorialMoved && manager.TotalOreCollected == 0 && manager.ScannerSeconds <= 0)

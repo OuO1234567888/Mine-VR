@@ -179,7 +179,11 @@ public partial class GameHUD
             else if (p.z > 0)
             {
                 float dx = p.x - Screen.width * .5f, dy = p.y - Screen.height * .5f;
-                if (collecting) aiming = "走近撿取";
+                if (collecting)
+                {
+                    var drop = level.Visit.trainingDrop;
+                    aiming = drop.Blocked ? "繞到開口" : drop.Pulling ? "吸取中" : "走近撿取";
+                }
                 else if (explorer.WaitingForRelease) aiming = "先放開 X／左鍵";
                 else if (aligned) aiming = explorer.IsMining
                     ? $"挖掘中 {explorer.AimedPercent}%" : "按住 X／左鍵";

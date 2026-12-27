@@ -226,6 +226,70 @@ public sealed class PlayerBuildCheck : MonoBehaviour
         finally { InputSystem.RemoveDevice(mouse); }
     }
 
+    // Save while the real drop is moving up a deep shaft, then reload twice.
+    // The platform survives the first scene change and keeps the player at the rim.
+    private IEnumerator CheckShaftPickup()
+    {
+        void Verify(bool ok, string step)
+        {
+            Debug.Log($"[PlayerCheck] Pickup {step}={ok}");
+            if (!ok) failed = true;
+        }
+        var game = GameManager.Instance;
+        var level = game.CurrentLevel;
+        var sample = level.Visit.exposedSample;
+        if (sample == null) { Verify(false, "exposed ore available"); yield break; }
+        var mineral = sample.Mineral;
+        var player = FindAnyObjectByType<PlayerController>();
+        var feet = player.transform.position + Vector3.up * 30;
+        var floor = new GameObject("Pickup rim").AddComponent<BoxCollider>();
+        floor.transform.SetParent(transform);
+        floor.transform.position = feet - Vector3.up * .5f;
+        floor.size = new Vector3(2, 1, 2.4f);
+        Physics.SyncTransforms();
+        player.RestorePose(feet + Vector3.up * .05f, 0, 75);
+
+        sample.Hit(100, sample.transform.position);
+        var drop = level.Visit.trainingDrop;
+        if (drop == null) { Verify(false, "real ore drop"); yield break; }
+        var start = feet + new Vector3(0, -2.9f, 2);
+        drop.transform.position = start;
+        var edit = level.Visit.ores.Find(e => e.dropped);
+        int count = game.TotalOreCollected;
+        int stock = game.Inventory.Count(mineral);
+        yield return null;
+        Verify(!drop.Pulling && drop.transform.position == start && game.TotalOreCollected == count, "respects spawn delay");
+        float by = Time.realtimeSinceStartup + 3;
+        while (drop != null && !drop.Pulling && Time.realtimeSinceStartup < by) yield return null;
+        if (drop == null || !drop.Pulling) { Verify(false, "shaft attraction"); yield break; }
+        var mid = drop.transform.position;
+        Verify(mid.y > start.y && Mathf.Abs(mid.z - start.z) < .01f && edit.dropped &&
+            edit.position == mid && game.SaveRun(), "lift before crossing rim and save progress");
+        if (!game.TryContinue(out var scene) || scene != "Tutorial") { Verify(false, "read pickup save"); yield break; }
+        yield return SceneManager.LoadSceneAsync(scene);
+        while (!SceneManager.GetSceneByName("MainMenu").isLoaded) yield return null;
+        yield return null;
+        var loose = FindObjectsByType<OrePickup>();
+        Verify(loose.Length == 1 && loose[0].Ore == mineral && (loose[0].transform.position - mid).sqrMagnitude < .001f,
+            "one drop at saved position after reload");
+        Verify(loose.Length == 1 && game.CurrentLevel.Visit.trainingDrop == loose[0], "tutorial tracks restored drop");
+        by = Time.realtimeSinceStartup + 3;
+        while (game.TotalOreCollected == count && Time.realtimeSinceStartup < by) yield return null;
+        yield return null;
+        Verify(game.TotalOreCollected == count + 1 && game.Inventory.Count(mineral) == stock + 1 &&
+            !game.CurrentLevel.Visit.ores.Exists(e => e.dropped) && game.CurrentLevel.Visit.trainingDrop == null &&
+            Mathf.Abs(PlayerUtil.GetPlayer().position.y - feet.y) < .2f, "collected once without descending");
+        FindAnyObjectByType<PlayerController>().ReturnToSpawn();
+        Destroy(floor.gameObject);
+        if (!game.SaveRun() || !game.TryContinue(out scene) || scene != "Tutorial")
+        { Verify(false, "read collected save"); yield break; }
+        yield return SceneManager.LoadSceneAsync(scene);
+        while (!SceneManager.GetSceneByName("MainMenu").isLoaded) yield return null;
+        yield return null;
+        Verify(FindObjectsByType<OrePickup>().Length == 0 && game.TotalOreCollected == count + 1 &&
+            game.Inventory.Count(mineral) == stock + 1, "no duplicate on second reload");
+    }
+
     private IEnumerator CheckValveControls()
     {
         var actor = PlayerUtil.GetPlayer().GetComponent<CharacterController>();
@@ -395,6 +459,7 @@ public sealed class PlayerBuildCheck : MonoBehaviour
                 if (game.State != GameState.Paused || Time.timeScale != 0) failed = true;
                 game.Resume();
                 Debug.Log("[PlayerCheck] Checked virtual gamepad manual, save, resume and disconnect");
+                yield return CheckShaftPickup();
             }
             if (scene == "Lobby")
             {
