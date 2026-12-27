@@ -112,9 +112,9 @@ public sealed class GameplayHUD : MonoBehaviour
         string message = hasPlayer ? player.HeldHint ?? interactionHint : interactionHint;
         // Machine input uses E / Y directly, even without cursor capture.
         if (!canAim && Machine.Nearby == null && !GameManager.Instance.LearningToMine)
-            message = "按挖掘鍵繼續遊戲";
+            message = "按左鍵或手把 X 繼續遊戲";
         else if (offerMiningHint && Time.unscaledTime < miningHintUntil)
-            message = "按住挖掘鍵採礦";
+            message = "按住左鍵或手把 X 採礦";
 
         // Keep the bottom of the shaft and the scanner target visible while looking down.
         bool teaching = GameManager.Instance.LearningToMine;

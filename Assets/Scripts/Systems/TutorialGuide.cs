@@ -72,11 +72,11 @@ public class TutorialGuide : MonoBehaviour
             CurrentHint = "教學 2/4　用 WASD 或左搖桿走幾步，滑鼠或右搖桿轉向\n按 Q／RB 開補給，選擇探測器";
         else if (manager.TotalOreCollected < GameManager.TutorialOreRequired)
             CurrentHint = manager.ScannerSeconds > 0
-                ? $"跟著右側指引走近，將準星移到橘點\n按住滑鼠左鍵或手把 X 挖穿岩層　{manager.TotalOreCollected}/{GameManager.TutorialOreRequired}"
+                ? $"跟著探測指引走近，將準星移到橘點\n按住滑鼠左鍵或手把 X 挖穿岩層　{manager.TotalOreCollected}/{GameManager.TutorialOreRequired}"
                 : manager.TrainingMine && manager.CurrentLevel.TrainingScanExpired
                     ? "探測器已到期，教學可免費再借\nQ／RB 開補給，Enter／A 裝備，左鍵／X 啟用"
                     : "教學 3/4　Q／RB 免費借用探測器\nEnter／A 裝備探測器，左鍵／X 啟用";
         else
-            CurrentHint = "教學 4/4　靠近紫色傳送點回交易大廳，在販賣機賣出礦物";
+            CurrentHint = "教學 4/4　靠近紫色傳送點，按 E／Y 回大廳\n到賣礦機按 E／Y，選「全部出售」";
     }
 }

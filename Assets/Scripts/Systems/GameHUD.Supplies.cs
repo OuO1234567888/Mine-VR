@@ -309,7 +309,7 @@ public partial class GameHUD
 
         if (!shop && selectedSupply == 0)
         {
-            description = "裝備礦鎬後，按住挖掘鍵採礦。";
+            description = "裝備礦鎬後，按住左鍵或手把 X 採礦。";
         }
         else
         {

@@ -374,9 +374,10 @@ public class LevelController : MonoBehaviour
                 int collected = Mathf.Min(tutorialOreRequired, manager.TotalOreCollected);
                 int sold = Mathf.Min(1, manager.SellCount);
                 builder.Append("收集礦物 ").Append(collected).Append("/").Append(tutorialOreRequired);
-                builder.Append("　賣出礦物 ").Append(sold).Append("/1");
                 if (collected >= tutorialOreRequired && sold < 1)
-                    builder.Append("（回大廳賣礦）");
+                    builder.Append("　回大廳賣礦");
+                else
+                    builder.Append("　賣出礦物 ").Append(sold).Append("/1");
                 break;
 
             case LevelObjectiveType.UpgradeEquipment:

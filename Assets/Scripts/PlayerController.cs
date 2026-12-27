@@ -195,8 +195,17 @@ public class PlayerController : MonoBehaviour
         GameManager.Instance.ShowMessage("已脫困，返回最近安全位置");
     }
 
+    private Vector3 lastJumpOrigin;
+    private float lastJumpTime = float.NegativeInfinity;
+    private float rescueHintAfter;
+
+    public static bool RepeatedJump(Vector3 movement, float elapsed) =>
+        elapsed >= 0 && elapsed <= 6f && Mathf.Abs(movement.y) < .45f &&
+        movement.x * movement.x + movement.z * movement.z < 1.5f * 1.5f;
+
     public void ReturnToSpawn()
     {
+        lastJumpTime = float.NegativeInfinity;
         StopCurrentMining();
         aimedTarget = null;
         verticalVelocity = 0f;
@@ -291,7 +300,17 @@ public class PlayerController : MonoBehaviour
                 verticalVelocity = -2f;
 
             if (jumpAction.WasPressedThisFrame())
+            {
+                if (Time.time >= rescueHintAfter && GameManager.Instance.CurrentLevel != null &&
+                    RepeatedJump(transform.position - lastJumpOrigin, Time.time - lastJumpTime))
+                {
+                    GameManager.Instance.ShowMessage("卡住了？Esc 選返回起點，或按 Start 再按 X");
+                    rescueHintAfter = Time.time + 20f;
+                }
+                lastJumpOrigin = transform.position;
+                lastJumpTime = Time.time;
                 verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
+            }
         }
 
         verticalVelocity += gravity * Time.deltaTime;

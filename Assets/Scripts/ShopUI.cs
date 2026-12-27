@@ -54,6 +54,11 @@ public sealed class ShopUI : MonoBehaviour
         sellLabel.fontSizeMin = 18;
         sellLabel.fontSizeMax = 28;
         sellLabel.text = "全部出售（手把 A）";
+        var exitLabel = close.GetComponentInChildren<TMP_Text>(true);
+        exitLabel.enableAutoSizing = true;
+        exitLabel.fontSizeMin = 18;
+        exitLabel.fontSizeMax = 26;
+        exitLabel.text = "離開（Esc / B）";
         supplies = Instantiate(close, close.transform.parent);
         supplies.name = "補給櫃檯";
         ((RectTransform)supplies.transform).anchoredPosition = new Vector2(-480, -309);

@@ -122,7 +122,7 @@ public partial class GameManager : MonoBehaviour
     {
         if (!TutorialCompleted && !TutorialManualOpened) return "開啟礦工手冊　F1／手把 LB";
         if (!TutorialCompleted && TotalOreCollected >= TutorialOreRequired && SellCount > 0)
-            return "已賣出，離開商店完成教學";
+            return "Esc／B 離開商店完成教學";
         (int phase, int value) step = !TutorialCompleted ? (0, Inventory.TotalCount) :
             !HasCompletedLevel(2) ? (LastMineScene == "Level1" ? 2 : 1, EquipmentLevel) :
             !HasCompletedLevel(3) ? (3, DeliveredCount(3)) :

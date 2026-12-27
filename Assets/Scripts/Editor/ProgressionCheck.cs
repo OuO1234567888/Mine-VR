@@ -248,6 +248,10 @@ public static class ProgressionCheck
         PlaySettings.Defaults();
         Check(PlaySettings.Volume == 100 && PlaySettings.Mouse == 100 && PlaySettings.Stick == 100 &&
               PlaySettings.Guide && AudioListener.volume == 1f, "Settings defaults");
+        Check(PlayerController.RepeatedJump(Vector3.right, 2f) &&
+            !PlayerController.RepeatedJump(Vector3.right * 3, 2f) &&
+            !PlayerController.RepeatedJump(Vector3.up, 2f) &&
+            !PlayerController.RepeatedJump(Vector3.zero, 7f), "Rescue hint only for near-stationary repeated jumps");
         Check(GameHUD.Bearing(0) == "正前方" && GameHUD.Bearing(179) == "正後方" &&
               GameHUD.Bearing(90).StartsWith("右") && GameHUD.Bearing(-90).StartsWith("左"), "Exit directions");
         var sample = new GameObject("Mining progress check", typeof(BoxCollider), typeof(Minable));
@@ -468,7 +472,7 @@ public static class ProgressionCheck
         Check(hud.LobbyTarget(game) == Station(Machine.MachineType.SellOre) &&
             game.LobbyGoal().Contains("賣礦機"), "Route to first sale");
         Check(game.SellAllOre() == gold.SellPrice * 3, "Guide price matches sale");
-        Check(game.LobbyGoal().Contains("離開商店"), "Sale does not direct a new player back into the mine");
+        Check(game.LobbyGoal().Contains("Esc／B 離開商店"), "Sale does not direct a new player back into the mine");
         yield return null;
         Check(game.RunGoalCount == 1 && game.SalesRevenue == 30_000, "First sale achievement and revenue");
         Check(game.TutorialCompleted && game.State == GameState.Paused, "Tutorial results");
@@ -1138,6 +1142,9 @@ public static class ProgressionCheck
                 }
             }
             Check(count > 0, $"Earned run {mine} collected {count}, cumulative swings {swings}");
+            if (mine == "Tutorial")
+                Check(game.CurrentLevel.GetObjectiveText().Contains("回大廳賣礦") &&
+                    game.CurrentLevel.GetObjectiveText().Length <= 18, "Compact tutorial objective after third pickup");
             if (mine == "Level2" && game.State == GameState.Paused)
             {
                 UnityEngine.Object.FindAnyObjectByType<TutorialCompleteUI>().ContinueGame();
