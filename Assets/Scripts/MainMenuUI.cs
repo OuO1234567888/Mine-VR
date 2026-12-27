@@ -19,6 +19,7 @@ public class MainMenuUI : MonoBehaviour
     private static bool gameSessionStarted;
 
     private AudioSource audioSource;
+    private AudioListener menuAudioListener;
     private bool isLoading;
     private enum MenuPage { Home, Save, Confirm }
     private MenuPage page;
@@ -127,6 +128,13 @@ public class MainMenuUI : MonoBehaviour
 
     private void Awake()
     {
+        foreach (GameObject root in gameObject.scene.GetRootGameObjects())
+        {
+            menuAudioListener = root.GetComponentInChildren<AudioListener>(true);
+            if (menuAudioListener != null)
+                break;
+        }
+
         audioSource = gameObject.AddComponent<AudioSource>();
         audioSource.playOnAwake = false;
         audioSource.clip = music;
@@ -166,6 +174,8 @@ public class MainMenuUI : MonoBehaviour
     private void ShowMenu()
     {
         isLoading = false;
+        if (menuAudioListener != null)
+            menuAudioListener.enabled = true;
         gameplayHUD.gameObject.SetActive(false);
         menuPresentation.SetActive(true);
         SetPage(MenuPage.Home);
@@ -189,6 +199,8 @@ public class MainMenuUI : MonoBehaviour
     private void ShowGameplay(Scene game)
     {
         isLoading = true;
+        if (menuAudioListener != null)
+            menuAudioListener.enabled = false;
         menuPresentation.SetActive(false);
         audioSource.Stop();
         SceneManager.SetActiveScene(game);
