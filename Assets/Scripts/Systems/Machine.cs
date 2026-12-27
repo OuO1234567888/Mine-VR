@@ -115,7 +115,7 @@ public class Machine : MonoBehaviour
                     if (IsSealedTutorial(manager, ResolveScene(manager)))
                         return label + "（教學礦坑已封閉）";
                     if (manager.HasCompletedLevel(3) && ResolveScene(manager) == "Level3" && manager.MissingBottle)
-                        return "E／Y 進大礦坑　第二座閥門需氧氣瓶，建議先補給";
+                        return "E／Y 進大礦坑　關閉閥門需氧氣瓶，建議先補給";
                     return manager.HighestLevelReached < requiredLevel
                         ? label + "（尚未解鎖：要先通過第 " + (requiredLevel - 1) + " 關）"
                         : "按 E（手把 Y）傳送到" + label;

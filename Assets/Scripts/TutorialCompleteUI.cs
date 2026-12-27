@@ -67,7 +67,7 @@ public sealed class TutorialCompleteUI : MonoBehaviour
                     string next = smallMine ? "中礦坑" : "大礦坑";
                     heading.text = smallMine ? "小礦坑通關" : "中礦坑通關";
                     summary.text = smallMine ? $"裝備已升至 Lv.{manager.EquipmentLevel}，中礦坑已解鎖。\n啟用探測器後，稀有模式優先找任務金礦。" :
-                        $"累計繳交 {manager.DeliveredCount(3)} 顆金礦，大礦坑已解鎖。\n先到賣礦機按 Q／RB 買氧氣瓶，關第二座閥門前使用。";
+                        $"累計繳交 {manager.DeliveredCount(3)} 顆金礦，大礦坑已解鎖。\n先到賣礦機按 Q／RB 買氧氣瓶，關閉閥門前必須使用。";
                     pageButton.text = manager.CurrentLevel != null ? "前往" + next : "繼續探索";
                 }
                 showContinue = true;

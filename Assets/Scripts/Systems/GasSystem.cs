@@ -47,6 +47,12 @@ public partial class GasSystem : MonoBehaviour
         get { return requiredEquipmentLevel; }
     }
 
+    /// <summary>大礦坑的三座毒氣閥門是否已全數關閉。</summary>
+    private bool AllValvesSealed => GameManager.Instance != null &&
+        GameManager.Instance.CurrentLevel != null &&
+        GameManager.Instance.CurrentLevel.IsFinalDebtLevel &&
+        GameManager.Instance.SealedCount >= 3;
+
     /// <summary>目前每秒累積的毒氣量（含裝備與毒氣源頭的影響）。</summary>
     public float CurrentRate
     {
@@ -64,6 +70,22 @@ public partial class GasSystem : MonoBehaviour
         GameManager manager = GameManager.Instance;
         if (manager.State != GameState.Playing || dead)
             return;
+
+        if (AllValvesSealed)
+        {
+            InMist = false;
+            RefreshFront();
+            float prevGas = gas;
+            if (gas > 0f)
+            {
+                gas = Mathf.Max(0f, gas - recoverRate * Time.deltaTime);
+                if (!Mathf.Approximately(prevGas, gas) && GasChanged != null)
+                    GasChanged(Normalized);
+            }
+            if (Normalized < 0.60f)
+                nextWarning = 0;
+            return;
+        }
 
         SpreadSeconds += Time.deltaTime;
         RefreshFront();

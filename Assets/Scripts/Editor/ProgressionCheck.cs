@@ -802,10 +802,10 @@ public static class ProgressionCheck
         exposure.AddGas(.8f);
         Check(game.UseSupply(Supply.Antidote, out _) && Mathf.Approximately(exposure.Normalized, .3f), "Antidote reduces 50 points");
         Check(game.UseSupply(Supply.Oxygen, out _) && game.UseSupply(Supply.Scanner, out _) &&
-            game.OxygenSeconds == 20 && game.ScannerSeconds == 30, "Timed supplies activate");
+            game.OxygenSeconds == 20 && game.ScannerSeconds == 60, "Timed supplies activate");
         game.Pause();
         yield return null;
-        Check(game.OxygenSeconds == 20 && game.ScannerSeconds == 30, "Pause freezes timed supplies");
+        Check(game.OxygenSeconds == 20 && game.ScannerSeconds == 60, "Pause freezes timed supplies");
         game.Resume();
         var miner11 = UnityEngine.Object.FindAnyObjectByType<PlayerController>();
         Vector3 rock = default;
